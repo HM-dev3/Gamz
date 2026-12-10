@@ -10,6 +10,16 @@
 
 ---
 
+<p align="center">
+  <a href="https://buymeacoffee.com/Lite.Wallpaper">
+    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20this%20project-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black&labelColor=0b0b0b" alt="Buy Me a Coffee" height="48" />
+  </a>
+  <br />
+  <sub>Free and open source. If this project helps you, a coffee keeps it growing. Thank you!</sub>
+</p>
+
+---
+
 ## What is Gamz?
 
 **Gamz** (codenamed *FrameForge*) is a native Android gaming performance engine and launcher hub. Designed for players who want higher smoothness, sharper visuals, and better thermal stability without custom ROMs, Gamz combines device-tier profiling, privileged system tuning, an in-game floating HUD, and a custom Rust + GLSL GPU pipeline.
@@ -39,3 +49,17 @@
 
 - **Android App:** Kotlin, Jetpack Compose (Material 3), Room, Shizuku API
 - **Native GPU & Pairing Core:** Rust (`ash` Vulkan 1.3, `ndk`, `curve25519-dalek`, `aes-gcm`) + GLSL 450 SPIR-V Shaders
+
+---
+
+## Support the Project
+
+This project is free and open source, built and maintained independently. If it saves you time or you simply enjoy it, you can support its development with a coffee. Every contribution, big or small, directly funds new features, testing and maintenance.
+
+<p align="center">
+  <a href="https://buymeacoffee.com/Lite.Wallpaper">
+    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20this%20project-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black&labelColor=0b0b0b" alt="Buy Me a Coffee" height="52" />
+  </a>
+</p>
+
+**Thank you very much to everyone who supports this work, shares it, reports issues or leaves a star. You make it possible.**
