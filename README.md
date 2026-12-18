@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/Root-Not%20Required-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Zero Root" />
   <img src="https://img.shields.io/badge/License-Closed%20Source%20%C2%B7%20Free-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Closed Source · Free" />
   <img src="https://img.shields.io/badge/Channel-Beta%20Release-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Beta Release" />
+  <img src="https://img.shields.io/badge/Processors-Snapdragon%20%C2%B7%20Dimensity%20%C2%B7%20Exynos-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Processors: Snapdragon · Dimensity · Exynos" />
 </p>
 
 <p align="center">
@@ -24,6 +25,12 @@
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
   </a>
+</p>
+
+<p align="center">
+  <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
+  <b>EXPERIMENTAL · 35% FLOW SCALE</b> — Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
+  <b>NOT SUPPORTED YET</b> — Android 12 or older · 32-bit · entry-level Helio / legacy Mali · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
 </p>
 
 <p align="center">
