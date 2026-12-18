@@ -2,6 +2,20 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.4 (Open Beta) — 2026-12-19
+
+Black-screen root-cause fix release (#8, #9).
+
+### Fixed
+- **Inverted `SyncFence.isValid` check (`GameOverlayService`):** API 33+ returns an invalid `SyncFence` when a VirtualDisplay buffer is already signaled. Dropping `!fence.isValid` frames silently starved the compositor; invalid fences are now treated as ready immediately.
+- **Opaque overlay window blackout & watchdog:** Attached the compositor window with `PixelFormat.TRANSLUCENT` and `lp.alpha = 0f` (keeping the Vulkan `SurfaceView` opaque), revealing it only after both `setSkipScreenshot` exclusion and valid non-black frames succeed, with a 6-second auto-detach watchdog and immediate detach on compositor init failure so the game can never be stuck behind a black screen.
+- **Vulkan AHB `external_format` check:** Only activates the YCbCr external-format path when `format == VK_FORMAT_UNDEFINED && external_format != 0` instead of whenever `external_format != 0` (fixing black/failed sampling on drivers that populate both), with detailed import error logging.
+- **Vulkan 1.1/1.2 device feature chain:** Replaced `VkPhysicalDeviceVulkan11Features` with `VkPhysicalDeviceSamplerYcbcrConversionFeatures` and conditionally chained `VkPhysicalDevice16BitStorageFeatures` / `VkPhysicalDeviceVulkan12Features` to satisfy Vulkan 1.1–1.3 `pNext` validity rules.
+- Stopped attaching the compositor window on resume when frame generation, sharpness, and HDR vibrance are all OFF.
+
+### Improved
+- `Copy Device Report` now includes `overlay=exclusion=... revealed=... reason=... submitted=... emptyFence=... droppedFence=...`.
+
 ## v1.0.0-beta.3 (Open Beta) — 2026-12-19
 
 Permanent pairing & updater reliability release.

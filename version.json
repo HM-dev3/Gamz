@@ -1,14 +1,14 @@
 {
-  "versionName": "1.0.0-beta.3",
-  "versionCode": 4,
-  "tag": "v1.0.0-beta.3",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.3",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.3/GameZ-v1.0.0-beta.3.apk",
+  "versionName": "1.0.0-beta.4",
+  "versionCode": 5,
+  "tag": "v1.0.0-beta.4",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.4",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.4/GameZ-v1.0.0-beta.4.apk",
   "changelog": [
-    "Replaced BouncyCastle X.509 generator with pure ASN.1 DER (permanently fixes RSAPublicKey pairing crash)",
-    "Update banner now appears across onboarding, pairing sheet, and app resume",
-    "Manual PORT + CODE pairing now falls back to Wi-Fi IPv4 and clears stacked error text",
-    "Added app version + key health diagnostics to Device Report"
+    "Fixed SyncFence pre-signaled frame drop that starved the compositor and caused black screens",
+    "Overlay window now stays transparent until exclusion succeeds and valid frames arrive (with 6s auto-detach watchdog)",
+    "Fixed Vulkan AHB external_format handling and Vulkan 1.1/1.2 feature chain compatibility",
+    "Added overlay/fence diagnostics to Copy Device Report"
   ],
   "prerelease": false
 }
