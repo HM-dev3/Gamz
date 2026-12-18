@@ -1,14 +1,14 @@
 {
-  "versionName": "1.0.0-beta.2",
-  "versionCode": 3,
-  "tag": "v1.0.0-beta.2",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.2",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.2/GameZ-v1.0.0-beta.2.apk",
+  "versionName": "1.0.0-beta.3",
+  "versionCode": 4,
+  "tag": "v1.0.0-beta.3",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.3",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.3/GameZ-v1.0.0-beta.3.apk",
   "changelog": [
-    "Wireless pairing hotfix",
-    "Fixed pairing crash in the signed release build (ERR_UNKNOWN RSAPublicKey)",
-    "UID 2000 engine starts automatically after pairing",
-    "Open Beta: 2x / 3x / Custom frame generation"
+    "Replaced BouncyCastle X.509 generator with pure ASN.1 DER (permanently fixes RSAPublicKey pairing crash)",
+    "Update banner now appears across onboarding, pairing sheet, and app resume",
+    "Manual PORT + CODE pairing now falls back to Wi-Fi IPv4 and clears stacked error text",
+    "Added app version + key health diagnostics to Device Report"
   ],
   "prerelease": false
 }

@@ -2,6 +2,22 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.3 (Open Beta) — 2026-12-19
+
+Permanent pairing & updater reliability release.
+
+### Fixed
+- Replaced BouncyCastle X.509 certificate generation with a pure RFC 5280 ASN.1 DER builder and removed `bcprov-jdk18on` completely, permanently eliminating `ERR_UNKNOWN: null cannot be cast to non-null type java.security.interfaces.RSAPublicKey` in signed R8 builds (#2, #3).
+- Stored ADB identity certificates are now verified (public key match, subject DN, and self-signature) and auto-healed in place if corrupted by an earlier `beta.1` install.
+- Manual `PORT CODE` / Split Screen pairing now tries `127.0.0.1` first and falls back to the active Wi-Fi IPv4 address.
+- `WirelessPairingService` now explicitly passes `FOREGROUND_SERVICE_TYPE_SPECIAL_USE` on Android 14–17.
+- Removed the misleading `"Pairing dialog closed..."` warning stacked above real pairing error messages in the pairing sheet.
+- In-app update checks now disable HTTP caching, retry on app resume, reset dismissal when a newer version appears, and surface the update banner across onboarding, the pairing sheet, and the dashboard.
+
+### Improved
+- `Copy Device Report` now includes `app=<versionName> (code=<versionCode>)` and `identity=<key/cert health>` for faster bug triage.
+- Signed release APK reduced from 7.47 MB to 5.79 MB after removing BouncyCastle.
+
 ## v1.0.0-beta.2 (Open Beta) — 2026-12-19
 
 Hotfix release for first-install activation.
