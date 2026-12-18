@@ -2,6 +2,14 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.2 (Open Beta) — 2026-12-19
+
+Hotfix release for first-install activation.
+
+### Fixed
+- Wireless Debugging pairing in the signed release build: the ADB identity key material no longer depends on BouncyCastle certificate converters that R8 stripped, fixing `ERR_UNKNOWN: null cannot be cast to non-null type java.security.interfaces.RSAPublicKey` right after the pairing handshake.
+- After a successful pairing, the UID 2000 companion daemon now starts automatically from the paired TLS shell and the app reports **GameZ Engine Active**.
+
 ## v1.0.0-beta.1 (Open Beta) — 2026-12-19
 
 First public open beta. Completely free, no activation keys, no license locks.

@@ -1,14 +1,14 @@
 {
-  "versionName": "1.0.0-beta.1",
-  "versionCode": 2,
-  "tag": "v1.0.0-beta.1",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.1",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.1/GameZ-v1.0.0-beta.1.apk",
+  "versionName": "1.0.0-beta.2",
+  "versionCode": 3,
+  "tag": "v1.0.0-beta.2",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.2",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.2/GameZ-v1.0.0-beta.2.apk",
   "changelog": [
-    "Open Beta: 2x / 3x / Custom",
-    "Command Dock, Edge Beacon, Metrics HUD and Tactical Crosshair",
-    "Deep Booster, per-game profiles, Focus Shield and 60/90/120 Hz refresh lock",
-    "In-app update check, Copy Device Report and community links"
+    "Wireless pairing hotfix",
+    "Fixed pairing crash in the signed release build (ERR_UNKNOWN RSAPublicKey)",
+    "UID 2000 engine starts automatically after pairing",
+    "Open Beta: 2x / 3x / Custom frame generation"
   ],
   "prerelease": false
 }
