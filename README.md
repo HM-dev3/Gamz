@@ -138,15 +138,19 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 
 ---
 
-## Device & Processor Compatibility
+## Device & Processor Compatibility (v1)
 
-| Tier | Hardware | Notes |
+**Minimum Requirements:** Android 13 or higher (64-bit) · Zero Root needed
+
+| Tier | Devices | Notes |
 | :--- | :--- | :--- |
-| **Recommended** | Snapdragon Adreno 7xx / 8xx (e.g. Adreno 725) · MediaTek Dimensity 8000 / 9000 (Valhall / Immortalis) · Exynos Xclipse | Full FP16 pipeline, 2× / 3× / Custom, ~4–5.5 ms GPU budget |
-| **Experimental** | Older flagship GPUs without FP16 acceleration | Use **35% Flow Scale**; FP32 fallback path |
-| **Not supported yet** | Android 12 or lower · 32-bit ABIs · legacy Mali / Helio | Requires Android 13+ and arm64-v8a |
+| **Fully Supported & Recommended Now** | **Snapdragon (Adreno 7xx / 8xx):** e.g., Snapdragon 7+ Gen 2 / 7 Gen 3 / 7+ Gen 3, 8 Gen 1 / 2 / 3, 8s Gen 3 / 4, 8 Elite series<br>**MediaTek Dimensity (8000 & 9000 Series):** modern Mali / Immortalis GPUs (e.g., Dimensity 8100, 8200, 8300, 8400, 9000, 9200, 9300, 9400)<br>**Samsung Exynos (Xclipse GPU):** newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+) | Full FP16 pipeline, 2× / 3× / Custom, ~4–5.3 ms GPU budget |
+| **Experimental (Try at 35% Flow Scale)** | Mid-range / older 64-bit Snapdragon (e.g., 778G, 865, 870, 888), older Dimensity (e.g., 700 / 7050 / 7200), and Google Tensor | Frame generation may vary by GPU driver, though Deep Booster, Sharpness, HDR Vibrance, Crosshair, and Metrics HUD still work |
+| **Skip for Now (Coming in Future Updates)** | Phones on Android 12 or older, 32-bit devices, and entry-level Helio / legacy Mali chips | Requires Android 13+ and arm64-v8a |
 
-GameZ requires **Android 13+ (API 33)**, **arm64-v8a**, and a Vulkan-capable GPU.
+If your phone is in the **Recommended** list, you're good to install right away. If you're on an older chip, sit tight — wider optimization is coming in upcoming updates!
+
+See [COMPATIBILITY.md](COMPATIBILITY.md) for the full compatibility sheet.
 
 ---
 
@@ -178,6 +182,191 @@ GameZ requires **Android 13+ (API 33)**, **arm64-v8a**, and a Vulkan-capable GPU
 3. Paste the device report into the **GameZ Device Report** field, describe the game and steps, and submit.
 
 You can also start from [GitHub Issues](https://github.com/HM-dev3/Gamz/issues/new/choose).
+
+---
+
+## Community Q&A
+
+Real questions from the GameZ community group — answered. Prefer a single page? Open [FAQ.md](FAQ.md).
+
+### Part 1: Answers to Your Group Questions
+
+<details>
+<summary><b>1. How does GameZ increase FPS — does it force the phone to use more power?</b></summary>
+
+GameZ is powered by **Z Frame Generator**, a native Rust + Vulkan engine running directly on your GPU. Instead of forcing the game itself to render harder, it analyzes real motion between frames and synthesizes smooth intermediate frames in real time — turning 30 FPS into 60–90 FPS, and 60 FPS straight into 120 FPS without touching your game files.
+
+</details>
+
+<details>
+<summary><b>2. Is GameZ completely free, or do we have to pay?</b></summary>
+
+It is **100% free for everyone**. The open beta APK is available right now on [GitHub Releases](https://github.com/HM-dev3/Gamz/releases), and the full stable version will stay completely free as well.
+
+</details>
+
+<details>
+<summary><b>3. What are the device requirements — does it work on any phone?</b></summary>
+
+GameZ is built for **Android 13+ (64-bit)** phones with Vulkan support, and requires **zero root**. Older Android versions and legacy chips aren't the main focus in v1, though we're continuously expanding compatibility in future updates based on beta testing. See [COMPATIBILITY.md](COMPATIBILITY.md) for the full device list.
+
+</details>
+
+<details>
+<summary><b>4. I have a Snapdragon phone with a 120Hz display — can I get at least 90 FPS on games locked at 60?</b></summary>
+
+Even better — you can hit a full **120 FPS (60 → 120 at 2×)**, or set the **Custom Multiplier to 1.5×** for a super-efficient 90 FPS with extra GPU headroom.
+
+</details>
+
+<details>
+<summary><b>5. Does it support Mali GPUs (MediaTek Dimensity / Exynos)?</b></summary>
+
+Yes! GameZ is built with cross-vendor Vulkan fallbacks (automatic FP16/FP32 switching and driver-safe rendering) specifically to support modern Snapdragon (Adreno), MediaTek Dimensity (Mali / Immortalis), and newer Exynos (Xclipse) GPUs. Because Mali drivers vary across brands, this beta is helping us dial in Mali performance even tighter.
+
+</details>
+
+<details>
+<summary><b>6. My phone has a 60Hz screen and a Dimensity 700 — will it help me get stable 60 FPS?</b></summary>
+
+Yes! You can cap your game at a steady 30 FPS and use 2× frame generation (paired with a lighter 35% Flow Scale) to output a smooth 60 FPS on your 60Hz screen, while Deep Booster clears background load to prevent drops. Mid-range Dimensity optimization is one of our biggest focuses moving forward.
+
+</details>
+
+<details>
+<summary><b>7. Does it improve FPS stability if I only want a stable 60 FPS?</b></summary>
+
+Definitely. Deep Booster force-stops background apps and reclaims RAM so your phone stops stuttering mid-match, and multiplying a steady lower base FPS (like 30 → 60) keeps frame pacing flat instead of constantly jumping up and down.
+
+</details>
+
+<details>
+<summary><b>8. How can it work in multiplayer games like PUBG / BGMI if it doesn't know whether an enemy moves left or right?</b></summary>
+
+It never guesses the future. It looks at the last two real frames the game already rendered, calculates the exact path the enemy moved between them, and builds a crystal-clear intermediate frame right in the middle — giving you smoother camera panning and cleaner visual tracking of real movement.
+
+</details>
+
+<details>
+<summary><b>9. What about input delay / latency?</b></summary>
+
+Like PC frame generation, interpolating between two real frames introduces a small technical delay, which we minimize with a native Rust + Vulkan pipeline (only ~3.7–5 ms of GPU time per frame). At 60 → 120 FPS, it feels snappy and fluid — and if you ever want zero frame-gen delay in a hyper-competitive fight, you can toggle Z-FG off in one tap while keeping Deep Booster, Sharpness, and HDR Vibrance active.
+
+</details>
+
+<details>
+<summary><b>10. Will it cause battery drain or overheating?</b></summary>
+
+GameZ is lightweight and auto-pauses to **0% GPU usage** the instant you swipe home or pull down notifications. In many games, running 30/60 FPS + Z-FG actually keeps your phone cooler than brute-forcing unlocked max FPS, and lowering Flow Scale (35%–50%) keeps thermals and battery life tightly under control.
+
+</details>
+
+<details>
+<summary><b>11. Can GameZ get you banned in BGMI, PUBG, or other competitive games?</b></summary>
+
+GameZ is built to stay safe: it never modifies, patches, or injects code into game files or memory. It runs strictly externally as a system-level graphics overlay using standard Android APIs — just like built-in gaming modes from phone manufacturers.
+
+</details>
+
+<details>
+<summary><b>12. What permissions does it need?</b></summary>
+
+Only what is strictly required, and the app walks you through each one on first launch: **Wireless Debugging** (one-time setup for non-root engine activation, Deep Booster, and Refresh Rate Lock), **Accessibility Service** (used solely for zero-lag overlays and instant auto-pause — reads zero personal content), and **Notifications / Unrestricted Battery** so Android doesn't kill the engine mid-match.
+
+</details>
+
+<details>
+<summary><b>13. What data does it collect — and is there any malware or hidden info-stealing code inside?</b></summary>
+
+Zero malware, zero spyware, and zero personal data collection. GameZ runs 100% locally on your device — it does not read messages, passwords, or private files, and never sends your personal information to any server. GameZ has no accounts, no activation keys, and no license locks: every feature is unlocked for everyone in the beta. Read the full [Privacy Policy](PRIVACY.md).
+
+</details>
+
+<details>
+<summary><b>14. How does GameZ benefit flagship phones?</b></summary>
+
+Even top flagships get held back by game-side 60 FPS locks on 120Hz/144Hz screens. GameZ unlocks 60 → 120 FPS effortlessly, lets flagships push higher 65%–100% Flow Scale for razor-sharp motion, adds 120 Hz Spatial Sharpness + HDR Color Vibrance, locks refresh rates, and provides live 1% Low and frame-time graphs while running cooler.
+
+</details>
+
+<details>
+<summary><b>15. Where is the download link?</b></summary>
+
+The open beta is live now — download the latest signed APK directly from [GitHub Releases](https://github.com/HM-dev3/Gamz/releases). Install it, finish the in-app setup wizard, and you're ready to play.
+
+</details>
+
+### Part 2: 10 More Things You Should Know About GameZ
+
+<details>
+<summary><b>16. Do I need Root or a PC to use GameZ?</b></summary>
+
+No root and no PC required! Everything activates directly on your phone using Android's built-in Wireless Debugging with a built-in step-by-step visual guide inside the app.
+
+</details>
+
+<details>
+<summary><b>17. Do I have to set up Wireless Debugging every single time I play?</b></summary>
+
+No. Once you pair and activate the engine, it stays active automatically in the background unless you manually turn off Wireless Debugging or reboot your phone — and reconnecting takes just one tap.
+
+</details>
+
+<details>
+<summary><b>18. Does GameZ work on ALL games, or only PUBG / BGMI?</b></summary>
+
+It works with virtually any Android game or app — you can even add any title manually using the **+ Add** library picker and save a dedicated Auto-Profile per game.
+
+</details>
+
+<details>
+<summary><b>19. Will the overlay get stuck or block my screen when I reply to messages or go Home?</b></summary>
+
+Never. The moment you pull down your notification shade, swipe to Recents, or go Home, GameZ instantly auto-pauses and clears the overlay, then seamlessly resumes the second you return to your game.
+
+</details>
+
+<details>
+<summary><b>20. What other features are included besides Frame Generation?</b></summary>
+
+GameZ is a complete gaming suite: **Deep Booster** (force-stops selected background apps + clears cache/RAM), **120 Hz Spatial Sharpness**, **HDR Color Vibrance**, a freely draggable **Metrics HUD** (FPS, AVG, 1% Low, Frame-Time Graph, CPU, RAM, GPU, Temp, Power), **Zero-Lag Tactical Crosshair**, **Focus Shield** (Gaming DND + Auto-Brightness Lock), **Refresh Rate Lock**, and a **Private Game Vault**.
+
+</details>
+
+<details>
+<summary><b>21. Can I use Sharpness, HDR Color Vibrance, and Booster even with Frame Generation turned OFF?</b></summary>
+
+Yes! Every feature works independently, so you can enjoy vibrant HDR-style colors, crisp sharpness, boosted RAM, and live metrics even on games where you prefer native FPS.
+
+</details>
+
+<details>
+<summary><b>22. Can I change settings in the middle of a match without leaving the game?</b></summary>
+
+Yes — just tap or swipe the sleek edge handle on the side of your screen to open the **In-Game Command Dock**. You can drag it vertically so it never blocks your fire or peek buttons, and tune Z-FG, Sharpness, HDR, Metrics, Crosshair, or Quick Boost live over your match.
+
+</details>
+
+<details>
+<summary><b>23. What is "Flow Scale" and which setting should I pick?</b></summary>
+
+Flow Scale controls the resolution of the motion-tracking engine: **35%–50%** gives the fastest performance and coolest temperatures on mid-range chips, while **65%–100%** gives maximum visual clarity on upper-mid and flagship GPUs. GameZ automatically picks the best default for your processor.
+
+</details>
+
+<details>
+<summary><b>24. If I hide a game in the Private GameZ Vault, will I lose my game data or login?</b></summary>
+
+Not at all! Hiding a game only removes its icon from your home screen and app drawer — all your data, updates, and logins stay 100% untouched. It launches directly from GameZ and includes a one-tap **Restore All** button anytime.
+
+</details>
+
+<details>
+<summary><b>25. Will GameZ keep getting updates and new features after launch?</b></summary>
+
+100% yes. This launch is just v1 — we're actively listening to every comment and beta report to add more chipset optimizations, requested features, and performance upgrades continuously.
+
+</details>
 
 ---
 
