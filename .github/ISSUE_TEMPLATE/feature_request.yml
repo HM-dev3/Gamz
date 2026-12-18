@@ -1,0 +1,33 @@
+name: Feature Request
+description: Suggest an improvement, a new game profile, or a device for testing.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Feature or Improvement
+      description: What would you like GameZ to do?
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use Case
+      description: Which game or device scenario does this help with?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device & ROM (optional)
+      placeholder: e.g. OnePlus 15 / ColorOS 16
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Extra Context (optional)
+      description: Screenshots, references, or related issues.
+    validations:
+      required: false

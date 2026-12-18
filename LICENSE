@@ -1,0 +1,32 @@
+# GameZ — Proprietary Freeware License
+
+Copyright (c) 2026 Hasib (HM-dev3). All Rights Reserved.
+
+This software, including the GameZ application, its user interface, branding, documentation, and all accompanying materials (the "Software"), is proprietary and closed source.
+
+## Permitted Use
+
+- You may download the official, unmodified GameZ Beta APK from the official GitHub Releases page of `HM-dev3/Gamz` and install it on your own devices.
+- You may use the Software free of charge for personal, non-commercial purposes.
+
+## Restrictions
+
+Without prior written permission from the copyright holder, you may not:
+
+- Copy, publish, distribute, mirror, or re-upload the Software or any modified version of it.
+- Modify, patch, repackage, decompile, disassemble, or reverse engineer the Software, except to the extent expressly permitted by applicable law.
+- Sell, rent, sublicense, or otherwise commercially exploit the Software or any derivative of it.
+- Remove or alter any copyright, trademark, or proprietary notice contained in the Software.
+- Use the GameZ name, logo, or visual identity in a way that suggests endorsement or affiliation without permission.
+
+## Third-Party Components
+
+The compiled application bundles third-party runtime components that remain under their own respective licenses. Nothing in this license restricts rights granted by those licenses for those components.
+
+## No Warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Contact
+
+For permissions or licensing questions: https://hasibm.com

@@ -1,0 +1,74 @@
+name: Bug Report
+description: Report a crash, glitch, or incorrect behavior in GameZ Beta.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing GameZ Beta. Please fill every field so the issue can be reproduced quickly.
+  - type: input
+    id: phone
+    attributes:
+      label: Phone Model
+      placeholder: e.g. POCO F5 (23049PCD8G)
+    validations:
+      required: true
+  - type: input
+    id: soc
+    attributes:
+      label: SoC / Processor
+      placeholder: e.g. Snapdragon 7+ Gen 2 (Adreno 725)
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android Version & ROM
+      placeholder: e.g. Android 17 / EvolutionX
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game Tested
+      placeholder: e.g. PUBG MOBILE (com.tencent.ig) - Training Grounds
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Z Frame Generator Mode
+      options:
+        - 3x
+        - 2x
+        - Custom
+        - OFF (visual only)
+        - Not in-game (app UI issue)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open GameZ Beta and activate the engine
+        2. Launch the game and arm the engine
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: device_report
+    attributes:
+      label: GameZ Device Report
+      description: Open Settings inside GameZ Beta, tap "Copy Device Report", and paste the full text here.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or Extra Notes
+      description: Optional - drag screenshots or screen recordings here.
+    validations:
+      required: false
