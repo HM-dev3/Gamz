@@ -10,5 +10,5 @@
     "Deep Booster, per-game profiles, Focus Shield and 60/90/120 Hz refresh lock",
     "In-app update check, Copy Device Report and community links"
   ],
-  "prerelease": true
+  "prerelease": false
 }
