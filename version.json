@@ -5,10 +5,10 @@
   "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.1",
   "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.1/GameZ-v1.0.0-beta.1.apk",
   "changelog": [
-    "Open Beta release: Z Frame Generator 2x / 3x / Custom 1.0x-3.0x",
-    "In-game Command Dock, Edge Beacon, Metrics HUD and Tactical Crosshair",
+    "Open Beta: 2x / 3x / Custom",
+    "Command Dock, Edge Beacon, Metrics HUD and Tactical Crosshair",
     "Deep Booster, per-game profiles, Focus Shield and 60/90/120 Hz refresh lock",
-    "In-app update notification plus GitHub, social and Buy Me a Coffee links"
+    "In-app update check, Copy Device Report and community links"
   ],
   "prerelease": true
 }
