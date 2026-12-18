@@ -99,6 +99,18 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 
 ---
 
+## How to Use — Video Walkthrough
+
+<p align="center">
+  <a href="assets/media/gamez-how-to-use.mp4">
+    <img src="assets/media/gamez-how-to-use-poster.png" alt="Watch the GameZ How-To video walkthrough" width="300" />
+  </a>
+  <br />
+  <sub><b>Watch the 59-second video walkthrough</b> — 1080 × 1920 · 60 fps · MP4<br />Open GameZ &amp; finish setup → activate the engine → tune 3.0× → arm and play → auto-pause / auto-resume.</sub>
+</p>
+
+---
+
 ## Core Capabilities
 
 ### Z Frame Generator — Native Rust + Vulkan
