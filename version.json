@@ -1,14 +1,14 @@
 {
-  "versionName": "1.0.0-beta.4",
-  "versionCode": 5,
-  "tag": "v1.0.0-beta.4",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.4",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.4/GameZ-v1.0.0-beta.4.apk",
+  "versionName": "1.0.0-beta.5",
+  "versionCode": 6,
+  "tag": "v1.0.0-beta.5",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.5",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.5/GameZ-v1.0.0-beta.5.apk",
   "changelog": [
-    "Fixed SyncFence pre-signaled frame drop that starved the compositor and caused black screens",
-    "Overlay window now stays transparent until exclusion succeeds and valid frames arrive (with 6s auto-detach watchdog)",
-    "Fixed Vulkan AHB external_format handling and Vulkan 1.1/1.2 feature chain compatibility",
-    "Added overlay/fence diagnostics to Copy Device Report"
+    "Unblocked Android 13-17 Restricted Settings: one-tap App Info unlock guide, UID 2000 auto-enable on connect, and Display Over Other Apps fallback",
+    "Fixed Mali-G720/Dimensity diagonal distortion with highp presentation shader, landscape swapchain stability, clear-load rendering, and spec-compliant YCbCr copy path",
+    "Fixed Samsung One UI refresh_rate_mode 120 Hz enum and added zero-waste optical-flow skipping plus wider 60-to-120 cadence tolerance to cut heat and stutter",
+    "Added ColorOS 16 child SurfaceControl alpha sync, post-reveal black-screen watchdog, display-rotation alignment, and persisted diagnostics in Copy Device Report"
   ],
   "prerelease": false
 }

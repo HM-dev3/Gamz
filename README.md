@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.4-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.5-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.4 update</b> — fixes app-fault black screens (SyncFence, overlay alpha watchdog, Vulkan AHB external_format &amp; feature chain).</sub><br />
+  <sub><b>v1.0.0-beta.5 update</b> — fixes Restricted Settings accessibility block, Mali-G720/Dimensity landscape distortion, Samsung One UI 120 Hz lock, wasted GPU flow heat/stutter, and adds ColorOS 16 black-screen protection &amp; persisted diagnostics.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
   <b>EXPERIMENTAL · 35% FLOW SCALE</b> — Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
   <b>NOT SUPPORTED YET</b> — Android 12 or older · 32-bit · entry-level Helio / legacy Mali · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
@@ -168,6 +168,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the full compatibility sheet.
 2. **Enable Wireless Debugging** on your phone: `Settings → Developer options → Wireless debugging`. Keep the phone on the same Wi-Fi as your PC (or use the built-in **Start Pairing Notification** flow with the 6-digit code from *Pair device with pairing code*).
 3. **Activate the engine** inside GameZ — the app pairs over TLS and starts its UID 2000 companion daemon through Android's own ADB pairing. No root, no PC required after activation.
 4. **Grant the four setup permissions** in GameZ's wizard: Notifications, Unrestricted Battery, GameZ Overlay Accessibility, and Display over other apps.
+   - **Android 13–17 "Restricted setting"?** Tap **Open App Info** inside the Accessibility card, open the top-right `⋮` menu, choose **Allow restricted settings**, then return and enable it — or continue to Wireless Debugging pairing and GameZ's UID 2000 engine will enable Accessibility automatically (with Display Over Other Apps fallback).
 5. **Pick a game, arm the engine, and play.** The Edge Beacon appears on the screen edge; tap it to open the Floating Command Dock.
 
 ### OEM Tips

@@ -2,6 +2,33 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.5 (Open Beta) — 2026-12-19
+
+Accessibility Restricted Settings, Mali-G720/Dimensity landscape rendering, One UI 120 Hz, and frame-pacing optimization release (#10, #11, #13, #14, #15).
+
+### Fixed
+- **Android 13–17 Restricted Settings accessibility block (#11):**
+  - The UID 2000 companion daemon now grants `ACCESS_RESTRICTED_SETTINGS` / `SYSTEM_ALERT_WINDOW` (best-effort) and automatically enables `GameZOverlayAccessibilityService` immediately on connect.
+  - Setup wizard now includes a one-tap **Open App Info** shortcut with 3-step unlock instructions and lets users continue once core permissions are granted so pairing can auto-enable Accessibility.
+  - Added graceful `TYPE_APPLICATION_OVERLAY` fallback if an OEM still blocks Accessibility binding while Display Over Other Apps is allowed, upgrading back automatically when Accessibility connects.
+- **Mali-G720 / Dimensity 8400 Ultra diagonal shift & CRT distortion (#10):**
+  - Upgraded the presentation shader to `highp float` to eliminate FP16 coordinate quantization on >2048 px Mali displays.
+  - Stopped recreating the Vulkan swapchain on `VK_SUBOPTIMAL_KHR` when the surface extent has not changed (preventing landscape thrash on Android WSI).
+  - Switched the main render pass attachment to `LOAD_OP_CLEAR` with solid black so pixels outside letterboxed viewports never show uninitialized tile memory.
+  - Added a spec-compliant immutable-sampler copy pipeline for drivers using true `VK_FORMAT_UNDEFINED` YCbCr external-format `HardwareBuffer` imports, and aligned `physicalScreenSize()` with hardware display rotation.
+  - Classified `Mali-G720` / `G725` / `G620` / `G625` as `upper-mid` (50% default flow scale).
+- **Samsung One UI 120 Hz lock & SD 8 Gen 3 stutter / heat (#13, #15):**
+  - Mapped Samsung One UI `secure/refresh_rate_mode` properly (`0` for 60 Hz, `2` for 90/120 Hz instead of writing literal `"120"`).
+  - Skipped optical-flow compute passes automatically when a game is already saturating the display refresh rate, cutting wasted GPU heat and throttling.
+  - Widened integer cadence cap tolerance (`+0.06` to `+0.15`) so 60 FPS on 120 Hz displays locks stably to 2x without oscillating.
+- **ColorOS / realme UI 16 black-screen protection (#14):**
+  - Synced child `SurfaceControl` alpha explicitly alongside window alpha during hidden setup and reveal.
+  - Added a 4.5-second post-reveal black-screen watchdog and persisted last-session Vulkan/overlay diagnostics across app restarts.
+- Fixed `privilegedUid` reporting (`uid=-1`) when already connected during pairing flow, and corrected fallback transport reporting.
+
+### Improved
+- `Copy Device Report` now preserves the previous session's Vulkan/overlay report after restart and includes live `ahb_import`, `swapchain`, and overlay `host` diagnostics.
+
 ## v1.0.0-beta.4 (Open Beta) — 2026-12-19
 
 Black-screen root-cause fix release (#8, #9).
