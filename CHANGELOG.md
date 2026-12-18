@@ -2,6 +2,25 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.7 (Open Beta) — 2026-12-19
+
+Direct 1:1 passthrough fix, Manual Connect Port fallback, multi-retry projection recovery, oriented capture init, QHD+ flow-scale tuning, and hard LTPO display-mode voting (#13, #24, #25, #26, #28, #29).
+
+### Fixed
+- **106 → 51 FPS halving & stutter on high-FPS games (#29):**
+  - When optical flow is skipped near display refresh rate, real frames are now presented directly 1:1 on the render thread instead of waiting on delayed `on_frame` ticks, and integer `k = 1` cadence targets `refresh` instead of `smoothed`.
+- **Wireless Debugging `ERR_CONNECT_PORT_NOT_FOUND` after pairing (#24, #28):**
+  - Added a **Manual Connect Port (Skip mDNS)** input (auto-expanded on `ERR_CONNECT_PORT_NOT_FOUND`) accepting `PORT` or `IP:PORT` directly from the Wireless Debugging screen.
+  - Enabled **Auto-Connect (Already Paired)** to restart mDNS discovery whenever paired, and increased automatic discovery restarts during post-pairing connect wait (at 3s and 7s).
+  - Updated troubleshooting note for cellular-only users (brief Wi-Fi/hotspot or PC ADB once per reboot).
+- **Silent projection drops & landscape capture init (#25, #26):**
+  - Retries silent MediaProjection reacquisition up to 4 times with backoff (`350 / 800 / 1500 / 2500 ms`) before stopping on external stops.
+  - Initializes `VirtualDisplay` directly in the active screen orientation instead of starting portrait and swapping 500 ms later.
+- **QHD+ flow-scale budget & hard LTPO 120 Hz mode lock (#13):**
+  - Defaulted `> 2560 px` QHD+ displays (e.g., 2800×1280 flagships) to **35%** flow scale (~51% fewer optical-flow pixels; `<= 2560 px` remains **50%**).
+  - Added `preferredDisplayModeId` matching and `FRAME_RATE_COMPATIBILITY_FIXED_SOURCE` voting on the compositor surface.
+  - Added `display=active=...Hz peak=...Hz size=...` to **Copy Device Report**.
+
 ## v1.0.0-beta.6 (Open Beta) — 2026-12-19
 
 Play Protect & Accessibility removal, permanent release signing key, ColorOS 17 / OxygenOS 16 auto-pause & splash watchdog fixes, Adreno 810 / Mali-G615 MC2 flow-scale tuning, adaptive GPU overload guard, and LTPO 120 Hz voting (#13, #19, #20, #21).

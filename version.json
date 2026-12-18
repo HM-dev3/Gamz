@@ -1,14 +1,14 @@
 {
-  "versionName": "1.0.0-beta.6",
-  "versionCode": 7,
-  "tag": "v1.0.0-beta.6",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.6",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.6/GameZ-v1.0.0-beta.6.apk",
+  "versionName": "1.0.0-beta.7",
+  "versionCode": 8,
+  "tag": "v1.0.0-beta.7",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.7",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.7/GameZ-v1.0.0-beta.7.apk",
   "changelog": [
-    "Removed Accessibility Service and switched to a permanent release signing key to eliminate Google Play Protect blocks (beta.1-beta.5 users: uninstall once before installing beta.6)",
-    "Fixed FPS dropping to 0 / frame gen stopping after ~5s (ColorOS/OxygenOS collapsed NotificationShade false pause, dark-splash watchdog, and non-game-category tracking)",
-    "Fixed Adreno 810 & Mali-G615 MC2 flow-scale tier (35% default + one-time migration) and added adaptive GPU overload guard to prevent lag and touch delay",
-    "Added LTPO Surface.setFrameRate & preferredRefreshRate voting and fixed Adreno 750 flagship tier so Honor MagicOS / OxygenOS displays stay at 120 Hz"
+    "Fixed 106-to-51 FPS halving and stutter on high-FPS games via direct 1:1 passthrough presentation when optical flow is skipped",
+    "Added Manual Connect Port (Skip mDNS) fallback and faster discovery retries when Wireless Debugging reports ERR_CONNECT_PORT_NOT_FOUND",
+    "Added 4-attempt silent projection reacquisition with backoff and oriented VirtualDisplay initialization to reduce disconnects and landscape distortion",
+    "Added QHD+ (>2560px) 35% default flow scale, hard LTPO preferredDisplayModeId + FIXED_SOURCE voting, and display= diagnostics in Copy Device Report"
   ],
   "prerelease": true
 }
