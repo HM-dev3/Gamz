@@ -22,8 +22,7 @@ GameZ uses the internet only for:
 
 ## Permissions explained
 
-- **Accessibility service**: draws the in-game overlay, reads the foreground app name to auto-pause/resume, and keeps the overlay isolated from screen capture.
-- **Display over other apps**: shows the overlay, HUD, crosshair, and edge beacon above games.
+- **Display over other apps**: renders interpolated frames, the overlay, HUD, crosshair, and edge beacon above games.
 - **Notifications**: shows the foreground engine notification and the Wireless Debugging pairing helper.
 - **Battery optimization exemption**: keeps the frame generation session alive while you play.
 - **Internet**: update checks and community links.

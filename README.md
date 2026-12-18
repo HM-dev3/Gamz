@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.5-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.6-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.5 update</b> — fixes Restricted Settings accessibility block, Mali-G720/Dimensity landscape distortion, Samsung One UI 120 Hz lock, wasted GPU flow heat/stutter, and adds ColorOS 16 black-screen protection &amp; persisted diagnostics.</sub><br />
+  <sub><b>v1.0.0-beta.6 update</b> — removes Accessibility Service &amp; switches to a permanent release signing key to fix Google Play Protect blocks (beta.1–beta.5 users: uninstall once first), fixes 5s FPS drop / ColorOS shade false pause, adds Adreno 810 &amp; Mali-G615 MC2 35% tier + adaptive overload guard, and adds LTPO 120 Hz voting.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
   <b>EXPERIMENTAL · 35% FLOW SCALE</b> — Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
   <b>NOT SUPPORTED YET</b> — Android 12 or older · 32-bit · entry-level Helio / legacy Mali · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
@@ -165,16 +165,17 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the full compatibility sheet.
 ## Zero-Root Setup & Permissions
 
 1. **Install** the latest Beta APK from [GitHub Releases](https://github.com/HM-dev3/Gamz/releases).
+   - **Upgrading from `beta.1`–`beta.5`?** Uninstall the old beta once before installing `v1.0.0-beta.6` because `beta.6` moves to a permanent private 4096-bit RSA release signing key. Future updates install directly over `beta.6`.
+   - **Google Play Protect prompt?** Because GameZ is distributed directly outside the Play Store, Play Protect may still show a first-time scan dialog — tap **More details → Install anyway**.
 2. **Enable Wireless Debugging** on your phone: `Settings → Developer options → Wireless debugging`. Keep the phone on the same Wi-Fi as your PC (or use the built-in **Start Pairing Notification** flow with the 6-digit code from *Pair device with pairing code*).
 3. **Activate the engine** inside GameZ — the app pairs over TLS and starts its UID 2000 companion daemon through Android's own ADB pairing. No root, no PC required after activation.
-4. **Grant the four setup permissions** in GameZ's wizard: Notifications, Unrestricted Battery, GameZ Overlay Accessibility, and Display over other apps.
-   - **Android 13–17 "Restricted setting"?** Tap **Open App Info** inside the Accessibility card, open the top-right `⋮` menu, choose **Allow restricted settings**, then return and enable it — or continue to Wireless Debugging pairing and GameZ's UID 2000 engine will enable Accessibility automatically (with Display Over Other Apps fallback).
+4. **Grant the three standard setup permissions** in GameZ's wizard: Notifications, Unrestricted Battery, and Display over other apps. **No Accessibility Service is required.**
 5. **Pick a game, arm the engine, and play.** The Edge Beacon appears on the screen edge; tap it to open the Floating Command Dock.
 
 ### OEM Tips
 - **Xiaomi / HyperOS**: enable *USB debugging (Security settings)* and *Install via USB* if pairing is blocked; allow GameZ autostart and disable battery saver for the app.
 - **OnePlus / ColorOS**: keep *Disable permission monitoring* off; allow background activity for GameZ.
-- **Samsung One UI**: disable *Auto optimization → Remove unused apps permissions* for GameZ if the accessibility service is turned off.
+- **Samsung One UI**: disable *Auto optimization → Remove unused apps permissions* for GameZ so permissions stay active.
 
 ### Privacy & Safety
 - **Zero malware**, zero ads, zero analytics, and zero personal data collection.

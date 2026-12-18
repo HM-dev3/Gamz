@@ -2,6 +2,28 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.6 (Open Beta) — 2026-12-19
+
+Play Protect & Accessibility removal, permanent release signing key, ColorOS 17 / OxygenOS 16 auto-pause & splash watchdog fixes, Adreno 810 / Mali-G615 MC2 flow-scale tuning, adaptive GPU overload guard, and LTPO 120 Hz voting (#13, #19, #20, #21).
+
+> **Upgrade Notice:** Starting with `v1.0.0-beta.6`, GameZ is signed with a permanent private 4096-bit RSA release key instead of the debug keystore. Users upgrading from `v1.0.0-beta.1`–`beta.5` must **uninstall the old beta once** before installing `v1.0.0-beta.6` (future updates from `beta.6` onward install directly over the existing app).
+
+### Fixed
+- **Google Play Protect & Restricted Settings block (permanent fix):**
+  - Completely removed `BIND_ACCESSIBILITY_SERVICE` and the legacy Accessibility overlay service — setup now requires only 3 standard permissions (`Notifications`, `Unrestricted Battery`, and `Display Over Other Apps`).
+  - Migrated all in-game rendering and controls to display-bound `TYPE_APPLICATION_OVERLAY` with UID 2000 `setSkipScreenshot` + `setTrustedOverlay` and automatic cleanup of any leftover legacy GameZ accessibility entry.
+  - Switched release builds to a permanent private 4096-bit RSA release signing key (`CN=GameZ, OU=Engineering, O=HM-dev3, C=US`).
+- **FPS dropping to 0 / frame gen stopping after ~5s (#19):**
+  - Fixed collapsed `NotificationShade` false positives on ColorOS 16/17, OxygenOS, and One UI by prioritizing `isOnScreen` / `isVisible` over retained `mHasSurface=true`.
+  - Preserved launched session targets and library/profile packages across pauses so games without `CATEGORY_GAME` stay active when returning.
+  - Extended the pre-reveal dark-splash watchdog from 6s to 15s when the compositor, exclusion, and frame stream are healthy, reset the latch on explicit user pipeline changes, and added SurfaceFlinger FPS fallback while settling or detached.
+  - Enriched persisted `overlay=` diagnostics with `state`, `fg`, `target`, and `stop` reason.
+- **Adreno 810 lag / touch delay & Mali-G615 MC2 tier (#20):**
+  - Reclassified `Adreno 810` and `Mali-G615 MC2` (2-core Mali-G6xx) to `mid` (35% default flow scale) and `Adreno 750` / `830+` to `flagship` (50%), with a one-time automatic migration from old `50%` defaults to `35%` on affected `mid` GPUs.
+  - Added an adaptive GPU overload guard with hysteresis that steps down generation multiplier and skips optical flow only during sustained GPU saturation, protecting game FPS and touch responsiveness.
+- **LTPO 120 Hz display voting (#13, #21):**
+  - Added explicit `preferredRefreshRate` and `Surface.setFrameRate` voting on the compositor surface so LTPO displays (Honor MagicOS, OxygenOS) stay locked at 120 Hz instead of settling at 60 Hz.
+
 ## v1.0.0-beta.5 (Open Beta) — 2026-12-19
 
 Accessibility Restricted Settings, Mali-G720/Dimensity landscape rendering, One UI 120 Hz, and frame-pacing optimization release (#10, #11, #13, #14, #15).
