@@ -442,9 +442,11 @@ class GameOverlayGuardTest {
         assertTrue(AdbTlsShellClient.isCertificateRejectedError(RuntimeException("peer sent BAD_CERTIFICATE")))
         assertFalse(AdbTlsShellClient.isCertificateRejectedError(java.net.ConnectException("Connection refused")))
         assertFalse(AdbTlsShellClient.isCertificateRejectedError(null))
-        assertTrue(AdbTlsShellClient.DAEMON_COMMAND.contains("app_process*PrivilegedDaemonMain*"))
+        assertTrue(AdbTlsShellClient.DAEMON_COMMAND.contains("pidof app_process app_process64"))
+        assertTrue(AdbTlsShellClient.DAEMON_COMMAND.contains("grep -a -q PrivilegedDaemonMain"))
         assertTrue(AdbTlsShellClient.DAEMON_COMMAND.contains("frameforge_privileged.pid"))
         assertFalse(AdbTlsShellClient.DAEMON_COMMAND.contains("pkill -f"))
+        assertFalse(AdbTlsShellClient.DAEMON_COMMAND.contains("for p in /proc/[0-9]*"))
     }
 
     @Test

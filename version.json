@@ -1,15 +1,14 @@
 {
-  "versionName": "1.0.0-beta.14",
-  "versionCode": 15,
-  "tag": "v1.0.0-beta.14",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.14",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.14/GameZ-v1.0.0-beta.14.apk",
+  "versionName": "1.0.0-beta.15",
+  "versionCode": 16,
+  "tag": "v1.0.0-beta.15",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.15",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.15/GameZ-v1.0.0-beta.15.apk",
   "changelog": [
-    "Fixed stale UID 2000 daemon surviving in-place APK upgrades via safe /proc app_process hot-swap, automatic in-daemon version handoff, and daemonVersion= diagnostics in Device Report",
-    "Fixed revoked or unknown ADB TLS pairing certificates looping on Auto-Connect by auto-clearing stale paired state and prompting for fresh pairing",
-    "Fixed Battery Optimization setup blocker on OEMs that hide the setting by making Battery optional, adding OEM-specific navigation guides + Open App Info, and adding MIUI PowerKeeper direct fallback",
-    "Fixed 52-60 FPS scheduler warmup flapping with skip-flow hysteresis, added budget-aware Flow Scale clamping + sticky 25% recovery after overloadK=1, and added one-time 0% default Sharpness migration on mid-tier GPUs",
-    "Added a one-time zero-frame capture retry with GPU color-output usage, raised refresh-lock watchdog endurance to 24 reasserts, added a Flow Scale explanation caption, and expanded overlay diagnostics (consent, vd, imgAvail)"
+    "Fixed slow ~24s UID 2000 daemon startup regression from beta.14 that triggered ERR_DAEMON_START_BLOCKED timeouts; replaced the per-PID /proc scan with fast pidof + grep -a -q (~150 ms cleanup, ~2.4-2.5s end-to-end with 2s settle)",
+    "Raised daemon registration timeout from 8s to 12s for slower devices during in-place upgrades and Wireless Debugging Auto-Connect",
+    "Replaced the stray blue accent strip on the floating Edge Beacon handle with GameZ Deep Burgundy (#9E1B3B)",
+    "Updated unit test assertions for the fast daemon launch command and verified zero-regression 3x frame generation on POCO F5 (gdPerCapture=1.00, steady-state totalGpuMs=4.61-5.49 ms)"
   ],
   "prerelease": true
 }

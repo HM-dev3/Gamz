@@ -914,7 +914,7 @@ class PrivilegedBridge(
             return hostPart to port
         }
 
-        private const val DAEMON_REGISTRATION_TIMEOUT_MILLIS = 8000L
+        private const val DAEMON_REGISTRATION_TIMEOUT_MILLIS = 12000L
         private const val RECONNECT_WATCHDOG_MILLIS = 3000L
         private const val DISCOVERY_RESTART_MILLIS = 12000L
         private const val DISCOVERY_REFRESH_DELAY_MILLIS = 1500L

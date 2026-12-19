@@ -2,6 +2,19 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.15 (Open Beta) — 2026-12-19
+
+Fixes the `beta.14` slow UID 2000 daemon startup timeout regression (`ERR_DAEMON_START_BLOCKED`), raises daemon registration timeout headroom, and fixes the stray blue Edge Beacon accent (#74, #75, #76, #77, #78, #79, #80, #81, #82, #83, #84).
+
+### Fixed
+- **Slow `~24s` UID 2000 daemon startup regression (#77, #78):**
+  - Replaced the per-PID `/proc/[0-9]*` + `tr` loop in `DAEMON_COMMAND` and `PC_ADB_COMMAND` with `pidof app_process app_process64` + `grep -a -q PrivilegedDaemonMain "/proc/$p/cmdline"` (~160× faster cleanup, ~2.4–2.5 s end-to-end including the 2 s settle delay, zero self-kill).
+  - Raised `DAEMON_REGISTRATION_TIMEOUT_MILLIS` from `8000L` to `12000L` to prevent premature `ERR_DAEMON_START_BLOCKED` timeouts on slower devices.
+- **Edge Beacon accent color (#80):**
+  - Replaced the stray blue accent (`#7BB8FF`) on `EdgeBeaconView` with GameZ Deep Burgundy (`#9E1B3B`).
+- **Tests:**
+  - Updated `GameOverlayGuardTest` to assert fast `pidof app_process app_process64` + `grep -a -q PrivilegedDaemonMain` daemon startup and absence of slow `/proc` loops or self-killing `pkill -f`.
+
 ## v1.0.0-beta.14 (Open Beta) — 2026-12-19
 
 Stale UID 2000 daemon hot-swap & version tracking, revoked ADB TLS certificate recovery, optional Battery setup with OEM guidance, scheduler warmup hysteresis, `mid`-tier Sharpness migration, zero-frame capture retry, and refresh watchdog endurance (#13, #36, #48, #60, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73).

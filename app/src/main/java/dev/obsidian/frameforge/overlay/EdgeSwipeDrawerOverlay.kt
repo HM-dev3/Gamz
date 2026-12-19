@@ -1249,7 +1249,7 @@ private class EdgeBeaconView(
             canvas.drawPath(bodyPath, borderPaint)
             val stripX = if (edge == OverlayEdge.RIGHT) w - 1.2f * density else 1.2f * density
             corePaint.strokeWidth = 2.4f * density
-            corePaint.color = PlatformColor.argb(255, 123, 184, 255)
+            corePaint.color = PlatformColor.argb(255, 158, 27, 59)
             canvas.drawLine(stripX, bodyTop + radius * 0.85f, stripX, bodyTop + visibleH - radius * 0.85f, corePaint)
             val cx = bodyLeft + visibleW * 0.58f
             val cy = bodyTop + visibleH / 2f
