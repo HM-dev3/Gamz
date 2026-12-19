@@ -154,15 +154,57 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
                 Log.w(TAG, "overlay exclusion path=unavailable skip=true trusted=${trustedMethod != null}")
                 return false
             }
+            val applyArr = extras?.containsKey(KEY_HIGH_FRAME_RATE) == true
+            val highFrameRate = extras?.getBoolean(KEY_HIGH_FRAME_RATE, false) == true
+            var arrApplied = false
+            val categoryMethod = if (applyArr) {
+                transactionClass.methods.firstOrNull { method ->
+                    method.name == "setFrameRateCategory" &&
+                        method.parameterTypes.size == 3 &&
+                        method.parameterTypes[0] == SurfaceControl::class.java &&
+                        method.parameterTypes[1] == Int::class.javaPrimitiveType &&
+                        method.parameterTypes[2] == Boolean::class.javaPrimitiveType
+                }
+            } else {
+                null
+            }
+            val strategyMethod = if (applyArr && highFrameRate) {
+                transactionClass.methods.firstOrNull { method ->
+                    method.name == "setFrameRateSelectionStrategy" &&
+                        method.parameterTypes.size == 2 &&
+                        method.parameterTypes[0] == SurfaceControl::class.java &&
+                        method.parameterTypes[1] == Int::class.javaPrimitiveType
+                }
+            } else {
+                null
+            }
             controls.forEach { control ->
                 skipMethod.invoke(transaction, control, true)
                 trustedMethod?.invoke(transaction, control, true)
+                if (categoryMethod != null) {
+                    val category = resolveFrameRateCategory(highFrameRate)
+                    val ok = runCatching {
+                        categoryMethod.invoke(transaction, control, category, false)
+                    }.isSuccess
+                    if (ok) {
+                        arrApplied = true
+                    }
+                }
+                if (strategyMethod != null) {
+                    val strategy = resolveSelectionStrategyOverride()
+                    val ok = runCatching {
+                        strategyMethod.invoke(transaction, control, strategy)
+                    }.isSuccess
+                    if (ok) {
+                        arrApplied = true
+                    }
+                }
             }
             transactionClass.getMethod("apply").invoke(transaction)
             val skipPath = describeMethod(skipMethod)
             val trustedPath = trustedMethod?.let { describeMethod(it) } ?: "unavailable"
             DeviceCapabilities.markExclusion(skipPath, trustedPath)
-            Log.i(TAG, "overlay exclusion path=$skipPath trustedPath=$trustedPath layers=${controls.size}")
+            Log.i(TAG, "overlay exclusion path=$skipPath trustedPath=$trustedPath layers=${controls.size} arrHigh=$highFrameRate arrApplied=$arrApplied")
             true
         }.onFailure { error ->
             Log.e(TAG, "overlay exclusion failed", error)
@@ -191,6 +233,21 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
                 method.parameterTypes[0] == SurfaceControl::class.java
         }
     }
+
+    private fun resolveFrameRateCategory(high: Boolean): Int {
+        val fieldName = if (high) "FRAME_RATE_CATEGORY_HIGH" else "FRAME_RATE_CATEGORY_DEFAULT"
+        val fallback = if (high) 5 else 0
+        return runCatching {
+            Class.forName("android.view.Surface").getField(fieldName).getInt(null)
+        }.getOrDefault(fallback)
+    }
+
+    private fun resolveSelectionStrategyOverride(): Int =
+        runCatching {
+            SurfaceControl::class.java
+                .getField("FRAME_RATE_SELECTION_STRATEGY_OVERRIDE_CHILDREN")
+                .getInt(null)
+        }.getOrDefault(1)
 
     private fun describeMethod(method: java.lang.reflect.Method): String {
         val types = method.parameterTypes.joinToString(",") { it.simpleName }
@@ -1020,6 +1077,7 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
         private const val APP_PACKAGE = "dev.obsidian.frameforge"
         private const val KEY_SURFACE_CONTROL = "surface_control"
         private const val KEY_SURFACE_CONTROLS = "surface_controls"
+        private const val KEY_HIGH_FRAME_RATE = "high_frame_rate"
         private const val KEY_PROJECTION = "projection"
         private const val KEY_OK = "ok"
         private const val KEY_ERROR = "error"

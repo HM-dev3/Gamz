@@ -28,6 +28,12 @@ object RefreshRateController {
         SettingKey("system", "peak_refresh_rate")
     )
 
+    private val EXTENDED_AOSP_KEYS = listOf(
+        SettingKey("system", "min_refresh_rate"),
+        SettingKey("system", "peak_refresh_rate"),
+        SettingKey("system", "user_refresh_rate")
+    )
+
     private val HYPEROS_KEYS = listOf(
         SettingKey("system", "min_refresh_rate"),
         SettingKey("system", "peak_refresh_rate"),
@@ -101,12 +107,12 @@ object RefreshRateController {
             mfr.contains("samsung") || oneUi.isNotEmpty() ->
                 OemProfile("oneui", "Samsung One UI $oneUi".trim(), ONEUI_KEYS)
             mfr.contains("honor") || br.contains("honor") || magicOs.isNotEmpty() ->
-                OemProfile("honor", "Honor MagicOS $magicOs".trim(), AOSP_KEYS)
+                OemProfile("honor", "Honor MagicOS $magicOs".trim(), EXTENDED_AOSP_KEYS)
             mfr.contains("vivo") || br.contains("vivo") || br.contains("iqoo") || vivoOs.isNotEmpty() ->
-                OemProfile("originos", "Vivo OriginOS $vivoOs".trim(), AOSP_KEYS)
+                OemProfile("originos", "Vivo OriginOS $vivoOs".trim(), EXTENDED_AOSP_KEYS)
             mfr.contains("oneplus") || mfr.contains("oppo") ||
                 mfr.contains("realme") || oplus.isNotEmpty() ->
-                OemProfile("coloros", "ColorOS/OxygenOS $oplus".trim(), AOSP_KEYS)
+                OemProfile("coloros", "ColorOS/OxygenOS $oplus".trim(), EXTENDED_AOSP_KEYS)
             mfr.contains("google") ->
                 OemProfile("pixel", "Google Pixel", AOSP_KEYS)
             else ->

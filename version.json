@@ -1,15 +1,16 @@
 {
-  "versionName": "1.0.0-beta.11",
-  "versionCode": 12,
-  "tag": "v1.0.0-beta.11",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.11",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.11/GameZ-v1.0.0-beta.11.apk",
+  "versionName": "1.0.0-beta.12",
+  "versionCode": 13,
+  "tag": "v1.0.0-beta.12",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.12",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.12/GameZ-v1.0.0-beta.12.apk",
   "changelog": [
-    "Open-sourced GameZ under the MIT License (excluding private signing keys and third-party shader binaries per THIRD_PARTY_NOTICES.md)",
-    "Fixed Android 16 corner-crop and small-screen black overlay on Motorola devices by switching the overlay SurfaceView to setSizeFromLayout() and detaching VirtualDisplay surface before resize",
-    "Added MATCH_CONTENT_FRAMERATE_NEVER (cmd display set-match-content-frame-rate-pref 0) locking with crash-safe restore and faster 6s refresh watchdog to stop Android 17 / One UI 9 / MagicOS / HyperOS 60 Hz clamping",
-    "Fixed Wireless Debugging error visibility and silent ADB shell A_CLSE rejections with split-APK-safe pm path lookup and lastError diagnostics",
-    "Tightened mid-range Mali and Adreno 710 post-processing bypass and added automatic overload Flow Scale clamping to 35%"
+    "Fixed 90 Hz drop detection on 120/144 Hz displays, eliminated passthrough 3-VSYNC stalls, clamped Flow Scale down before dropping multiplier, and added in-app high-base-FPS guidance",
+    "Fixed OriginOS silent 0-frame consent fallback timing (no longer limited to 8 seconds) and requested full-screen default display capture on Android 14-16",
+    "Fixed swapchain color mismatch by preferring SRGB_NONLINEAR UNORM formats, linearizing _SRGB targets, and logging swapchain fmt and cs in Device Report",
+    "Added Android 15-17 Adaptive Refresh Rate high-category SurfaceControl hints and Honor/OriginOS/ColorOS user_refresh_rate lock reinforcement",
+    "Added 25% ultra-light Flow Scale preset, automatic 25% overload clamping, and a minimal fast-copy path when sharpness and HDR vibrance are off or bypassed",
+    "Added an All foreground apps toggle on the Engine tab so unlisted or modded games activate the HUD and engine immediately"
   ],
   "prerelease": true
 }

@@ -329,7 +329,7 @@ struct Entry {
     overload_streak: u8,
     recover_streak: u8,
     bypass_post: bool,
-    flow_scale_clamped: bool,
+    flow_clamp_level: u8,
     flow_overload_streak: u8,
     flow_recover_streak: u8,
 }
@@ -352,11 +352,11 @@ fn should_bypass_post(
         || sharpen_ms > 7.5
 }
 
-fn effective_flow_scale(requested: f32, clamped: bool) -> f32 {
-    if clamped {
-        requested.min(0.35)
-    } else {
-        requested
+fn effective_flow_scale(requested: f32, clamp_level: u8) -> f32 {
+    match clamp_level {
+        0 => requested,
+        1 => requested.min(0.35),
+        _ => requested.min(0.25),
     }
 }
 
@@ -442,7 +442,7 @@ fn reset_scheduler(entry: &mut Entry) {
     entry.overload_streak = 0;
     entry.recover_streak = 0;
     entry.bypass_post = false;
-    entry.flow_scale_clamped = false;
+    entry.flow_clamp_level = 0;
     entry.flow_overload_streak = 0;
     entry.flow_recover_streak = 0;
 }
@@ -559,7 +559,7 @@ impl Shared {
                 overload_streak: 0,
                 recover_streak: 0,
                 bypass_post: false,
-                flow_scale_clamped: false,
+                flow_clamp_level: 0,
                 flow_overload_streak: 0,
                 flow_recover_streak: 0,
             }),
@@ -830,14 +830,8 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
                 entry.capture_curr_ns = arrival_ns;
                 entry.capture_valid = true;
                 entry.capture_times.push_back(arrival_ns);
-                let now_abs = monotonic_ns();
-                let latest_actual = entry.backend.latest_actual_present_ns();
-                let gpu_ms = entry.backend.flow_ms() + entry.backend.gd_ms() + entry.backend.gen_ms() + entry.backend.sharpen_ms();
-                let lead_extra_ns = (gpu_ms.max(1.0) * 1_000_000.0) as i64 + 8_000_000;
-                let base_ns = schedule_base(now_abs, latest_actual, refresh_ns, lead_extra_ns);
-                let desired = base_ns.max(0) as u64;
                 let slot = entry.backend.current_history_slot();
-                if entry.backend.present_real(&config, desired, arrival_ns, slot) {
+                if entry.backend.present_real(&config, 0, arrival_ns, slot) {
                     shared.presents.fetch_add(1, Ordering::Relaxed);
                     record_present(&mut entry, &shared.epoch);
                 }
@@ -858,6 +852,48 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
                 refresh_i64,
                 entry.intervals.len(),
             );
+        let analysis_now = entry.backend.flow_ms().max(0.0) + entry.backend.gd_ms().max(0.0);
+        let mut flow_clamped_this_frame = false;
+        if !skip_for_refresh && entry.capture_valid {
+            let current_effective = effective_flow_scale(config.flow_scale, entry.flow_clamp_level);
+            if entry.flow_clamp_level == 0 && analysis_now > 14.0 && config.flow_scale > 0.36 {
+                entry.flow_overload_streak = entry.flow_overload_streak.saturating_add(1);
+                entry.flow_recover_streak = 0;
+                if entry.flow_overload_streak >= 3 {
+                    entry.flow_clamp_level = 1;
+                    entry.flow_overload_streak = 0;
+                    entry.overload_streak = 0;
+                    flow_clamped_this_frame = true;
+                    crate::vulkan_compositor::log_warn(&format!(
+                        "overload flowScale clamp 0.35 analysisMs={:.2} requested={:.2}",
+                        analysis_now, config.flow_scale
+                    ));
+                }
+            } else if entry.flow_clamp_level < 2 && analysis_now > 16.0 && current_effective > 0.26 {
+                entry.flow_overload_streak = entry.flow_overload_streak.saturating_add(1);
+                entry.flow_recover_streak = 0;
+                if entry.flow_overload_streak >= 4 {
+                    entry.flow_clamp_level = 2;
+                    entry.flow_overload_streak = 0;
+                    entry.overload_streak = 0;
+                    flow_clamped_this_frame = true;
+                    crate::vulkan_compositor::log_warn(&format!(
+                        "overload flowScale clamp 0.25 analysisMs={:.2} requested={:.2}",
+                        analysis_now, config.flow_scale
+                    ));
+                }
+            } else if entry.flow_clamp_level > 0 && analysis_now > 0.05 && analysis_now < 7.0 {
+                entry.flow_overload_streak = 0;
+                entry.flow_recover_streak = entry.flow_recover_streak.saturating_add(1);
+                if entry.flow_recover_streak >= 30 {
+                    entry.flow_clamp_level = entry.flow_clamp_level.saturating_sub(1);
+                    entry.flow_recover_streak = 0;
+                }
+            } else {
+                entry.flow_overload_streak = 0;
+                entry.flow_recover_streak = 0;
+            }
+        }
         if entry.capture_valid && predicted_smoothed > 0 && !skip_for_refresh {
             let requested_k = clamp_multiplier(config.multiplier).round().max(1.0) as i32;
             let base_interval_ms = (predicted_smoothed as f64 / 1e6) as f32;
@@ -881,7 +917,7 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
                 base_fps,
                 base_interval_ms,
             );
-            if recommended_k < entry.overload_max_k {
+            if recommended_k < entry.overload_max_k && !flow_clamped_this_frame {
                 entry.overload_streak = entry.overload_streak.saturating_add(1);
                 entry.recover_streak = 0;
                 if entry.overload_streak >= 8 {
@@ -922,7 +958,6 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
         let sharpen_now = entry.backend.sharpen_ms();
         let gen_now = entry.backend.gen_ms();
         let per_gen_now = gen_now.max(0.0) + sharpen_now.max(0.0);
-        let analysis_now = entry.backend.flow_ms().max(0.0) + entry.backend.gd_ms().max(0.0);
         let target_out_now = if entry.target_out_ns > 0 {
             (entry.target_out_ns as f64 / 1e6) as f32
         } else {
@@ -935,29 +970,7 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
             target_out_now,
             entry.bypass_post,
         );
-        if !skip_for_refresh && entry.capture_valid && analysis_now > 14.0 && config.flow_scale > 0.36 {
-            entry.flow_overload_streak = entry.flow_overload_streak.saturating_add(1);
-            entry.flow_recover_streak = 0;
-            if entry.flow_overload_streak >= 4 && !entry.flow_scale_clamped {
-                entry.flow_scale_clamped = true;
-                entry.flow_overload_streak = 0;
-                crate::vulkan_compositor::log_warn(&format!(
-                    "overload flowScale clamp 0.35 analysisMs={:.2} requested={:.2}",
-                    analysis_now, config.flow_scale
-                ));
-            }
-        } else if entry.flow_scale_clamped && analysis_now > 0.05 && analysis_now < 7.0 {
-            entry.flow_overload_streak = 0;
-            entry.flow_recover_streak = entry.flow_recover_streak.saturating_add(1);
-            if entry.flow_recover_streak >= 30 {
-                entry.flow_scale_clamped = false;
-                entry.flow_recover_streak = 0;
-            }
-        } else {
-            entry.flow_overload_streak = 0;
-            entry.flow_recover_streak = 0;
-        }
-        let active_flow_scale = effective_flow_scale(config.flow_scale, entry.flow_scale_clamped);
+        let active_flow_scale = effective_flow_scale(config.flow_scale, entry.flow_clamp_level);
         let skip_flow = skip_for_refresh || (entry.capture_valid && entry.overload_max_k <= 1);
         if skip_flow {
             entry.backend.clear_flow_timings();
@@ -1041,16 +1054,9 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
                     entry.ticks.clear();
                     entry.target_out_ns = refresh;
                     entry.burst_mode = false;
-                    let now_abs = monotonic_ns();
-                    let latest_actual = entry.backend.latest_actual_present_ns();
-                    let lead_extra_ns =
-                        (entry.backend.sharpen_ms().max(1.0) * 1_000_000.0) as i64 + 4_000_000;
-                    let desired =
-                        schedule_base(now_abs, latest_actual, refresh_ns, lead_extra_ns).max(0)
-                            as u64;
                     if entry
                         .backend
-                        .present_real(&pass_config, desired, arrival_ns, slot_now)
+                        .present_real(&pass_config, 0, arrival_ns, slot_now)
                     {
                         entry.real_presents = entry.real_presents.saturating_add(1);
                         shared.presents.fetch_add(1, Ordering::Relaxed);
@@ -1574,7 +1580,7 @@ pub fn update(handle: i64, config: LiveConfig) {
         entry.overload_streak = 0;
         entry.recover_streak = 0;
         entry.bypass_post = false;
-        entry.flow_scale_clamped = false;
+        entry.flow_clamp_level = 0;
         entry.flow_overload_streak = 0;
         entry.flow_recover_streak = 0;
     }
@@ -1850,8 +1856,11 @@ mod tests {
         assert!(should_bypass_post(3, 9.37, 9.37, 8.30, false));
         assert!(should_bypass_post(2, 2.0, 2.0, 8.30, true));
         assert!(!should_bypass_post(3, 2.0, 2.0, 8.30, true));
-        assert_eq!(effective_flow_scale(1.0, true), 0.35);
-        assert_eq!(effective_flow_scale(0.35, true), 0.35);
-        assert_eq!(effective_flow_scale(0.50, false), 0.50);
+        assert_eq!(effective_flow_scale(1.0, 0), 1.0);
+        assert_eq!(effective_flow_scale(1.0, 1), 0.35);
+        assert_eq!(effective_flow_scale(0.35, 1), 0.35);
+        assert_eq!(effective_flow_scale(1.0, 2), 0.25);
+        assert_eq!(effective_flow_scale(0.35, 2), 0.25);
+        assert_eq!(effective_flow_scale(0.50, 0), 0.50);
     }
 }

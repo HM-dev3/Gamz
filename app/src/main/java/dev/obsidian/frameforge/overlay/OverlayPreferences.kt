@@ -57,7 +57,7 @@ enum class HudScale(val factor: Float) {
 
 data class HudAccent(val label: String, val argb: Int)
 
-val FlowScaleOptions = listOf(0.35f, 0.50f, 0.65f, 0.75f, 1.00f)
+val FlowScaleOptions = listOf(0.25f, 0.35f, 0.50f, 0.65f, 0.75f, 1.00f)
 
 val HudAccentColors = listOf(
     HudAccent("PEARL WHITE", 0xFFFFFFFF.toInt()),
@@ -92,6 +92,23 @@ fun formatMultiplier(value: Float): String {
 
 fun snapFlowScale(value: Float): Float =
     FlowScaleOptions.minByOrNull { kotlin.math.abs(it - value) } ?: 0.50f
+
+fun highBaseFpsHint(baseFps: Int, multiplier: Float, refreshHz: Int): String {
+    if (baseFps <= 0 || refreshHz < 60 || multiplier <= 1.001f) {
+        return ""
+    }
+    val rounded = multiplier.roundToInt()
+    val isInteger = kotlin.math.abs(multiplier - rounded) < 0.02f && rounded >= 2
+    if (isInteger && baseFps.toFloat() > refreshHz / 1.65f) {
+        val cap2x = (refreshHz / 2).coerceAtLeast(30)
+        val cap3x = (refreshHz / 3).coerceAtLeast(30)
+        return "Game at $baseFps FPS ($refreshHz Hz) · Cap game to $cap2x FPS (2×) or $cap3x FPS (3×), or use Custom"
+    }
+    if (!isInteger && baseFps.toFloat() > refreshHz / 1.12f) {
+        return "Game at $baseFps FPS already fills $refreshHz Hz · Lower in-game FPS cap to generate frames"
+    }
+    return ""
+}
 
 @Immutable
 data class EngineSettings(
@@ -157,6 +174,7 @@ data class EngineLiveSnapshot(
     val crosshair: CrosshairSettings = CrosshairSettings(),
     val profileLabel: String = "",
     val refreshLockHz: Int = 0,
+    val displayRefreshHz: Int = 0,
     val focusShieldOn: Boolean = false,
     val gpuMs: Float = 0f,
     val flowMs: Float = 0f,
@@ -390,6 +408,13 @@ class OverlayPreferences(context: Context) {
         preferences.edit().putBoolean(KEY_PREFER_CONSENT_CAPTURE, prefer).apply()
     }
 
+    fun anyAppOverlay(): Boolean =
+        preferences.getBoolean(KEY_ANY_APP_OVERLAY, false)
+
+    fun writeAnyAppOverlay(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_ANY_APP_OVERLAY, enabled).apply()
+    }
+
     internal companion object {
         internal fun migratedVulkan11Defaults(
             multiplier: Float,
@@ -427,6 +452,7 @@ class OverlayPreferences(context: Context) {
         const val KEY_FLOW_SCALE_TIER_MIGRATED_V9 = "flow_scale_tier_migrated_v9"
         const val KEY_VULKAN11_DEFAULTS_V10 = "vulkan11_defaults_v10"
         const val KEY_PREFER_CONSENT_CAPTURE = "prefer_consent_capture"
+        const val KEY_ANY_APP_OVERLAY = "any_app_overlay"
         const val KEY_HDR_ENABLED = "hdr_enabled"
         const val KEY_HDR_INTENSITY = "hdr_intensity"
         const val KEY_EDGE = "edge"

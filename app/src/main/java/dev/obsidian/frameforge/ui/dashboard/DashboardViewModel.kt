@@ -70,6 +70,7 @@ data class DashboardUiState(
     val beacon: BeaconSettings = BeaconSettings(),
     val focus: FocusShieldSettings = FocusShieldSettings(),
     val refreshLock: RefreshRateLock = RefreshRateLock.AUTO,
+    val anyAppOverlay: Boolean = false,
     val profiles: Map<String, GameProfile> = emptyMap(),
     val overlayRunning: Boolean = false,
     val lsfg: LsfgStatus = LsfgStatus(),
@@ -235,6 +236,7 @@ class DashboardViewModel(application: FrameForgeApp) : AndroidViewModel(applicat
                 beacon = container.overlayPreferences.beaconSnapshot(),
                 focus = container.overlayPreferences.focusSnapshot(),
                 refreshLock = container.overlayPreferences.refreshLockSnapshot(),
+                anyAppOverlay = container.overlayPreferences.anyAppOverlay(),
                 profiles = container.gameProfiles.all(),
                 lsfg = parseLsfgStatus(manifest, gpuTier),
                 overlayRunning = GameOverlayService.overlayRunning
@@ -247,6 +249,7 @@ class DashboardViewModel(application: FrameForgeApp) : AndroidViewModel(applicat
             beacon = loaded.beacon,
             focus = loaded.focus,
             refreshLock = loaded.refreshLock,
+            anyAppOverlay = loaded.anyAppOverlay,
             profiles = loaded.profiles,
             lsfg = loaded.lsfg,
             overlayRunning = loaded.overlayRunning
@@ -260,6 +263,7 @@ class DashboardViewModel(application: FrameForgeApp) : AndroidViewModel(applicat
         val beacon: BeaconSettings,
         val focus: FocusShieldSettings,
         val refreshLock: RefreshRateLock,
+        val anyAppOverlay: Boolean,
         val profiles: Map<String, GameProfile>,
         val lsfg: LsfgStatus,
         val overlayRunning: Boolean
@@ -501,6 +505,11 @@ class DashboardViewModel(application: FrameForgeApp) : AndroidViewModel(applicat
     fun setEdge(edge: dev.obsidian.frameforge.overlay.OverlayEdge) {
         val updated = mutableState.value.settings.copy(edge = edge)
         applySettings(updated)
+    }
+
+    fun setAnyAppOverlay(enabled: Boolean) {
+        mutableState.value = mutableState.value.copy(anyAppOverlay = enabled)
+        GameOverlayService.applyAnyAppOverlay(getApplication(), enabled)
     }
 
     fun previewBeacon(settings: BeaconSettings) {

@@ -16,8 +16,8 @@ android {
         applicationId = "dev.obsidian.frameforge"
         minSdk = 33
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.0.0-beta.11"
+        versionCode = 13
+        versionName = "1.0.0-beta.12"
 
         ndk {
             abiFilters += listOf("arm64-v8a")

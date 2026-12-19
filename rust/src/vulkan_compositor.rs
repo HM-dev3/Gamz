@@ -193,6 +193,7 @@ pub struct VulkanCompositor {
     render_pass: vk::RenderPass,
     copy_render_pass: vk::RenderPass,
     rcas_pipeline: vk::Pipeline,
+    present_copy_pipeline: vk::Pipeline,
     rcas_layout: vk::DescriptorSetLayout,
     rcas_pipeline_layout: vk::PipelineLayout,
     rcas_history_sets: [vk::DescriptorSet; HISTORY_SLOTS],
@@ -822,6 +823,8 @@ impl VulkanCompositor {
             let copy_spirv = ash::util::read_spv(&mut Cursor::new(COPY_SHADER)).map_err(|_| ())?;
             let rcas_pipeline =
                 create_graphics_pipeline(&rcas_spirv, rcas_pipeline_layout, render_pass)?;
+            let present_copy_pipeline =
+                create_graphics_pipeline(&copy_spirv, rcas_pipeline_layout, render_pass)?;
             let copy_pipeline =
                 create_graphics_pipeline(&copy_spirv, copy_pipeline_layout, copy_render_pass)?;
             device.destroy_shader_module(vertex_module, None);
@@ -1085,9 +1088,11 @@ impl VulkanCompositor {
             };
             store_runtime_report(runtime_report);
             store_swapchain_diag(format!(
-                "swapchain=extent={}x{} preTransform={} currentTransform={} suboptimal=0",
+                "swapchain=extent={}x{} fmt={} cs={} preTransform={} currentTransform={} suboptimal=0",
                 extent.width,
                 extent.height,
+                format.format.as_raw(),
+                format.color_space.as_raw(),
                 pre_transform.as_raw(),
                 caps.current_transform.as_raw()
             ));
@@ -1111,6 +1116,7 @@ impl VulkanCompositor {
                 render_pass,
                 copy_render_pass,
                 rcas_pipeline,
+                present_copy_pipeline,
                 rcas_layout,
                 rcas_pipeline_layout,
                 rcas_history_sets,
@@ -2170,11 +2176,9 @@ impl VulkanCompositor {
             .clear_values(&clear_values);
         self.device
             .cmd_begin_render_pass(command, &render_pass_begin, vk::SubpassContents::INLINE);
-        self.device.cmd_bind_pipeline(
-            command,
-            vk::PipelineBindPoint::GRAPHICS,
-            self.rcas_pipeline,
-        );
+        let srgb_target = is_srgb_format(self.swapchain_format);
+        let use_fast_copy =
+            !srgb_target && config.sharpness <= 0.001 && config.hdr_intensity <= 0.001;
         let (viewport_x, viewport_y, viewport_width, viewport_height) = fit_viewport(
             curr_width,
             curr_height,
@@ -2199,27 +2203,45 @@ impl VulkanCompositor {
                 height: viewport_height.max(1) as u32,
             },
         };
-        self.device.cmd_set_viewport(command, 0, &[viewport]);
-        self.device.cmd_set_scissor(command, 0, &[scissor]);
-        let constants = PushConstants {
-            src_texel_size: [1.0 / curr_width as f32, 1.0 / curr_height as f32],
-            src_dimensions: [curr_width as f32, curr_height as f32],
-            interpolation: 0.0,
-            sharpness: config.sharpness.clamp(0.0, 1.0),
-            reserved: [config.hdr_intensity.clamp(0.0, 1.0), 0.0],
-        };
-        let constant_bytes = std::slice::from_raw_parts(
-            &constants as *const PushConstants as *const u8,
-            std::mem::size_of::<PushConstants>(),
-        );
-        self.device.cmd_push_constants(
-            command,
-            self.rcas_pipeline_layout,
-            vk::ShaderStageFlags::FRAGMENT,
-            0,
-            constant_bytes,
-        );
-        self.sharp_push_count = self.sharp_push_count.wrapping_add(1);
+        if use_fast_copy {
+            self.device.cmd_bind_pipeline(
+                command,
+                vk::PipelineBindPoint::GRAPHICS,
+                self.present_copy_pipeline,
+            );
+            self.device.cmd_set_viewport(command, 0, &[viewport]);
+            self.device.cmd_set_scissor(command, 0, &[scissor]);
+        } else {
+            self.device.cmd_bind_pipeline(
+                command,
+                vk::PipelineBindPoint::GRAPHICS,
+                self.rcas_pipeline,
+            );
+            self.device.cmd_set_viewport(command, 0, &[viewport]);
+            self.device.cmd_set_scissor(command, 0, &[scissor]);
+            let constants = PushConstants {
+                src_texel_size: [1.0 / curr_width as f32, 1.0 / curr_height as f32],
+                src_dimensions: [curr_width as f32, curr_height as f32],
+                interpolation: 0.0,
+                sharpness: config.sharpness.clamp(0.0, 1.0),
+                reserved: [
+                    config.hdr_intensity.clamp(0.0, 1.0),
+                    if srgb_target { 1.0 } else { 0.0 },
+                ],
+            };
+            let constant_bytes = std::slice::from_raw_parts(
+                &constants as *const PushConstants as *const u8,
+                std::mem::size_of::<PushConstants>(),
+            );
+            self.device.cmd_push_constants(
+                command,
+                self.rcas_pipeline_layout,
+                vk::ShaderStageFlags::FRAGMENT,
+                0,
+                constant_bytes,
+            );
+            self.sharp_push_count = self.sharp_push_count.wrapping_add(1);
+        }
         self.device.cmd_bind_descriptor_sets(
             command,
             vk::PipelineBindPoint::GRAPHICS,
@@ -2312,9 +2334,11 @@ impl VulkanCompositor {
                 if let Ok(caps) = caps {
                     self.surface_current_transform = caps.current_transform;
                     store_swapchain_diag(format!(
-                        "swapchain=extent={}x{} preTransform={} currentTransform={} suboptimal={}",
+                        "swapchain=extent={}x{} fmt={} cs={} preTransform={} currentTransform={} suboptimal={}",
                         self.extent.width,
                         self.extent.height,
+                        self.swapchain_format.as_raw(),
+                        self.swapchain_color_space.as_raw(),
                         self.pre_transform.as_raw(),
                         self.surface_current_transform.as_raw(),
                         self.suboptimal_count
@@ -2333,9 +2357,11 @@ impl VulkanCompositor {
                     }
                 } else {
                     store_swapchain_diag(format!(
-                        "swapchain=extent={}x{} preTransform={} currentTransform={} suboptimal={}",
+                        "swapchain=extent={}x{} fmt={} cs={} preTransform={} currentTransform={} suboptimal={}",
                         self.extent.width,
                         self.extent.height,
+                        self.swapchain_format.as_raw(),
+                        self.swapchain_color_space.as_raw(),
                         self.pre_transform.as_raw(),
                         self.surface_current_transform.as_raw(),
                         self.suboptimal_count
@@ -3673,9 +3699,11 @@ impl VulkanCompositor {
             self.surface_current_transform = caps.current_transform;
             self.suboptimal_count = 0;
             store_swapchain_diag(format!(
-                "swapchain=extent={}x{} preTransform={} currentTransform={} suboptimal=0",
+                "swapchain=extent={}x{} fmt={} cs={} preTransform={} currentTransform={} suboptimal=0",
                 extent.width,
                 extent.height,
+                self.swapchain_format.as_raw(),
+                self.swapchain_color_space.as_raw(),
                 pre_transform.as_raw(),
                 caps.current_transform.as_raw()
             ));
@@ -3812,9 +3840,11 @@ impl VulkanCompositor {
         self.surface_current_transform = caps.current_transform;
         self.suboptimal_count = 0;
         store_swapchain_diag(format!(
-            "swapchain=extent={}x{} preTransform={} currentTransform={} suboptimal=0",
+            "swapchain=extent={}x{} fmt={} cs={} preTransform={} currentTransform={} suboptimal=0",
             extent.width,
             extent.height,
+            self.swapchain_format.as_raw(),
+            self.swapchain_color_space.as_raw(),
             pre_transform.as_raw(),
             caps.current_transform.as_raw()
         ));
@@ -4536,6 +4566,10 @@ pub fn gpu_info(width: u32, height: u32) -> String {
     }
 }
 
+fn is_srgb_format(format: vk::Format) -> bool {
+    matches!(format, vk::Format::R8G8B8A8_SRGB | vk::Format::B8G8R8A8_SRGB)
+}
+
 fn choose_format(formats: &[vk::SurfaceFormatKHR]) -> vk::SurfaceFormatKHR {
     if formats.len() == 1 && formats[0].format == vk::Format::UNDEFINED {
         return vk::SurfaceFormatKHR {
@@ -4543,13 +4577,31 @@ fn choose_format(formats: &[vk::SurfaceFormatKHR]) -> vk::SurfaceFormatKHR {
             color_space: vk::ColorSpaceKHR::SRGB_NONLINEAR,
         };
     }
-    let preferred = [
+    let unorm_preferred = [vk::Format::R8G8B8A8_UNORM, vk::Format::B8G8R8A8_UNORM];
+    for format in unorm_preferred {
+        if let Some(found) = formats.iter().find(|candidate| {
+            candidate.format == format
+                && candidate.color_space == vk::ColorSpaceKHR::SRGB_NONLINEAR
+        }) {
+            return *found;
+        }
+    }
+    let srgb_preferred = [vk::Format::R8G8B8A8_SRGB, vk::Format::B8G8R8A8_SRGB];
+    for format in srgb_preferred {
+        if let Some(found) = formats.iter().find(|candidate| {
+            candidate.format == format
+                && candidate.color_space == vk::ColorSpaceKHR::SRGB_NONLINEAR
+        }) {
+            return *found;
+        }
+    }
+    let any_preferred = [
         vk::Format::R8G8B8A8_UNORM,
         vk::Format::B8G8R8A8_UNORM,
         vk::Format::R8G8B8A8_SRGB,
         vk::Format::B8G8R8A8_SRGB,
     ];
-    for format in preferred {
+    for format in any_preferred {
         if let Some(found) = formats
             .iter()
             .find(|candidate| candidate.format == format)
@@ -4624,6 +4676,7 @@ impl Drop for VulkanCompositor {
             self.device.destroy_pipeline(self.copy_pipeline, None);
             self.device.destroy_pipeline_layout(self.copy_pipeline_layout, None);
             self.device.destroy_descriptor_set_layout(self.copy_layout, None);
+            self.device.destroy_pipeline(self.present_copy_pipeline, None);
             self.device.destroy_pipeline(self.rcas_pipeline, None);
             self.device.destroy_pipeline_layout(self.rcas_pipeline_layout, None);
             self.device.destroy_descriptor_set_layout(self.rcas_layout, None);
@@ -4716,5 +4769,54 @@ mod tests {
             false,
         );
         assert_eq!(unsupported, "20803|Adreno (TM) 710|0.35|mid|1.1|0");
+    }
+
+    #[test]
+    fn choose_format_prefers_srgb_nonlinear_over_wide_gamut() {
+        let wide_and_srgb = [
+            vk::SurfaceFormatKHR {
+                format: vk::Format::R8G8B8A8_UNORM,
+                color_space: vk::ColorSpaceKHR::DISPLAY_P3_NONLINEAR_EXT,
+            },
+            vk::SurfaceFormatKHR {
+                format: vk::Format::B8G8R8A8_SRGB,
+                color_space: vk::ColorSpaceKHR::SRGB_NONLINEAR,
+            },
+            vk::SurfaceFormatKHR {
+                format: vk::Format::B8G8R8A8_UNORM,
+                color_space: vk::ColorSpaceKHR::SRGB_NONLINEAR,
+            },
+        ];
+        let picked = choose_format(&wide_and_srgb);
+        assert_eq!(picked.format.as_raw(), vk::Format::B8G8R8A8_UNORM.as_raw());
+        assert_eq!(
+            picked.color_space.as_raw(),
+            vk::ColorSpaceKHR::SRGB_NONLINEAR.as_raw()
+        );
+
+        let srgb_only = [
+            vk::SurfaceFormatKHR {
+                format: vk::Format::R8G8B8A8_UNORM,
+                color_space: vk::ColorSpaceKHR::DISPLAY_P3_NONLINEAR_EXT,
+            },
+            vk::SurfaceFormatKHR {
+                format: vk::Format::R8G8B8A8_SRGB,
+                color_space: vk::ColorSpaceKHR::SRGB_NONLINEAR,
+            },
+        ];
+        let picked_srgb = choose_format(&srgb_only);
+        assert_eq!(
+            picked_srgb.format.as_raw(),
+            vk::Format::R8G8B8A8_SRGB.as_raw()
+        );
+        assert_eq!(
+            picked_srgb.color_space.as_raw(),
+            vk::ColorSpaceKHR::SRGB_NONLINEAR.as_raw()
+        );
+
+        assert!(is_srgb_format(vk::Format::R8G8B8A8_SRGB));
+        assert!(is_srgb_format(vk::Format::B8G8R8A8_SRGB));
+        assert!(!is_srgb_format(vk::Format::R8G8B8A8_UNORM));
+        assert!(!is_srgb_format(vk::Format::B8G8R8A8_UNORM));
     }
 }

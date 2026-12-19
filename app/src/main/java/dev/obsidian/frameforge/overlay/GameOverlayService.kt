@@ -438,7 +438,7 @@ class GameOverlayService : Service() {
                     return@launch
                 }
                 ProjectionStopAction.DEFER_UNTIL_IN_GAME -> {
-                    if (!usedConsent && !hadFrames && elapsedMs < ZERO_FRAME_FALLBACK_WINDOW_MILLIS) {
+                    if (!usedConsent && !hadFrames) {
                         zeroFrameSilentStops += 1
                     }
                     if (elapsedMs < QUICK_EXTERNAL_STOP_WINDOW_MILLIS) {
@@ -451,7 +451,7 @@ class GameOverlayService : Service() {
                     return@launch
                 }
                 ProjectionStopAction.REACQUIRE_SILENT -> {
-                    if (!usedConsent && !hadFrames && elapsedMs < ZERO_FRAME_FALLBACK_WINDOW_MILLIS) {
+                    if (!usedConsent && !hadFrames) {
                         zeroFrameSilentStops += 1
                     }
                     if (elapsedMs < QUICK_EXTERNAL_STOP_WINDOW_MILLIS) {
@@ -1114,7 +1114,10 @@ class GameOverlayService : Service() {
         if (controls.isEmpty()) {
             return false
         }
-        val extras = Bundle().apply { putParcelableArrayList(KEY_SURFACE_CONTROLS, controls) }
+        val extras = Bundle().apply {
+            putParcelableArrayList(KEY_SURFACE_CONTROLS, controls)
+            putBoolean(KEY_HIGH_FRAME_RATE, targetOverlayRefreshHz() >= 85f)
+        }
         val applied = runCatching { service.applySkipScreenshot(extras) }
             .onFailure { error -> Log.e(TAG, "overlay exclusion binder failed", error) }
             .getOrDefault(false)
@@ -1445,6 +1448,12 @@ class GameOverlayService : Service() {
                     activeProfileCustom -> "CUSTOM: ${activeGameLabel.ifBlank { activeGamePackage }}"
                     else -> "AUTO: ${activeGameLabel.ifBlank { activeGamePackage }}"
                 }
+                val measuredRefreshMsNow = values.getOrNull(21) ?: 0f
+                val displayRefreshHz = if (measuredRefreshMsNow in 4f..40f) {
+                    (1000f / measuredRefreshMsNow).roundToInt()
+                } else {
+                    maxDisplayRefreshHz()
+                }
                 val snapshot = EngineLiveSnapshot(
                     running = overlayRunning && !stopping,
                     compositorActive = compositorActive,
@@ -1468,6 +1477,7 @@ class GameOverlayService : Service() {
                     crosshair = effectiveCrosshair,
                     profileLabel = profileLabel,
                     refreshLockHz = refreshHz,
+                    displayRefreshHz = displayRefreshHz,
                     focusShieldOn = focus.anyEnabled,
                     gpuMs = values.getOrNull(2) ?: 0f,
                     flowMs = values.getOrNull(10) ?: 0f,
@@ -1521,9 +1531,10 @@ class GameOverlayService : Service() {
                             refreshReassertCount += 1
                             Log.w(
                                 TAG,
-                                "refresh watchdog detected 60Hz drop refreshMs=$measuredRefreshMs targetHz=$targetHz attempt=$refreshReassertCount"
+                                "refresh watchdog detected refresh drop refreshMs=$measuredRefreshMs targetHz=$targetHz attempt=$refreshReassertCount"
                             )
                             activeView?.let { active ->
+                                overlayExclusionApplied = applyOverlayExclusion(active)
                                 applySurfaceFrameRate(active.holder.surface, active)
                                 val (w, h) = physicalScreenSize()
                                 runCatching {
@@ -1587,7 +1598,12 @@ class GameOverlayService : Service() {
                         )
                         lastOverlayDiagnostics = buildOverlayDiagnostics()
                         persistLastDiagnostics()
-                        detachSurfaceForPause()
+                        if (reason == "no_valid_frames" && submittedFrameCount == 0L && !projectionUsedConsent) {
+                            preferences.writePreferConsentCapture(true)
+                            stopEngine("consent-capture-required")
+                        } else {
+                            detachSurfaceForPause()
+                        }
                     }
                     lastOverlayDiagnostics = buildOverlayDiagnostics()
                     _snapshot.value = snapshot
@@ -2267,6 +2283,8 @@ class GameOverlayService : Service() {
         val targetActive = interactive && unlocked && !lastSystemUiOverlay && candidate &&
             if (targetPackage.isNotBlank()) {
                 lastForegroundPackage == targetPackage
+            } else if (preferences.anyAppOverlay()) {
+                true
             } else {
                 isGamePackage(lastForegroundPackage)
             }
@@ -2561,6 +2579,7 @@ class GameOverlayService : Service() {
         private const val TELEMETRY_SIZE = 32
         private const val GATE_FRAMES = 3f
         private const val KEY_SURFACE_CONTROLS = "surface_controls"
+        private const val KEY_HIGH_FRAME_RATE = "high_frame_rate"
         private const val KEY_PROJECTION = "projection"
         private const val KEY_OK = "ok"
         private const val KEY_ERROR = "error"
@@ -2601,12 +2620,14 @@ class GameOverlayService : Service() {
             multiplier: Float,
             targetHz: Float,
             measuredRefreshMs: Float
-        ): Boolean = state == OverlayState.ACTIVE_IN_GAME &&
-            !settling &&
-            revealed &&
-            multiplier > 1.001f &&
-            targetHz >= 85f &&
-            measuredRefreshMs in 14.5f..40f
+        ): Boolean {
+            if (state != OverlayState.ACTIVE_IN_GAME || settling || !revealed || multiplier <= 1.001f || targetHz < 85f) {
+                return false
+            }
+            val expectedMs = 1000f / targetHz
+            val dropThresholdMs = max(expectedMs * 1.22f, expectedMs + 1.8f)
+            return measuredRefreshMs in dropThresholdMs..40f
+        }
 
         internal enum class ProjectionStopAction {
             IGNORE,
@@ -2631,8 +2652,7 @@ class GameOverlayService : Service() {
             stopping || !overlayRunning -> ProjectionStopAction.IGNORE
             !activeExternalOwner.isNullOrBlank() && activeExternalOwner != ownPackage ->
                 ProjectionStopAction.YIELD_EXTERNAL_RECORDER
-            !usedConsent && !hadFrames && elapsedSinceInstallMs < ZERO_FRAME_FALLBACK_WINDOW_MILLIS &&
-                zeroFrameSilentStops >= 1 ->
+            !usedConsent && !hadFrames && (zeroFrameSilentStops >= 1 || state == OverlayState.ACTIVE_IN_GAME) ->
                 ProjectionStopAction.FALLBACK_CONSENT_CAPTURE
             quickExternalStops >= 2 ->
                 ProjectionStopAction.YIELD_EXTERNAL_RECORDER
@@ -2761,6 +2781,11 @@ class GameOverlayService : Service() {
         fun applyGlobalRefreshLock(context: Context, lock: RefreshRateLock) {
             (context.applicationContext as FrameForgeApp).container.overlayPreferences.writeRefreshLock(lock)
             activeInstance?.onGlobalOverridesChanged()
+        }
+
+        fun applyAnyAppOverlay(context: Context, enabled: Boolean) {
+            (context.applicationContext as FrameForgeApp).container.overlayPreferences.writeAnyAppOverlay(enabled)
+            activeInstance?.evaluateActiveState()
         }
 
         private val systemScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

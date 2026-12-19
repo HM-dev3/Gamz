@@ -1,6 +1,8 @@
 package dev.obsidian.frameforge.ui.dashboard
 
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -108,7 +110,12 @@ fun DashboardScreen(
     LaunchedEffect(consentRequest) {
         if (consentRequest != null) {
             val manager = context.getSystemService(MediaProjectionManager::class.java)
-            captureLauncher.launch(manager.createScreenCaptureIntent())
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            } else {
+                manager.createScreenCaptureIntent()
+            }
+            captureLauncher.launch(intent)
             viewModel.consumeConsentRequest()
         }
     }
@@ -244,7 +251,9 @@ fun DashboardScreen(
                             onRefreshLockChange = viewModel::applyRefreshLock,
                             onBeaconPreview = viewModel::previewBeacon,
                             onBeaconChange = viewModel::applyBeacon,
-                            onEdgeChange = viewModel::setEdge
+                            onEdgeChange = viewModel::setEdge,
+                            anyAppOverlay = state.anyAppOverlay,
+                            onAnyAppOverlayChange = viewModel::setAnyAppOverlay
                         )
                         1 -> BoosterTab(
                             booster = state.booster,

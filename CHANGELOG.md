@@ -2,6 +2,29 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.12 (Open Beta) — 2026-12-19
+
+90 Hz refresh watchdog & zero-stall passthrough, OriginOS consent capture overhaul, strict `SRGB_NONLINEAR` swapchain color fix, Android 15–17 ARR hints, `25%` Flow Scale + fast-copy shader path, and **All foreground apps** toggle (#13, #16, #34, #36, #44, #48, #53, #55, #60, #61).
+
+### Fixed
+- **90 Hz drop detection & passthrough stalls (#61):**
+  - Updated the refresh-rate watchdog threshold from a fixed 60 Hz window (`14.5–40 ms`) to `max(expectedMs * 1.22, expectedMs + 1.8 ms)` so 90 Hz drops on 120/144 Hz panels are caught and reasserted immediately.
+  - Passed immediate presentation timing (`desired_present_ns = 0`) in direct passthrough mode to eliminate periodic 3-VSYNC stalls when a game runs natively near the display refresh rate.
+  - Clamped Flow Scale down (`35%` → `25%`) before dropping the frame multiplier on heavy analysis frames, and added concise in-app / drawer guidance when native FPS is too high for the selected integer multiplier.
+- **OriginOS / Vivo 0-frame silent capture consent fallback (#36):**
+  - Removed the 8-second window limit on 0-frame silent capture stops and triggered `consent-capture-required` directly from the black-screen watchdog when 0 frames arrive from silent capture.
+  - Requested `MediaProjectionConfig.createConfigForDefaultDisplay()` on Android 14–16 so consent capture targets the full display rather than a single app.
+- **Swapchain color mismatch (#53):**
+  - Updated Vulkan swapchain selection to strictly prefer `R8G8B8A8_UNORM` / `B8G8R8A8_UNORM` paired with `SRGB_NONLINEAR` over wide-gamut formats, added exact sRGB-to-linear conversion for `_SRGB` swapchains, and added `fmt=` and `cs=` to `swapchain=` in **Copy Device Report**.
+- **Android 15–17 ARR & OEM refresh lock hardening (#13, #48):**
+  - Added reflective `SurfaceControl.Transaction.setFrameRateCategory(HIGH)` and `setFrameRateSelectionStrategy(OVERRIDE_CHILDREN)` hints on the overlay layer when targeting `>= 85 Hz` (reasserted by the refresh watchdog) and added `system/user_refresh_rate` to Honor MagicOS, Vivo OriginOS, and ColorOS/OxygenOS profiles.
+
+### Added
+- **25% Flow Scale & fast-copy shader path (#16, #34, #44, #60):**
+  - Exposed `25%` as a selectable Flow Scale preset (with adaptive `35% -> 25%` overload clamping) and added a minimal 1-tap `copy.frag` swapchain presentation pipeline used automatically whenever Sharpness and HDR Vibrance are off or bypassed.
+- **All foreground apps toggle (#55):**
+  - Added an **All foreground apps** switch on the Engine tab so unlisted or modded games activate the HUD and engine immediately while preserving zero-window auto-pause over Home, GameZ, Notification Shade, and Lockscreen.
+
 ## v1.0.0-beta.11 (Open Beta) — 2026-12-19
 
 Open-source release under the MIT License, Android 16 overlay layout fix, `MATCH_CONTENT_FRAMERATE_NEVER` 120 Hz lock, Wireless Debugging error visibility & shell rejection fix, and mid-range post-process bypass + Flow Scale overload clamp (#25, #42, #56, #57, #58, #59).

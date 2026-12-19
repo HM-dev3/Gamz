@@ -1579,6 +1579,7 @@ private fun ControlDock(
             when (tab) {
                 DockTab.ZFG -> ZfgTab(
                     settings = settings,
+                    stats = stats,
                     onSettings = onSettings,
                     onSharpnessPreview = onSharpnessPreview,
                     onHdrPreview = onHdrPreview,
@@ -1758,6 +1759,7 @@ private fun DockTabs(
 @Composable
 private fun ZfgTab(
     settings: EngineSettings,
+    stats: EngineLiveSnapshot,
     onSettings: (EngineSettings) -> Unit,
     onSharpnessPreview: (Float) -> Unit,
     onHdrPreview: (Float) -> Unit,
@@ -1811,6 +1813,24 @@ private fun ZfgTab(
                     )
                 }
             )
+        }
+        val fpsHint = highBaseFpsHint(stats.baseFps, settings.multiplier, stats.displayRefreshHz)
+        if (fpsHint.isNotBlank()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xFF141417))
+                    .border(1.dp, Accent, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 7.dp)
+            ) {
+                Text(
+                    text = fpsHint,
+                    color = PearlWhite.copy(alpha = 0.9f),
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp
+                )
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),

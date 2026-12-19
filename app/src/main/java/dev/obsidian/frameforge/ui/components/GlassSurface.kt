@@ -444,7 +444,7 @@ fun KineticSegmentedBar(
                         text = label,
                         color = if (active) AccentInk else Color(0xFF8B8C96),
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                        fontSize = 12.sp,
+                        fontSize = if (count >= 6) 10.sp else 12.sp,
                         letterSpacing = 0.1.sp,
                         maxLines = 1
                     )

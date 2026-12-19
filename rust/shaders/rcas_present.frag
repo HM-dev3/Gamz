@@ -19,6 +19,12 @@ float luma(vec3 color) {
     return dot(color, LUMA_WEIGHTS);
 }
 
+vec3 srgbToLinear(vec3 c) {
+    vec3 lo = c / 12.92;
+    vec3 hi = pow((c + 0.055) / 1.055, vec3(2.4));
+    return mix(lo, hi, step(vec3(0.04045), c));
+}
+
 bool invalid(vec3 color) {
     return any(isnan(color)) || any(isinf(color));
 }
@@ -91,12 +97,16 @@ vec3 hdrVibrance(vec3 rgb, float h) {
 void main() {
     float s = clamp(pc.sharpness, 0.0, 1.0);
     float h = clamp(pc.reserved.x, 0.0, 1.0);
+    bool srgbTarget = pc.reserved.y > 0.5;
     ivec2 dims = ivec2(pc.srcDimensions);
     ivec2 mx = dims - ivec2(1);
     ivec2 p = clamp(ivec2(vUv * pc.srcDimensions), ivec2(0), mx);
     vec3 rawCenter = fetchTexel(p);
     vec3 outRgb = invalid(rawCenter) ? vec3(0.0) : rawCenter;
     if (s <= 0.001 && h <= 0.001) {
+        if (srgbTarget) {
+            outRgb = srgbToLinear(clamp(outRgb, 0.0, 1.0));
+        }
         fragColor = vec4(outRgb, 1.0);
         return;
     }
@@ -105,6 +115,9 @@ void main() {
     }
     if (h > 0.001) {
         outRgb = hdrVibrance(outRgb, h);
+    }
+    if (srgbTarget) {
+        outRgb = srgbToLinear(clamp(outRgb, 0.0, 1.0));
     }
     fragColor = vec4(outRgb, 1.0);
 }

@@ -288,6 +288,14 @@ class GameOverlayGuardTest {
             GameOverlayService.decideProjectionStopAction(false, true, OverlayState.ACTIVE_IN_GAME, "", "dev.obsidian.frameforge", false, false, 1500L, 1, 0)
         )
         assertEquals(
+            GameOverlayService.Companion.ProjectionStopAction.FALLBACK_CONSENT_CAPTURE,
+            GameOverlayService.decideProjectionStopAction(false, true, OverlayState.ACTIVE_IN_GAME, "", "dev.obsidian.frameforge", false, false, 25_000L, 0, 0)
+        )
+        assertEquals(
+            GameOverlayService.Companion.ProjectionStopAction.FALLBACK_CONSENT_CAPTURE,
+            GameOverlayService.decideProjectionStopAction(false, true, OverlayState.PAUSED_BACKGROUND, "", "dev.obsidian.frameforge", false, false, 25_000L, 1, 0)
+        )
+        assertEquals(
             GameOverlayService.Companion.ProjectionStopAction.YIELD_EXTERNAL_RECORDER,
             GameOverlayService.decideProjectionStopAction(false, true, OverlayState.ACTIVE_IN_GAME, "", "dev.obsidian.frameforge", false, true, 1200L, 0, 2)
         )
@@ -304,11 +312,26 @@ class GameOverlayGuardTest {
     @Test
     fun shouldReassertRefreshLockDetectsSustained60HzClamp() {
         assertTrue(GameOverlayService.shouldReassertRefreshLock(OverlayState.ACTIVE_IN_GAME, false, true, 2.0f, 120f, 16.67f))
+        assertTrue(GameOverlayService.shouldReassertRefreshLock(OverlayState.ACTIVE_IN_GAME, false, true, 3.0f, 120f, 11.11f))
+        assertFalse(GameOverlayService.shouldReassertRefreshLock(OverlayState.ACTIVE_IN_GAME, false, true, 2.0f, 90f, 11.11f))
         assertFalse(GameOverlayService.shouldReassertRefreshLock(OverlayState.ACTIVE_IN_GAME, false, true, 2.0f, 120f, 8.33f))
         assertFalse(GameOverlayService.shouldReassertRefreshLock(OverlayState.ACTIVE_IN_GAME, true, true, 2.0f, 120f, 16.67f))
         assertFalse(GameOverlayService.shouldReassertRefreshLock(OverlayState.PAUSED_BACKGROUND, false, true, 2.0f, 120f, 16.67f))
         assertFalse(GameOverlayService.shouldReassertRefreshLock(OverlayState.ACTIVE_IN_GAME, false, true, 1.0f, 120f, 16.67f))
         assertFalse(GameOverlayService.shouldReassertRefreshLock(OverlayState.ACTIVE_IN_GAME, false, true, 2.0f, 60f, 16.67f))
+    }
+
+    @Test
+    fun highBaseFpsHintAndFlowScale25WorkCleanly() {
+        assertTrue(highBaseFpsHint(91, 3.0f, 120).contains("60 FPS"))
+        assertTrue(highBaseFpsHint(91, 3.0f, 120).contains("40 FPS"))
+        assertEquals("", highBaseFpsHint(60, 2.0f, 120))
+        assertEquals("", highBaseFpsHint(30, 3.0f, 120))
+        assertTrue(highBaseFpsHint(115, 1.5f, 120).contains("120 Hz"))
+        assertEquals("", highBaseFpsHint(91, 1.0f, 120))
+        assertEquals(0.25f, snapFlowScale(0.25f), 0.001f)
+        assertEquals(0.25f, snapFlowScale(0.28f), 0.001f)
+        assertEquals(0.35f, snapFlowScale(0.35f), 0.001f)
     }
 
     @Test
@@ -337,11 +360,25 @@ class GameOverlayGuardTest {
             if (key == "ro.build.version.magic") "9.0" else ""
         }
         assertEquals("honor", honor.oem)
+        assertTrue(honor.keys.any { it.id == "system/user_refresh_rate" })
 
         val vivo = RefreshRateController.resolveProfile("vivo", "iQOO") { key ->
             if (key == "ro.vivo.os.version") "16.0" else ""
         }
         assertEquals("originos", vivo.oem)
+        assertTrue(vivo.keys.any { it.id == "system/user_refresh_rate" })
+
+        val colorOs = RefreshRateController.resolveProfile("OPPO", "OPPO") { key ->
+            if (key == "ro.build.version.oplusrom") "V15.0.0" else ""
+        }
+        assertEquals("coloros", colorOs.oem)
+        assertTrue(colorOs.keys.any { it.id == "system/user_refresh_rate" })
+
+        val oneUi = RefreshRateController.resolveProfile("samsung", "samsung") { key ->
+            if (key == "ro.build.version.oneui") "90000" else ""
+        }
+        assertEquals("oneui", oneUi.oem)
+        assertTrue(oneUi.keys.any { it.id == "secure/refresh_rate_mode" })
 
         val hyperOsProfile = RefreshRateController.resolveProfile("Xiaomi", "Redmi") { key ->
             if (key == "ro.mi.os.version.name") "OS4.0" else ""

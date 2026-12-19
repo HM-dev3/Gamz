@@ -46,6 +46,7 @@ import dev.obsidian.frameforge.overlay.MultiplierMax
 import dev.obsidian.frameforge.overlay.OverlayEdge
 import dev.obsidian.frameforge.overlay.ScrubController
 import dev.obsidian.frameforge.overlay.formatMultiplier
+import dev.obsidian.frameforge.overlay.highBaseFpsHint
 import dev.obsidian.frameforge.overlay.snapFlowScale
 import dev.obsidian.frameforge.privileged.PrivilegedEngineState
 import dev.obsidian.frameforge.ui.components.LabeledMultiplierBar
@@ -102,7 +103,9 @@ fun EngineTab(
     onRefreshLockChange: (RefreshRateLock) -> Unit,
     onBeaconPreview: (BeaconSettings) -> Unit,
     onBeaconChange: (BeaconSettings) -> Unit,
-    onEdgeChange: (OverlayEdge) -> Unit
+    onEdgeChange: (OverlayEdge) -> Unit,
+    anyAppOverlay: Boolean = false,
+    onAnyAppOverlayChange: (Boolean) -> Unit = {}
 ) {
     val custom = settings.customMultiplier && settings.multiplier > 1.001f
     val multiplierSelected = when {
@@ -156,6 +159,29 @@ fun EngineTab(
         )
         Spacer(Modifier.height(18.dp))
         ArmEngineButton(armed = armed, onStartStop = onStartStop)
+        val fpsHint = if (armed && live.running) {
+            highBaseFpsHint(live.baseFps, settings.multiplier, live.displayRefreshHz)
+        } else {
+            ""
+        }
+        if (fpsHint.isNotBlank()) {
+            Spacer(Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFF141417))
+                    .border(BorderStroke(1.dp, Accent), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = fpsHint,
+                    color = PearlWhite.copy(alpha = 0.9f),
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp
+                )
+            }
+        }
         if (!hardwareSupported) {
             Spacer(Modifier.height(12.dp))
             Box(
@@ -302,6 +328,30 @@ fun EngineTab(
                 text = "Active",
                 color = PearlSecondary,
                 style = NumericStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(
+                    text = "All foreground apps",
+                    color = PearlWhite.copy(alpha = 0.86f),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "Activate HUD & engine in unlisted or modded games",
+                    color = PearlSecondary,
+                    fontSize = 11.sp
+                )
+            }
+            PrecisionSwitch(
+                checked = anyAppOverlay,
+                onChange = onAnyAppOverlayChange
             )
         }
         SectionGap()
