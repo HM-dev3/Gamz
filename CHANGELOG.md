@@ -2,6 +2,22 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.9 (Open Beta) — 2026-12-19
+
+GPU overload guard overhaul, post-process overload bypass, discrete refresh-rate snapping, `>2560 px` `upper-mid` 35% Flow Scale migration, `MATCH_PARENT` overlay layout, and expanded `sched=` diagnostics (#29, #39, #40, #42).
+
+### Fixed
+- **99% GPU spike & severe FPS drops on mid-range Mali and Adreno 6xx (#29, #39):**
+  - Updated the adaptive overload guard to account for `gdMs` (the heaviest compute pass on Mali), total analysis time (`flowMs + gdMs`), game frame-interval budget, and heavy post-processing (`sharpenMs > 8 ms`).
+  - Added automatic post-process overload bypass (temporarily zeroing Sharpness & HDR Vibrance when `overloadK = 1` and `sharpenMs > 6 ms`, recovering below `4 ms`) so low-headroom GPUs stop losing 12 ms/frame even during passthrough.
+  - Extended one-time automatic Flow Scale migration from legacy `50%` down to recommended `35%` for `>2560 px` `upper-mid` GPUs (e.g., 2712×1220 Mali-G610 MC4).
+- **Bogus `11.9 ms` (~84 Hz) refresh-window averaging (#39, #42):**
+  - Replaced raw VSYNC EMA override with a 16-sample rolling window snapped to discrete refresh rates (60/90/120/144 Hz), only overriding `VK_GOOGLE_display_timing` when ≥75% of recent samples agree.
+- **Landscape overlay window sizing (#42):**
+  - Switched overlay `WindowManager.LayoutParams` width/height to `MATCH_PARENT` while keeping `SurfaceHolder.setFixedSize` aligned to physical orientation so rotated Android 16 displays never clip or shift the overlay window.
+- **Expanded scheduler diagnostics (#40):**
+  - Enriched `sched=` in **Copy Device Report** with `flowScale`, `bypassPost`, `outMeas`, `outSub`, `realOk`, `genOk`, `gdMs`, `flowMs`, `genMs`, `shMs`, and recent `deltas=[...]` to distinguish SurfaceFlinger 60 Hz scanout clamping from submit pacing.
+
 ## v1.0.0-beta.8 (Open Beta) — 2026-12-19
 
 Vulkan WSI semaphore synchronization, 4-image swapchain buffering, frame-scheduler ordering & timing fixes, Samsung One UI LTPO 120 Hz preservation, Games tab launch reliability, and in-game diagnostic preservation (#29, #31, #35).

@@ -1,14 +1,14 @@
 {
-  "versionName": "1.0.0-beta.8",
-  "versionCode": 9,
-  "tag": "v1.0.0-beta.8",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.8",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.8/GameZ-v1.0.0-beta.8.apk",
+  "versionName": "1.0.0-beta.9",
+  "versionCode": 10,
+  "tag": "v1.0.0-beta.9",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.9",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.9/GameZ-v1.0.0-beta.9.apk",
   "changelog": [
-    "Fixed Vulkan WSI acquire/present semaphore synchronization and expanded swapchain buffering to 4 images to resolve frame-order glitching, flicker, and dropped frames on Mali and Adreno GPUs",
-    "Fixed Choreographer vs. display-timing mismatch detection, stale history-slot tick retention, and frozen flow timings on direct passthrough",
-    "Fixed Samsung One UI LTPO refresh-rate locking to preserve Adaptive 120 Hz (refresh_rate_mode=1) with legacy non-LTPO fallback",
-    "Hardened Games tab launching with intent fallbacks, privileged UID 2000 launch fallback, Auto-Boost callback guarantee, and an inline status card with one-tap Activate"
+    "Fixed GPU overload guard to include optical-flow generation time (gdMs), frame-interval budget, and heavy sharpness passes so mid-range Mali and Adreno 6xx GPUs cannot pin at 99% and crash FPS",
+    "Added automatic overload bypass for Spatial Sharpness & HDR Vibrance when a saturated GPU takes >6 ms per post-processing pass",
+    "Fixed dynamic-refresh VSYNC averaging that could report a bogus 11.9 ms (84 Hz) refresh window by snapping to stable discrete display rates (60/90/120/144 Hz)",
+    "Extended one-time 35% Flow Scale migration to >2560 px upper-mid GPUs, switched overlay window sizing to MATCH_PARENT, and expanded sched= diagnostics for One UI / Mali triage"
   ],
   "prerelease": true
 }
