@@ -1,15 +1,15 @@
 {
-  "versionName": "1.0.0-beta.13",
-  "versionCode": 14,
-  "tag": "v1.0.0-beta.13",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.13",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.13/GameZ-v1.0.0-beta.13.apk",
+  "versionName": "1.0.0-beta.14",
+  "versionCode": 15,
+  "tag": "v1.0.0-beta.14",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.14",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.14/GameZ-v1.0.0-beta.14.apk",
   "changelog": [
-    "Added a built-in MIT open-source Vulkan 1.1 optical-flow and frame-interpolation compute backend (5 pure SPIR-V 1.0 compute shaders) with automatic fallback when Vulkan 1.3 pipelines are unavailable",
-    "Unlocked native frame generation on Vulkan 1.1 GPUs including Adreno 710, Adreno 619, Adreno 610, and Mali-G77 MC9 while keeping zero regressions on Vulkan 1.3 FP16 devices",
-    "Added optimized 4-level hierarchical motion search, regularized Lucas-Kanade refinement, 5-tap cross bilateral flow smoothing, and static early-out synthesis (~2.47 ms analysis + 1.29 ms synth at 2400x1080 on Adreno 725)",
-    "Added automatic one-time migration on Vulkan 1.1 GPUs to reset default 50% sharpness to 0% and cap Flow Scale to the GPU recommended preset (Adreno 610 defaults to 25%)",
-    "Updated Engine status, Device Report (engine=vk11/vk13), and open-source build docs so contributors get a complete self-contained frame generator out of the box"
+    "Fixed stale UID 2000 daemon surviving in-place APK upgrades via safe /proc app_process hot-swap, automatic in-daemon version handoff, and daemonVersion= diagnostics in Device Report",
+    "Fixed revoked or unknown ADB TLS pairing certificates looping on Auto-Connect by auto-clearing stale paired state and prompting for fresh pairing",
+    "Fixed Battery Optimization setup blocker on OEMs that hide the setting by making Battery optional, adding OEM-specific navigation guides + Open App Info, and adding MIUI PowerKeeper direct fallback",
+    "Fixed 52-60 FPS scheduler warmup flapping with skip-flow hysteresis, added budget-aware Flow Scale clamping + sticky 25% recovery after overloadK=1, and added one-time 0% default Sharpness migration on mid-tier GPUs",
+    "Added a one-time zero-frame capture retry with GPU color-output usage, raised refresh-lock watchdog endurance to 24 reasserts, added a Flow Scale explanation caption, and expanded overlay diagnostics (consent, vd, imgAvail)"
   ],
   "prerelease": true
 }

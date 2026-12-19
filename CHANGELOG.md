@@ -2,6 +2,28 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.14 (Open Beta) — 2026-12-19
+
+Stale UID 2000 daemon hot-swap & version tracking, revoked ADB TLS certificate recovery, optional Battery setup with OEM guidance, scheduler warmup hysteresis, `mid`-tier Sharpness migration, zero-frame capture retry, and refresh watchdog endurance (#13, #36, #48, #60, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73).
+
+### Fixed
+- **Stale UID 2000 daemon surviving APK upgrades (#71, #64, #36, #13, #48):**
+  - Replaced `DAEMON_COMMAND` launch-only startup with a self-safe PID file + `/proc` `app_process*PrivilegedDaemonMain*` cleanup so upgrading in place always replaces older daemons cleanly (verified on-device with zero self-kill).
+  - Added daemon/host `versionCode` handshake (`KEY_DAEMON_VERSION` / `KEY_HOST_VERSION`) with automatic in-daemon handoff on future upgrades and `daemonVersion=` reporting in **Copy Device Report**.
+- **Revoked / unknown ADB TLS certificate recovery (#66):**
+  - Detected `CERTIFICATE_UNKNOWN`, `BAD_CERTIFICATE`, `CERT_REVOKED`, `CERTIFICATE_EXPIRED`, and related TLS alerts across exception causes, automatically cleared stale paired state (`ERR_PAIRING_REVOKED`), and guided users straight back to fresh pairing.
+- **Battery Optimization setup blocker (#69):**
+  - Made **Unrestricted Battery** optional so setup can finish once **Notifications** and **Display Over Other Apps** are granted, added manufacturer-specific battery guidance + **Open App Info** shortcut, and added direct MIUI PowerKeeper fallback on Xiaomi/Redmi/POCO.
+- **52–60 FPS warmup flapping & overload recovery (#72, #65, #73, #62, #67):**
+  - Added skip-flow hysteresis (`1.55` enter / `1.78` exit, 4-frame streak) so borderline 60 FPS games stop flapping into `mode=warmup status=1`.
+  - Made Flow Scale clamping thresholds budget-aware (`9.5–14.0 ms` / `11.0–16.0 ms`) and kept a sticky `25%` clamp when recovering from `overloadK=1`.
+  - Added a one-time `mid`-tier migration resetting default `50%` Sharpness to `0%` (leaving `upper-mid` and `flagship` untouched).
+- **Zero-frame capture retry & refresh watchdog endurance (#36, #71):**
+  - Added a one-time `VirtualDisplay` + `ImageReader` retry with `USAGE_GPU_SAMPLED_IMAGE | USAGE_GPU_COLOR_OUTPUT` after 3 seconds with `0` captured images, appended `consent=`, `vd=`, and `imgAvail=` to `overlay=`, and raised `MAX_REFRESH_REASSERTS` from `8` to `24`.
+
+### Added
+- Added a short **Flow Scale** helper caption below the preset selector on the Engine tab (`Motion-tracking resolution · lower (25%–35%) runs cooler and faster`) (#73).
+
 ## v1.0.0-beta.13 (Open Beta) — 2026-12-19
 
 Built-in MIT open-source **Vulkan 1.1 optical-flow + frame-interpolation compute backend**, unlocking Vulkan 1.1 GPUs including **Adreno 710, Adreno 619, Adreno 610, and Mali-G77 MC9** (#17, #32, #33, #45, #47, #50, #51, #54).

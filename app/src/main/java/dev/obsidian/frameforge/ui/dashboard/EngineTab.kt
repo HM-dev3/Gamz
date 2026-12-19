@@ -258,6 +258,13 @@ fun EngineTab(
             selected = flowSelected,
             onClick = { index -> onFlowScale(FlowScaleOptions[index]) }
         )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = "Motion-tracking resolution · lower (25%–35%) runs cooler and faster",
+            color = PearlSecondary,
+            fontSize = 11.sp,
+            lineHeight = 15.sp
+        )
         SectionGap()
         MicroHeader("VISUAL ENHANCEMENT")
         Spacer(Modifier.height(12.dp))

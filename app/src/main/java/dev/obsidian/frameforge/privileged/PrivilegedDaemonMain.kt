@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
+import dev.obsidian.frameforge.BuildConfig
+import dev.obsidian.frameforge.privileged.adb.AdbTlsShellClient
 import dev.obsidian.frameforge.shizuku.FrameForgeUserService
 import java.io.File
 import java.io.RandomAccessFile
@@ -16,6 +18,7 @@ object PrivilegedDaemonMain {
     private const val AUTHORITY = "dev.obsidian.frameforge.privileged"
     private const val RETRY_INTERVAL_MILLIS = 500L
     private const val LOCK_PATH = "/data/local/tmp/frameforge_privileged.lock"
+    private const val PID_PATH = "/data/local/tmp/frameforge_privileged.pid"
 
     @Volatile
     private var hostCallback: IBinder? = null
@@ -27,6 +30,7 @@ object PrivilegedDaemonMain {
             Log.i(TAG, "Privileged daemon already resident; exiting duplicate")
             return
         }
+        runCatching { File(PID_PATH).writeText(android.os.Process.myPid().toString()) }
         Looper.prepareMainLooper()
         runCatching { DeviceCapabilities.probeOnce() }
             .onFailure { error -> Log.w(TAG, "capability probe failed: ${error.message}") }
@@ -73,6 +77,7 @@ object PrivilegedDaemonMain {
         try {
             val extras = Bundle().apply {
                 putBinder(PrivilegedReceiverProvider.KEY_DAEMON_BINDER, daemonBinder)
+                putInt(PrivilegedReceiverProvider.KEY_DAEMON_VERSION, BuildConfig.VERSION_CODE)
             }
             val attributionSource = buildAttributionSource()
             val call = handle.provider.javaClass.methods.firstOrNull { method ->
@@ -92,6 +97,21 @@ object PrivilegedDaemonMain {
                 null,
                 extras
             ) as? Bundle ?: return false
+            val hostVersion = result.getInt(PrivilegedReceiverProvider.KEY_HOST_VERSION, 0)
+            if (hostVersion > BuildConfig.VERSION_CODE) {
+                Log.i(TAG, "Host version $hostVersion newer than daemon ${BuildConfig.VERSION_CODE}; handing off")
+                runCatching { lockHandle?.close() }
+                lockHandle = null
+                runCatching { File(LOCK_PATH).delete() }
+                runCatching { File(PID_PATH).delete() }
+                runCatching {
+                    ProcessBuilder("sh", "-c", AdbTlsShellClient.DAEMON_LAUNCH_ONLY).start()
+                }.onFailure { error ->
+                    Log.w(TAG, "daemon handoff launch failed: ${error.message}")
+                }
+                handle.close()
+                System.exit(0)
+            }
             val callback = result.getBinder(PrivilegedReceiverProvider.KEY_HOST_CALLBACK)
                 ?: return false
             hostCallback = callback

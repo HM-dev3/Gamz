@@ -332,6 +332,9 @@ struct Entry {
     flow_clamp_level: u8,
     flow_overload_streak: u8,
     flow_recover_streak: u8,
+    skip_flow_active: bool,
+    skip_enter_streak: u8,
+    skip_exit_streak: u8,
 }
 
 fn should_bypass_post(
@@ -394,6 +397,66 @@ fn overload_cap_k(
     requested_k
 }
 
+fn update_skip_flow_hysteresis(
+    currently_skipping: bool,
+    enter_streak: &mut u8,
+    exit_streak: &mut u8,
+    mult: f32,
+    smoothed_ns: i64,
+    refresh_ns: i64,
+    samples: usize,
+) -> bool {
+    if samples < 3 || smoothed_ns <= 0 || refresh_ns <= 0 {
+        *enter_streak = 0;
+        *exit_streak = 0;
+        return false;
+    }
+    let ratio = smoothed_ns as f32 / refresh_ns as f32;
+    let is_integer = (mult - mult.round()).abs() < 0.02 && mult.round() >= 2.0;
+    let (enter_ratio, exit_ratio) = if is_integer {
+        (1.55, 1.78)
+    } else {
+        (1.10, 1.22)
+    };
+    if !currently_skipping {
+        *exit_streak = 0;
+        if ratio < enter_ratio {
+            *enter_streak = enter_streak.saturating_add(1);
+            if *enter_streak >= 4 {
+                *enter_streak = 0;
+                return true;
+            }
+        } else {
+            *enter_streak = 0;
+        }
+        false
+    } else {
+        *enter_streak = 0;
+        if ratio > exit_ratio {
+            *exit_streak = exit_streak.saturating_add(1);
+            if *exit_streak >= 4 {
+                *exit_streak = 0;
+                return false;
+            }
+        } else {
+            *exit_streak = 0;
+        }
+        true
+    }
+}
+
+fn flow_clamp_thresholds_ms(predicted_smoothed_ns: i64) -> (f32, f32) {
+    let base_ms = if predicted_smoothed_ns > 0 {
+        (predicted_smoothed_ns as f64 / 1e6) as f32
+    } else {
+        33.3
+    };
+    let clamp1_ms = (base_ms * 0.52).clamp(9.5, 14.0);
+    let clamp2_ms = (base_ms * 0.58).clamp(11.0, 16.0);
+    (clamp1_ms, clamp2_ms)
+}
+
+#[cfg(test)]
 fn should_skip_flow_analysis(mult: f32, smoothed_ns: i64, refresh_ns: i64, samples: usize) -> bool {
     if samples < 3 || smoothed_ns <= 0 || refresh_ns <= 0 {
         return false;
@@ -445,6 +508,9 @@ fn reset_scheduler(entry: &mut Entry) {
     entry.flow_clamp_level = 0;
     entry.flow_overload_streak = 0;
     entry.flow_recover_streak = 0;
+    entry.skip_flow_active = false;
+    entry.skip_enter_streak = 0;
+    entry.skip_exit_streak = 0;
 }
 
 fn push_tick(entry: &mut Entry, t: f32, desired_ns: i64, real: bool, slot: usize) {
@@ -562,6 +628,9 @@ impl Shared {
                 flow_clamp_level: 0,
                 flow_overload_streak: 0,
                 flow_recover_streak: 0,
+                skip_flow_active: false,
+                skip_enter_streak: 0,
+                skip_exit_streak: 0,
             }),
         })
     }
@@ -845,18 +914,36 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
         }
         let predicted_smoothed = median_interval(&entry.intervals).unwrap_or(0);
         let refresh_i64 = refresh_ns.max(1) as i64;
-        let skip_for_refresh = entry.capture_valid
-            && should_skip_flow_analysis(
+        let skip_for_refresh = if entry.capture_valid {
+            let currently_skipping = entry.skip_flow_active;
+            let samples = entry.intervals.len();
+            let mut enter = entry.skip_enter_streak;
+            let mut exit = entry.skip_exit_streak;
+            let next_skip = update_skip_flow_hysteresis(
+                currently_skipping,
+                &mut enter,
+                &mut exit,
                 config.multiplier,
                 predicted_smoothed,
                 refresh_i64,
-                entry.intervals.len(),
+                samples,
             );
+            entry.skip_enter_streak = enter;
+            entry.skip_exit_streak = exit;
+            entry.skip_flow_active = next_skip;
+            next_skip
+        } else {
+            entry.skip_flow_active = false;
+            entry.skip_enter_streak = 0;
+            entry.skip_exit_streak = 0;
+            false
+        };
+        let (clamp1_ms, clamp2_ms) = flow_clamp_thresholds_ms(predicted_smoothed);
         let analysis_now = entry.backend.flow_ms().max(0.0) + entry.backend.gd_ms().max(0.0);
         let mut flow_clamped_this_frame = false;
         if !skip_for_refresh && entry.capture_valid {
             let current_effective = effective_flow_scale(config.flow_scale, entry.flow_clamp_level);
-            if entry.flow_clamp_level == 0 && analysis_now > 14.0 && config.flow_scale > 0.36 {
+            if entry.flow_clamp_level == 0 && analysis_now > clamp1_ms && config.flow_scale > 0.36 {
                 entry.flow_overload_streak = entry.flow_overload_streak.saturating_add(1);
                 entry.flow_recover_streak = 0;
                 if entry.flow_overload_streak >= 3 {
@@ -865,11 +952,11 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
                     entry.overload_streak = 0;
                     flow_clamped_this_frame = true;
                     crate::vulkan_compositor::log_warn(&format!(
-                        "overload flowScale clamp 0.35 analysisMs={:.2} requested={:.2}",
-                        analysis_now, config.flow_scale
+                        "overload flowScale clamp 0.35 analysisMs={:.2} thresholdMs={:.2} requested={:.2}",
+                        analysis_now, clamp1_ms, config.flow_scale
                     ));
                 }
-            } else if entry.flow_clamp_level < 2 && analysis_now > 16.0 && current_effective > 0.26 {
+            } else if entry.flow_clamp_level < 2 && analysis_now > clamp2_ms && current_effective > 0.26 {
                 entry.flow_overload_streak = entry.flow_overload_streak.saturating_add(1);
                 entry.flow_recover_streak = 0;
                 if entry.flow_overload_streak >= 4 {
@@ -878,8 +965,8 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
                     entry.overload_streak = 0;
                     flow_clamped_this_frame = true;
                     crate::vulkan_compositor::log_warn(&format!(
-                        "overload flowScale clamp 0.25 analysisMs={:.2} requested={:.2}",
-                        analysis_now, config.flow_scale
+                        "overload flowScale clamp 0.25 analysisMs={:.2} thresholdMs={:.2} requested={:.2}",
+                        analysis_now, clamp2_ms, config.flow_scale
                     ));
                 }
             } else if entry.flow_clamp_level > 0 && analysis_now > 0.05 && analysis_now < 7.0 {
@@ -922,6 +1009,13 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
                 entry.recover_streak = 0;
                 if entry.overload_streak >= 8 {
                     entry.overload_max_k = recommended_k.max(1);
+                    if entry.overload_max_k <= 1
+                        && effective_flow_scale(config.flow_scale, entry.flow_clamp_level) > 0.26
+                    {
+                        entry.flow_clamp_level = 2;
+                        entry.flow_overload_streak = 0;
+                        entry.flow_recover_streak = 0;
+                    }
                     entry.overload_streak = 0;
                     crate::vulkan_compositor::log_warn(&format!(
                         "overload cap k={} flowMs={:.2} gdMs={:.2} genMs={:.2} sharpenMs={:.2} targetOutMs={:.2} baseFps={:.1}",
@@ -1584,6 +1678,9 @@ pub fn update(handle: i64, config: LiveConfig) {
         entry.flow_clamp_level = 0;
         entry.flow_overload_streak = 0;
         entry.flow_recover_streak = 0;
+        entry.skip_flow_active = false;
+        entry.skip_enter_streak = 0;
+        entry.skip_exit_streak = 0;
     }
 }
 
@@ -1863,5 +1960,35 @@ mod tests {
         assert_eq!(effective_flow_scale(1.0, 2), 0.25);
         assert_eq!(effective_flow_scale(0.35, 2), 0.25);
         assert_eq!(effective_flow_scale(0.50, 0), 0.50);
+    }
+
+    #[test]
+    fn skip_flow_hysteresis_and_budget_thresholds_prevent_flapping() {
+        let mut enter = 0u8;
+        let mut exit = 0u8;
+        let mut skipping = false;
+        for _ in 0..3 {
+            skipping = update_skip_flow_hysteresis(skipping, &mut enter, &mut exit, 2.0, 12_000_000, 8_333_333, 5);
+            assert!(!skipping);
+        }
+        skipping = update_skip_flow_hysteresis(skipping, &mut enter, &mut exit, 2.0, 12_000_000, 8_333_333, 5);
+        assert!(skipping);
+        for _ in 0..6 {
+            skipping = update_skip_flow_hysteresis(skipping, &mut enter, &mut exit, 2.0, 14_000_000, 8_333_333, 5);
+            assert!(skipping);
+        }
+        for _ in 0..3 {
+            skipping = update_skip_flow_hysteresis(skipping, &mut enter, &mut exit, 2.0, 16_000_000, 8_333_333, 5);
+            assert!(skipping);
+        }
+        skipping = update_skip_flow_hysteresis(skipping, &mut enter, &mut exit, 2.0, 16_000_000, 8_333_333, 5);
+        assert!(!skipping);
+        assert!(!update_skip_flow_hysteresis(true, &mut enter, &mut exit, 2.0, 12_000_000, 8_333_333, 2));
+        let (c1_60, c2_60) = flow_clamp_thresholds_ms(16_666_667);
+        assert!((c1_60 - 9.5).abs() < 0.01);
+        assert!((c2_60 - 11.0).abs() < 0.01);
+        let (c1_30, c2_30) = flow_clamp_thresholds_ms(33_333_333);
+        assert!((c1_30 - 14.0).abs() < 0.01);
+        assert!((c2_30 - 16.0).abs() < 0.01);
     }
 }

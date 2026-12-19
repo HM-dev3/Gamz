@@ -169,6 +169,10 @@ class GameOverlayService : Service() {
     @Volatile
     private var submittedFrameCount = 0L
     @Volatile
+    private var imageAvailableCount = 0L
+    @Volatile
+    private var vdRetriedForZeroFrames = false
+    @Volatile
     private var projectionPendingReacquire = false
     @Volatile
     private var projectionUsedConsent = false
@@ -360,6 +364,8 @@ class GameOverlayService : Service() {
         projectionInstalledAtMs = SystemClock.elapsedRealtime()
         projectionHadFrames = false
         projectionPendingReacquire = false
+        imageAvailableCount = 0L
+        vdRetriedForZeroFrames = false
         val callback = object : MediaProjection.Callback() {
             override fun onStop() {
                 val unexpected = !stopping
@@ -680,28 +686,61 @@ class GameOverlayService : Service() {
         val fromConsent: Boolean
     )
 
-    private fun createReaders() {
+    private fun createReaders(extraUsage: Long = 0L) {
         val (width, height) = physicalScreenSize()
         val longEdge = max(width, height)
         val shortEdge = min(width, height)
-        portraitReader = createReader(shortEdge, longEdge)
-        landscapeReader = createReader(longEdge, shortEdge)
+        portraitReader = createReader(shortEdge, longEdge, extraUsage)
+        landscapeReader = createReader(longEdge, shortEdge, extraUsage)
     }
 
-    private fun createReader(width: Int, height: Int): ImageReader {
+    private fun createReader(width: Int, height: Int, extraUsage: Long = 0L): ImageReader {
         val reader = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ImageReader.newInstance(
                 width,
                 height,
                 PixelFormat.RGBA_8888,
                 READER_IMAGES,
-                HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE
+                HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or extraUsage
             )
         } else {
             ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, READER_IMAGES)
         }
         reader.setOnImageAvailableListener({ source -> submitFrame(source) }, captureHandler)
         return reader
+    }
+
+    private fun recreateCaptureForZeroFrames() {
+        val activeProjection = projection ?: return
+        val (width, height) = physicalScreenSize()
+        runCatching { virtualDisplay?.surface = null }
+        runCatching { virtualDisplay?.release() }
+        virtualDisplay = null
+        portraitReader?.setOnImageAvailableListener(null, null)
+        landscapeReader?.setOnImageAvailableListener(null, null)
+        runCatching { portraitReader?.close() }
+        runCatching { landscapeReader?.close() }
+        portraitReader = null
+        landscapeReader = null
+        activeReader = null
+        createReaders(HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
+        val targetReader = readerFor(width, height) ?: portraitReader ?: return
+        activeReader = targetReader
+        captureWidth = width
+        captureHeight = height
+        virtualDisplay = runCatching {
+            activeProjection.createVirtualDisplay(
+                VIRTUAL_DISPLAY_NAME,
+                width,
+                height,
+                resources.displayMetrics.densityDpi,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                targetReader.surface,
+                null,
+                frameHandler
+            )
+        }.onFailure { error -> Log.e(TAG, "virtual display zero-frame retry failed", error) }.getOrNull()
+        Log.w(TAG, "recreated capture with GPU color output usage ${width}x${height} vd=${virtualDisplay != null}")
     }
 
     private fun drainPendingImages(handle: Long) {
@@ -735,6 +774,7 @@ class GameOverlayService : Service() {
 
     private fun submitFrame(source: ImageReader) {
         val image = runCatching { source.acquireLatestImage() }.getOrNull() ?: return
+        imageAvailableCount += 1
         val handle = compositor
         drainPendingImages(handle)
         if (handle == 0L || overlayState != OverlayState.ACTIVE_IN_GAME ||
@@ -995,6 +1035,8 @@ class GameOverlayService : Service() {
         blackScreenTripped = false
         compositorFailureReason = ""
         surfaceAttachedAtMs = SystemClock.elapsedRealtime()
+        imageAvailableCount = 0L
+        vdRetriedForZeroFrames = false
         val view = SurfaceView(overlayContext).apply {
             holder.setFormat(PixelFormat.OPAQUE)
         }
@@ -1576,6 +1618,20 @@ class GameOverlayService : Service() {
                         BLACK_SCREEN_WATCHDOG_MS
                     } else {
                         DARK_SPLASH_WATCHDOG_MS
+                    }
+                    if (overlayState == OverlayState.ACTIVE_IN_GAME &&
+                        activeView != null &&
+                        settling &&
+                        surfaceAttachedAtMs > 0L &&
+                        !compositorActive &&
+                        submittedFrameCount == 0L &&
+                        imageAvailableCount == 0L &&
+                        !vdRetriedForZeroFrames &&
+                        projection != null &&
+                        now - surfaceAttachedAtMs >= ZERO_FRAME_VD_RETRY_MS
+                    ) {
+                        vdRetriedForZeroFrames = true
+                        recreateCaptureForZeroFrames()
                     }
                     if (overlayState == OverlayState.ACTIVE_IN_GAME &&
                         activeView != null &&
@@ -2421,7 +2477,8 @@ class GameOverlayService : Service() {
             "target=${targetPackage.ifBlank { "none" }} exclusion=$overlayExclusionApplied revealed=$surfaceRevealed " +
             "reason=${compositorFailureReason.ifBlank { "none" }} stop=${_lastStopReason.value.ifBlank { "none" }} " +
             "submitted=$submittedFrameCount emptyFence=$emptyFenceCount droppedFence=$fenceTimeoutCount " +
-            "view=${surfaceView?.width ?: 0}x${surfaceView?.height ?: 0} cap=${captureWidth}x${captureHeight}"
+            "view=${surfaceView?.width ?: 0}x${surfaceView?.height ?: 0} cap=${captureWidth}x${captureHeight} " +
+            "consent=$projectionUsedConsent vd=${virtualDisplay != null} imgAvail=$imageAvailableCount"
 
     private fun persistLastDiagnostics() {
         runCatching {
@@ -2567,8 +2624,9 @@ class GameOverlayService : Service() {
         private const val ZERO_FRAME_FALLBACK_WINDOW_MILLIS = 8_000L
         private const val QUICK_EXTERNAL_STOP_WINDOW_MILLIS = 5_000L
         private const val REFRESH_WATCHDOG_STREAK_TICKS = 8
-        private const val MAX_REFRESH_REASSERTS = 8
+        private const val MAX_REFRESH_REASSERTS = 24
         private const val REFRESH_REASSERT_COOLDOWN_MS = 6_000L
+        private const val ZERO_FRAME_VD_RETRY_MS = 3000L
         private const val ATTACH_RETRY_MILLIS = 200L
         private const val BLACK_SCREEN_WATCHDOG_MS = 6000L
         private const val DARK_SPLASH_WATCHDOG_MS = 15000L

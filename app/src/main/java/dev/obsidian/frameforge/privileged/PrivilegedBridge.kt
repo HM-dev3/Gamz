@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
+import dev.obsidian.frameforge.BuildConfig
 import dev.obsidian.frameforge.core.ShizukuManager
 import dev.obsidian.frameforge.core.ShizukuServiceStatus
 import dev.obsidian.frameforge.privileged.adb.AdbEndpoint
@@ -60,7 +61,9 @@ data class PrivilegedEngineState(
     val connectEndpoint: AdbEndpoint? = null,
     val paired: Boolean = false,
     val rootAvailable: Boolean = false,
-    val lastError: String = ""
+    val lastError: String = "",
+    val daemonVersionCode: Int = 0,
+    val daemonOutdated: Boolean = false
 ) {
     val connected: Boolean
         get() = connectionStatus == EngineConnectionStatus.CONNECTED
@@ -102,6 +105,8 @@ class PrivilegedBridge(
     private var lastDiscoveryRestartAt = 0L
     @Volatile
     private var pairingSuppressAuto = false
+    @Volatile
+    private var staleUpgradeAttemptedKey: String? = null
 
     var armed: Boolean
         get() = statePreferences.getBoolean(KEY_ARMED, false)
@@ -158,6 +163,13 @@ class PrivilegedBridge(
                 }
                 val connectEndpoint = discoveryState.connectEndpoint
                 if (connectEndpoint != null &&
+                    !pairingSuppressAuto &&
+                    keyManager.isPaired &&
+                    mutableState.value.connected &&
+                    mutableState.value.daemonOutdated
+                ) {
+                    tryUpgradeStaleDaemon(connectEndpoint)
+                } else if (connectEndpoint != null &&
                     !pairingSuppressAuto &&
                     !autoConnectGuard.get() &&
                     keyManager.isPaired &&
@@ -235,6 +247,12 @@ class PrivilegedBridge(
                 return@launch
             }
             if (mutableState.value.connected || mutableState.value.busy || !keyManager.isPaired) {
+                if (mutableState.value.connected && mutableState.value.daemonOutdated && keyManager.isPaired) {
+                    val endpoint = discovery.state.value.connectEndpoint ?: mutableState.value.connectEndpoint
+                    if (endpoint != null) {
+                        tryUpgradeStaleDaemon(endpoint)
+                    }
+                }
                 if (serviceReference.get() != null) {
                     runCatching { applyPersistence(serviceReference.get()) }
                 }
@@ -573,6 +591,10 @@ class PrivilegedBridge(
                 if (!outcome.success) {
                     pendingTransport = PrivilegedTransport.NONE
                     autoAttemptKey = null
+                    if (outcome.errorCode == PairingErrors.ERR_PAIRING_REVOKED) {
+                        keyManager.clearPaired()
+                        mutableState.update { it.copy(paired = false) }
+                    }
                     reportFailure(
                         outcome.errorCode ?: PairingErrors.ERR_DAEMON_START_BLOCKED,
                         outcome.message,
@@ -642,7 +664,34 @@ class PrivilegedBridge(
         }
     }
 
-    fun registerDaemon(binder: IBinder) {
+    private fun tryUpgradeStaleDaemon(endpoint: AdbEndpoint) {
+        val key = endpoint.host + ":" + endpoint.port
+        if (staleUpgradeAttemptedKey == key) {
+            return
+        }
+        if (!autoConnectGuard.compareAndSet(false, true)) {
+            return
+        }
+        staleUpgradeAttemptedKey = key
+        Log.i("ForgeEngine", "upgrading outdated daemon via $key")
+        scope.launch {
+            try {
+                val outcome = runCatching {
+                    shellClient.startDaemon(endpoint.connectHosts(), endpoint.port, true, keyManager)
+                }.getOrElse { error ->
+                    ShellOutcome(false, PairingErrors.ERR_DAEMON_START_BLOCKED, error.message ?: "ADB shell failed")
+                }
+                if (!outcome.success && outcome.errorCode == PairingErrors.ERR_PAIRING_REVOKED) {
+                    keyManager.clearPaired()
+                    mutableState.update { it.copy(paired = false, lastError = outcome.message) }
+                }
+            } finally {
+                autoConnectGuard.set(false)
+            }
+        }
+    }
+
+    fun registerDaemon(binder: IBinder, daemonVersion: Int = 0) {
         val service = IFrameForgePrivilegedService.Stub.asInterface(binder)
         val uid = runCatching { service.privilegedUid }.getOrDefault(-1)
         if (uid < 0) {
@@ -655,6 +704,10 @@ class PrivilegedBridge(
         }
         serviceReference.set(service)
         pairingSuppressAuto = false
+        val outdated = daemonVersion < BuildConfig.VERSION_CODE
+        if (!outdated) {
+            staleUpgradeAttemptedKey = null
+        }
         val transport = when {
             pendingTransport != PrivilegedTransport.NONE -> pendingTransport
             keyManager.isPaired -> PrivilegedTransport.WIRELESS_ADB
@@ -665,10 +718,18 @@ class PrivilegedBridge(
                 connectionStatus = EngineConnectionStatus.CONNECTED,
                 transport = transport,
                 privilegedUid = uid,
-                message = "Privileged engine connected",
+                message = if (outdated) "Engine updated — upgrading background daemon" else "Privileged engine connected",
                 paired = keyManager.isPaired,
-                lastError = ""
+                lastError = "",
+                daemonVersionCode = daemonVersion,
+                daemonOutdated = outdated
             )
+        }
+        if (outdated && keyManager.isPaired) {
+            val endpoint = discovery.state.value.connectEndpoint ?: mutableState.value.connectEndpoint
+            if (endpoint != null) {
+                tryUpgradeStaleDaemon(endpoint)
+            }
         }
         if (notificationHelper.isShown()) {
             notificationHelper.showEngineActive()

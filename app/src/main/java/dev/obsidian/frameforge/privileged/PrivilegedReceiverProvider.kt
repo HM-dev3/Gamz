@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Binder
 import android.os.Bundle
+import dev.obsidian.frameforge.BuildConfig
 import dev.obsidian.frameforge.FrameForgeApp
 
 class PrivilegedReceiverProvider : ContentProvider() {
@@ -22,11 +23,13 @@ class PrivilegedReceiverProvider : ContentProvider() {
         }
         val daemon = extras?.getBinder(KEY_DAEMON_BINDER)
             ?: throw IllegalArgumentException("Missing daemon binder")
+        val daemonVersion = extras.getInt(KEY_DAEMON_VERSION, 0)
         val application = context?.applicationContext as? FrameForgeApp
             ?: throw IllegalStateException("Application not initialized")
-        application.container.privilegedBridge.registerDaemon(daemon)
+        application.container.privilegedBridge.registerDaemon(daemon, daemonVersion)
         return Bundle().apply {
             putBinder(KEY_HOST_CALLBACK, Binder())
+            putInt(KEY_HOST_VERSION, BuildConfig.VERSION_CODE)
         }
     }
 
@@ -55,5 +58,7 @@ class PrivilegedReceiverProvider : ContentProvider() {
         const val METHOD_REGISTER_DAEMON = "register_daemon"
         const val KEY_DAEMON_BINDER = "daemon_binder"
         const val KEY_HOST_CALLBACK = "host_callback"
+        const val KEY_DAEMON_VERSION = "daemon_version_code"
+        const val KEY_HOST_VERSION = "host_version_code"
     }
 }

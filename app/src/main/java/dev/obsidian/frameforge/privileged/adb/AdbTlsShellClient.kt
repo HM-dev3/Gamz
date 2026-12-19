@@ -40,6 +40,13 @@ class AdbTlsShellClient {
                 openSocket(host, port, secure, keyManager)
             } catch (error: Throwable) {
                 Log.w("ForgeShell", "connect failed host=$host port=$port ${error.javaClass.simpleName}: ${error.message}")
+                if (isCertificateRejectedError(error)) {
+                    return@withContext ShellOutcome(
+                        false,
+                        PairingErrors.ERR_PAIRING_REVOKED,
+                        "Device rejected saved pairing certificate — tap Start Pairing Notification and pair with a fresh 6-digit Wireless Debugging code."
+                    )
+                }
                 lastError = error
                 if (error is ConnectException || error is SocketTimeoutException ||
                     error is NoRouteToHostException || error is PortUnreachableException
@@ -49,7 +56,7 @@ class AdbTlsShellClient {
                 continue
             }
             val outcome = runSession(socket, keyManager)
-            if (outcome.success) {
+            if (outcome.success || outcome.errorCode == PairingErrors.ERR_PAIRING_REVOKED) {
                 return@withContext outcome
             }
             lastSessionOutcome = outcome
@@ -177,11 +184,19 @@ class AdbTlsShellClient {
             }
         } catch (error: Throwable) {
             Log.e("ForgeShell", "adb session failed", error)
-            ShellOutcome(
-                false,
-                PairingErrors.ERR_DAEMON_START_BLOCKED,
-                "ADB shell failed: ${error.message ?: error.javaClass.simpleName}"
-            )
+            if (isCertificateRejectedError(error)) {
+                ShellOutcome(
+                    false,
+                    PairingErrors.ERR_PAIRING_REVOKED,
+                    "Device rejected saved pairing certificate — tap Start Pairing Notification and pair with a fresh 6-digit Wireless Debugging code."
+                )
+            } else {
+                ShellOutcome(
+                    false,
+                    PairingErrors.ERR_DAEMON_START_BLOCKED,
+                    "ADB shell failed: ${error.message ?: error.javaClass.simpleName}"
+                )
+            }
         }
     }
 
@@ -272,10 +287,32 @@ class AdbTlsShellClient {
     )
 
     companion object {
-        const val DAEMON_COMMAND =
+        const val DAEMON_LAUNCH_ONLY =
             "APK=\$(pm path dev.obsidian.frameforge | head -n 1 | cut -d: -f2); CLASSPATH=\"\$APK\" setsid app_process /system/bin dev.obsidian.frameforge.privileged.PrivilegedDaemonMain --package dev.obsidian.frameforge </dev/null >/dev/null 2>&1 & sleep 2"
+        const val DAEMON_COMMAND =
+            "PID=\$(cat /data/local/tmp/frameforge_privileged.pid 2>/dev/null); if [ -n \"\$PID\" ] && [ \"\$PID\" != \"\$\$\" ]; then kill \"\$PID\" 2>/dev/null; fi; for p in /proc/[0-9]*; do d=\${p#/proc/}; [ \"\$d\" = \"\$\$\" ] && continue; [ \"\$d\" = \"\$PPID\" ] && continue; case \"\$(tr '\\0' ' ' < \"\$p/cmdline\" 2>/dev/null)\" in app_process*PrivilegedDaemonMain*|/system/bin/app_process*PrivilegedDaemonMain*) kill \"\$d\" 2>/dev/null;; esac; done; rm -f /data/local/tmp/frameforge_privileged.lock /data/local/tmp/frameforge_privileged.pid 2>/dev/null; sleep 0.2; $DAEMON_LAUNCH_ONLY"
         const val PC_ADB_COMMAND =
-            "adb shell \"APK=\$(pm path dev.obsidian.frameforge | head -n 1 | cut -d: -f2); CLASSPATH=\$APK setsid app_process /system/bin dev.obsidian.frameforge.privileged.PrivilegedDaemonMain --package dev.obsidian.frameforge </dev/null >/dev/null 2>&1 & sleep 2\""
+            "adb shell \"PID=\$(cat /data/local/tmp/frameforge_privileged.pid 2>/dev/null); [ -n \\\"\$PID\\\" ] && kill \\\"\$PID\\\" 2>/dev/null; rm -f /data/local/tmp/frameforge_privileged.lock /data/local/tmp/frameforge_privileged.pid 2>/dev/null; sleep 0.2; APK=\$(pm path dev.obsidian.frameforge | head -n 1 | cut -d: -f2); CLASSPATH=\$APK setsid app_process /system/bin dev.obsidian.frameforge.privileged.PrivilegedDaemonMain --package dev.obsidian.frameforge </dev/null >/dev/null 2>&1 & sleep 2\""
+
+        internal fun isCertificateRejectedError(error: Throwable?): Boolean {
+            var current = error
+            var depth = 0
+            while (current != null && depth < 6) {
+                val message = current.message.orEmpty().uppercase()
+                if (message.contains("CERTIFICATE_UNKNOWN") ||
+                    message.contains("BAD_CERTIFICATE") ||
+                    message.contains("UNSUPPORTED_CERTIFICATE") ||
+                    message.contains("CERT_REVOKED") ||
+                    message.contains("CERTIFICATE_EXPIRED") ||
+                    message.contains("SSLV3_ALERT_CERTIFICATE")
+                ) {
+                    return true
+                }
+                current = current.cause
+                depth += 1
+            }
+            return false
+        }
 
         private const val HEADER_SIZE = 24
         private const val MAX_DATA = 1048576

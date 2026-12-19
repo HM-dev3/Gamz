@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.13-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.14-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.13 update</b> — Adds a built-in MIT open-source <b>Vulkan 1.1 optical-flow + frame-interpolation compute backend</b> (5 pure SPIR-V 1.0 shaders), unlocking frame generation on <b>Adreno 710, Adreno 619, Adreno 610, and Mali-G77 MC9</b> and giving contributors a complete self-contained frame generator out of the box!</sub><br />
+  <sub><b>v1.0.0-beta.14 update</b> — Fixes stale UID 2000 daemon hot-swap across APK upgrades, auto-recovers from revoked ADB TLS certificates, makes Unrestricted Battery setup optional with OEM-specific paths, eliminates 52–60 FPS warmup flapping with skip-flow hysteresis, resets default Sharpness to 0% on mid-tier GPUs, and adds zero-frame capture retry + 24× refresh watchdog endurance.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
   <b>VULKAN 1.1 FLOW BACKEND · 25%–35% FLOW SCALE</b> — Adreno 710 / 619 / 610 · Mali-G77 MC9 · Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
   <b>NOT SUPPORTED YET</b> — Android 12 or older · 32-bit · entry-level Helio / legacy Mali · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>

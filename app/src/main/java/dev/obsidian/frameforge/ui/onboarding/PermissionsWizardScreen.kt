@@ -95,7 +95,8 @@ fun PermissionsWizardScreen(
     val granted = statuses.count { it.granted }
     val total = statuses.size
     val allGranted = granted == total
-    val canContinue = allGranted
+    val coreGranted = OnboardingPermissions.corePermissionsGranted(statuses)
+    val canContinue = coreGranted
 
     Box(
         modifier = modifier
@@ -179,7 +180,7 @@ fun PermissionsWizardScreen(
                     style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")
                 )
                 Text(
-                    text = if (allGranted) "READY" else "REQUIRED",
+                    text = if (allGranted) "READY" else if (coreGranted) "OPTIONAL" else "REQUIRED",
                     color = if (allGranted) StatusLive else PearlSecondary,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -211,6 +212,10 @@ fun PermissionsWizardScreen(
                 statuses.forEach { status ->
                     PermissionCard(
                         status = status,
+                        onOpenAppInfo = {
+                            tick()
+                            OnboardingPermissions.openAppInfo(context)
+                        },
                         onGrant = {
                             tick()
                             val permission = status.permission
@@ -250,7 +255,13 @@ fun PermissionsWizardScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Continue to Setup Guide",
+                    text = if (allGranted) {
+                        "Continue to Setup Guide"
+                    } else if (coreGranted) {
+                        "Continue (Battery Optional)"
+                    } else {
+                        "Continue to Setup Guide"
+                    },
                     color = if (canContinue) PearlWhite else PearlSecondary.copy(alpha = 0.45f),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -265,6 +276,7 @@ fun PermissionsWizardScreen(
 @Composable
 private fun PermissionCard(
     status: PermissionStatus,
+    onOpenAppInfo: () -> Unit,
     onGrant: () -> Unit
 ) {
     val permission = status.permission
@@ -327,6 +339,50 @@ private fun PermissionCard(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.3.sp,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+        if (permission == OnboardingPermission.Battery && !status.granted) {
+            Spacer(Modifier.height(12.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(GlassRaised)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .width(2.dp)
+                            .height(28.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Accent)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = OnboardingPermissions.batteryGuidanceForDevice(),
+                        color = PearlSecondary,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(GlassSurface)
+                        .pressable { onOpenAppInfo() }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Open App Info",
+                        color = PearlWhite,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1
                     )
                 }

@@ -266,6 +266,15 @@ class OverlayPreferences(context: Context) {
             }
             editor.apply()
         }
+        if (resolvedTier != null && resolvedTier.tier == "mid" && !preferences.getBoolean(KEY_MID_TIER_SHARPNESS_V14, false)) {
+            val editor = preferences.edit().putBoolean(KEY_MID_TIER_SHARPNESS_V14, true)
+            val migratedSharpness = migratedMidTierSharpness(effectiveSharpness, resolvedTier.tier)
+            if (migratedSharpness != null) {
+                effectiveSharpness = migratedSharpness
+                editor.putFloat(KEY_SHARPNESS, effectiveSharpness)
+            }
+            editor.apply()
+        }
         return EngineSettings(
             multiplier = effectiveMultiplier,
             customMultiplier = effectiveCustom,
@@ -477,6 +486,13 @@ class OverlayPreferences(context: Context) {
             } else {
                 null
             }
+        internal fun migratedMidTierSharpness(currentSharpness: Float, tier: String): Float? =
+            if (tier == "mid" && kotlin.math.abs(currentSharpness - 0.5f) < 0.02f) {
+                0.0f
+            } else {
+                null
+            }
+
         const val KEY_MULTIPLIER = "multiplier"
         const val KEY_CUSTOM_MULTIPLIER = "multiplier_custom"
         const val KEY_LEGACY_FRAME_GEN = "frame_gen"
@@ -486,6 +502,7 @@ class OverlayPreferences(context: Context) {
         const val KEY_FLOW_SCALE_TIER_MIGRATED_V9 = "flow_scale_tier_migrated_v9"
         const val KEY_VULKAN11_DEFAULTS_V10 = "vulkan11_defaults_v10"
         const val KEY_VULKAN11_FLOW_UNLOCK_V13 = "vulkan11_flow_unlock_v13"
+        const val KEY_MID_TIER_SHARPNESS_V14 = "mid_tier_sharpness_v14"
         const val KEY_PREFER_CONSENT_CAPTURE = "prefer_consent_capture"
         const val KEY_ANY_APP_OVERLAY = "any_app_overlay"
         const val KEY_HDR_ENABLED = "hdr_enabled"

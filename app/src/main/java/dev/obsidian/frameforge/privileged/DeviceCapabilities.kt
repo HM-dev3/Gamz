@@ -2,6 +2,7 @@ package dev.obsidian.frameforge.privileged
 
 import android.os.Build
 import android.view.SurfaceControl
+import dev.obsidian.frameforge.BuildConfig
 import dev.obsidian.frameforge.shizuku.RefreshRateController
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -122,7 +123,8 @@ object DeviceCapabilities {
             "dndMethod" to dndMethod.replace(' ', '_'),
             "dndProbe" to (report?.dndProbe ?: "unknown"),
             "restoreProbe" to (report?.restoreProbe ?: "unknown"),
-            "refreshKeys" to (report?.refreshKeys ?: "unknown")
+            "refreshKeys" to (report?.refreshKeys ?: "unknown"),
+            "daemonVersion" to BuildConfig.VERSION_CODE.toString()
         )
     }
 

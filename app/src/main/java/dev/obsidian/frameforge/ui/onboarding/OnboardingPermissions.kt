@@ -1,13 +1,16 @@
 package dev.obsidian.frameforge.ui.onboarding
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import java.util.Locale
 
 enum class OnboardingPermission(
     val title: String,
@@ -20,8 +23,8 @@ enum class OnboardingPermission(
         reassurance = ""
     ),
     Battery(
-        title = "Unrestricted Battery",
-        description = "Stops Android and OEM power managers from killing the background engine and auto-pause listener.",
+        title = "Unrestricted Battery (Optional)",
+        description = "Recommended so OEM power managers do not stop the background engine or auto-pause listener. You can continue setup even if your device hides this page.",
         reassurance = ""
     ),
     Overlay(
@@ -43,8 +46,32 @@ object OnboardingPermissions {
 
     fun grantedCount(context: Context): Int = OnboardingPermission.entries.count { isGranted(context, it) }
 
-    fun corePermissionsGranted(statuses: List<PermissionStatus>): Boolean =
-        statuses.all { it.granted }
+    fun corePermissionsGranted(statuses: List<PermissionStatus>): Boolean {
+        val grantedMap = statuses.associate { it.permission to it.granted }
+        return grantedMap[OnboardingPermission.Notifications] == true &&
+            grantedMap[OnboardingPermission.Overlay] == true
+    }
+
+    fun batteryGuidanceForDevice(
+        manufacturer: String = Build.MANUFACTURER.orEmpty(),
+        brand: String = Build.BRAND.orEmpty()
+    ): String {
+        val mfr = manufacturer.lowercase(Locale.US)
+        val br = brand.lowercase(Locale.US)
+        return when {
+            mfr.contains("xiaomi") || br.contains("xiaomi") || br.contains("redmi") || br.contains("poco") ->
+                "Xiaomi / Redmi / POCO: Settings → Battery → App Battery Saver → GameZ → No restrictions"
+            mfr.contains("samsung") || br.contains("samsung") ->
+                "Samsung: App Info → Battery → Unrestricted"
+            mfr.contains("oneplus") || mfr.contains("oppo") || mfr.contains("realme") ||
+                br.contains("oneplus") || br.contains("oppo") || br.contains("realme") ->
+                "OnePlus / OPPO / realme: App Info → Battery usage → Allow background activity"
+            mfr.contains("vivo") || mfr.contains("iqoo") || br.contains("vivo") || br.contains("iqoo") ->
+                "Vivo / iQOO: App Info → Battery → High background power consumption"
+            else ->
+                "Stock Android: App Info → App battery usage → Unrestricted"
+        }
+    }
 
     fun isGranted(context: Context, permission: OnboardingPermission): Boolean = when (permission) {
         OnboardingPermission.Notifications ->
@@ -75,16 +102,36 @@ object OnboardingPermissions {
         when (permission) {
             OnboardingPermission.Notifications -> openNotificationSettings(context)
             OnboardingPermission.Battery -> {
-                startFirst(
-                    context,
+                val mfr = Build.MANUFACTURER.orEmpty().lowercase(Locale.US)
+                val br = Build.BRAND.orEmpty().lowercase(Locale.US)
+                val isXiaomi = mfr.contains("xiaomi") || br.contains("xiaomi") ||
+                    br.contains("redmi") || br.contains("poco")
+                val intents = mutableListOf(
                     Intent(
                         Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                         Uri.parse("package:${context.packageName}")
-                    ),
-                    Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")),
-                    settingsFallback()
+                    )
                 )
+                if (isXiaomi) {
+                    val label = runCatching {
+                        context.applicationInfo.loadLabel(context.packageManager).toString()
+                    }.getOrDefault("GameZ")
+                    intents += Intent().apply {
+                        component = ComponentName(
+                            "com.miui.powerkeeper",
+                            "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"
+                        )
+                        putExtra("package_name", context.packageName)
+                        putExtra("package_label", label)
+                    }
+                }
+                intents += Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                intents += Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:${context.packageName}")
+                )
+                intents += settingsFallback()
+                startFirst(context, *intents.toTypedArray())
             }
             OnboardingPermission.Overlay -> {
                 startFirst(

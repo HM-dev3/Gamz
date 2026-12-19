@@ -11,7 +11,7 @@ import org.junit.Test
 class OnboardingPermissionsTest {
 
     @Test
-    fun corePermissionsGrantedRequiresAllThreeStandardPermissions() {
+    fun corePermissionsGrantedAllowsBatteryOptional() {
         assertEquals(3, OnboardingPermission.entries.size)
         assertEquals(
             listOf(
@@ -38,7 +38,16 @@ class OnboardingPermissionsTest {
         val missingBattery = OnboardingPermission.entries.map {
             PermissionStatus(it, it != OnboardingPermission.Battery)
         }
-        assertFalse(OnboardingPermissions.corePermissionsGranted(missingBattery))
+        assertTrue(OnboardingPermissions.corePermissionsGranted(missingBattery))
+    }
+
+    @Test
+    fun batteryGuidanceForDeviceMapsOemPaths() {
+        assertTrue(OnboardingPermissions.batteryGuidanceForDevice("Xiaomi", "Redmi").contains("App Battery Saver"))
+        assertTrue(OnboardingPermissions.batteryGuidanceForDevice("samsung", "samsung").contains("Unrestricted"))
+        assertTrue(OnboardingPermissions.batteryGuidanceForDevice("OnePlus", "OnePlus").contains("Allow background activity"))
+        assertTrue(OnboardingPermissions.batteryGuidanceForDevice("vivo", "iQOO").contains("High background power"))
+        assertTrue(OnboardingPermissions.batteryGuidanceForDevice("Google", "google").contains("Stock Android"))
     }
 
     @Test

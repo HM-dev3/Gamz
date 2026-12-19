@@ -2,6 +2,7 @@ package dev.obsidian.frameforge.overlay
 
 import dev.obsidian.frameforge.nativebridge.GpuTier
 import dev.obsidian.frameforge.privileged.PrivilegedBridge
+import dev.obsidian.frameforge.privileged.adb.AdbTlsShellClient
 import dev.obsidian.frameforge.shizuku.FrameForgeUserService
 import dev.obsidian.frameforge.shizuku.RefreshRateController
 import org.junit.Assert.assertEquals
@@ -430,5 +431,27 @@ class GameOverlayGuardTest {
         assertEquals(listOf("cmd display set-match-content-frame-rate-pref 1"), restoreCalls)
         RefreshRateController.restoreMatchContentPref({ cmd -> restoreCalls += cmd; "" }, "none")
         assertEquals(1, restoreCalls.size)
+    }
+
+    @Test
+    fun adbTlsCertificateRejectionAndDaemonCommandAreSafe() {
+        val alert = javax.net.ssl.SSLHandshakeException("SSLV3_ALERT_CERTIFICATE_UNKNOWN")
+        val wrapped = RuntimeException("handshake failed", alert)
+        assertTrue(AdbTlsShellClient.isCertificateRejectedError(alert))
+        assertTrue(AdbTlsShellClient.isCertificateRejectedError(wrapped))
+        assertTrue(AdbTlsShellClient.isCertificateRejectedError(RuntimeException("peer sent BAD_CERTIFICATE")))
+        assertFalse(AdbTlsShellClient.isCertificateRejectedError(java.net.ConnectException("Connection refused")))
+        assertFalse(AdbTlsShellClient.isCertificateRejectedError(null))
+        assertTrue(AdbTlsShellClient.DAEMON_COMMAND.contains("app_process*PrivilegedDaemonMain*"))
+        assertTrue(AdbTlsShellClient.DAEMON_COMMAND.contains("frameforge_privileged.pid"))
+        assertFalse(AdbTlsShellClient.DAEMON_COMMAND.contains("pkill -f"))
+    }
+
+    @Test
+    fun migratedMidTierSharpnessOnlyResetsDefaultMidTier() {
+        assertEquals(0.0f, OverlayPreferences.migratedMidTierSharpness(0.5f, "mid"))
+        assertNull(OverlayPreferences.migratedMidTierSharpness(0.25f, "mid"))
+        assertNull(OverlayPreferences.migratedMidTierSharpness(0.5f, "upper-mid"))
+        assertNull(OverlayPreferences.migratedMidTierSharpness(0.5f, "flagship"))
     }
 }

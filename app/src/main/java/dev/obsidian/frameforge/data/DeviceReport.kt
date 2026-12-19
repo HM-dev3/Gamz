@@ -84,6 +84,9 @@ object DeviceReport {
             builder.appendLine(
                 "status=${engineState.connectionStatus} transport=${engineState.transport} uid=${engineState.privilegedUid} paired=${engineState.paired}"
             )
+            builder.appendLine(
+                "daemonVersion=${engineState.daemonVersionCode} expected=${BuildConfig.VERSION_CODE} outdated=${engineState.daemonOutdated}"
+            )
             builder.appendLine("identity=${app.container.adbKeyManager.diagnosticSummary()}")
             engineState.pairingEndpoint?.let {
                 builder.appendLine("pairingPort=${it.port} pairingHost=${it.host}")
@@ -155,6 +158,7 @@ object DeviceReport {
         "dndMethod",
         "dndProbe",
         "restoreProbe",
+        "daemonVersion",
         "gpuNode",
         "gpuLive",
         "tempNode",
