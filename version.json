@@ -1,14 +1,15 @@
 {
-  "versionName": "1.0.0-beta.9",
-  "versionCode": 10,
-  "tag": "v1.0.0-beta.9",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.9",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.9/GameZ-v1.0.0-beta.9.apk",
+  "versionName": "1.0.0-beta.10",
+  "versionCode": 11,
+  "tag": "v1.0.0-beta.10",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.10",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.10/GameZ-v1.0.0-beta.10.apk",
   "changelog": [
-    "Fixed GPU overload guard to include optical-flow generation time (gdMs), frame-interval budget, and heavy sharpness passes so mid-range Mali and Adreno 6xx GPUs cannot pin at 99% and crash FPS",
-    "Added automatic overload bypass for Spatial Sharpness & HDR Vibrance when a saturated GPU takes >6 ms per post-processing pass",
-    "Fixed dynamic-refresh VSYNC averaging that could report a bogus 11.9 ms (84 Hz) refresh window by snapping to stable discrete display rates (60/90/120/144 Hz)",
-    "Extended one-time 35% Flow Scale migration to >2560 px upper-mid GPUs, switched overlay window sizing to MATCH_PARENT, and expanded sched= diagnostics for One UI / Mali triage"
+    "Fixed mid-game 60 Hz display clamping on Android 17 / Honor MagicOS / Samsung One UI 9 / HyperOS 4.0 using user-preferred display-mode locking, SurfaceControl frame-rate voting, renderFrameRate detection, unconditional OEM key writes, and an in-game refresh watchdog",
+    "Fixed screen recording and Discord screen share stopping after ~2 seconds by detecting active external MediaProjection sessions, deferring reacquire while paused, and yielding instead of stealing capture",
+    "Added automatic one-time user-consent capture fallback for Vivo / iQOO OriginOS devices that reject silent capture binders with 0 frames",
+    "Fixed Vulkan 1.1 GPUs falsely showing Frame Generation READY and wasting 4-5 ms/frame in post-processing; displays a clear Vulkan 1.3 requirement card and defaults unsupported GPUs to 0 ms overhead",
+    "Moved Auto-Connect and Manual Connect Port (Skip mDNS) to the top of the Wireless Debugging sheet when already paired"
   ],
   "prerelease": true
 }

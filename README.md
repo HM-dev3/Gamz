@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.9-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.10-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.9 update</b> — fixes 99% GPU overload crashes on Mali &amp; Adreno 6xx (adds <code>gdMs</code> &amp; post-process bypass), snaps VSYNC detection to discrete 60/90/120/144 Hz rates, migrates &gt;2560 px upper-mid GPUs to 35% Flow Scale, switches overlay layout to <code>MATCH_PARENT</code>, and expands <code>sched=</code> diagnostics.</sub><br />
+  <sub><b>v1.0.0-beta.10 update</b> — overhauls 120 Hz locking on Android 17 / Honor / One UI 9 / HyperOS 4.0, stops stealing MediaProjection from screen recorders &amp; Discord, adds OriginOS consent fallback, reports Vulkan 1.1 GPUs honestly with 0 ms overhead, and promotes Manual Connect Port when already paired.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
   <b>EXPERIMENTAL · 35% FLOW SCALE</b> — Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
   <b>NOT SUPPORTED YET</b> — Android 12 or older · 32-bit · entry-level Helio / legacy Mali · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
@@ -148,7 +148,7 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 
 ## Device & Processor Compatibility (v1)
 
-**Minimum Requirements:** Android 13 or higher (64-bit) · Zero Root needed
+**Minimum Requirements:** Android 13 or higher (64-bit) · Vulkan 1.3 driver required for Frame Generation · Zero Root needed
 
 | Tier | Devices | Notes |
 | :--- | :--- | :--- |

@@ -2,6 +2,26 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.10 (Open Beta) — 2026-12-19
+
+Android 17 / flagship 60 Hz display-lock overhaul, screen-recording coexistence, Vivo/iQOO OriginOS consent fallback, honest Vulkan 1.1 capability reporting with zero idle overhead, and prominent Manual Connect Port UX (#13, #36, #45, #46, #48, #49, #50, #51, #52).
+
+### Fixed
+- **Mid-game 60 Hz clamping on Honor MagicOS, Samsung One UI 9, and Xiaomi HyperOS 4.0 (#13, #48, #52):**
+  - Added dedicated Honor MagicOS and Vivo/iQOO OriginOS profiles and wrote all profile refresh-rate keys unconditionally on lock instead of skipping extended keys when `mActiveModeId` transiently reports 120 Hz.
+  - Prioritized `renderFrameRate` over stale `mActiveModeId` in active refresh detection so LTPO/VRR drops to 60 Hz are caught accurately.
+  - Applied temporary `cmd display set-user-preferred-display-mode <W> <H> <HZ> 0 false` locking (cleanly restored on session exit via `clear-user-preferred-display-mode 0` or the previous user mode) alongside `SurfaceControl.Transaction.setFrameRate`.
+  - Added an in-game refresh watchdog that detects sustained 60 Hz clamping (`>= 14.5 ms` measured refresh while targeting `>= 90 Hz`) and reasserts the lock cleanly.
+- **Screen recording & Discord screen share killed after ~2 seconds (#49):**
+  - Added active `MediaProjection` owner detection (`dumpsys media_projection`), deferred silent reacquire while paused/in the Notification Shade, and yielded cleanly when another app owns capture instead of fighting over `MediaProjection`.
+- **Vivo / iQOO OriginOS `projection-external-stop submitted=0` (#36):**
+  - Automatically falls back to Android's standard one-time screen-capture consent dialog if the firmware kills a silent capture binder twice with 0 captured frames.
+- **Misleading `READY` status & wasted GPU overhead on Vulkan 1.1 GPUs (#45, #50, #51):**
+  - Probed real Vulkan 1.3 API + required feature + format support at runtime and exposed `vulkan=... fgSupported=...` in **Copy Device Report**.
+  - Replaced the misleading `READY` label on Vulkan 1.1 drivers (such as Adreno 610/710 and Mali-G77 MC9) with `REQUIRES VULKAN 1.3`, added a clear notice card, prevented attaching the compositor for `multiplier > 1`, and applied a one-time migration resetting default `50%` sharpness to `0%` so HUD, Deep Booster, Crosshair, and Refresh Lock run with 0 ms compositor overhead.
+- **Wireless Debugging Manual Connect Port discoverability (#46):**
+  - Promoted **Auto-Connect (Already Paired)** and **Manual Connect Port (Skip mDNS)** into a top card right below Engine Status whenever already paired, auto-expanding on `ERR_CONNECT_PORT_NOT_FOUND`.
+
 ## v1.0.0-beta.9 (Open Beta) — 2026-12-19
 
 GPU overload guard overhaul, post-process overload bypass, discrete refresh-rate snapping, `>2560 px` `upper-mid` 35% Flow Scale migration, `MATCH_PARENT` overlay layout, and expanded `sched=` diagnostics (#29, #39, #40, #42).
