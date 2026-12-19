@@ -1,14 +1,14 @@
 {
-  "versionName": "1.0.0-beta.7",
-  "versionCode": 8,
-  "tag": "v1.0.0-beta.7",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.7",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.7/GameZ-v1.0.0-beta.7.apk",
+  "versionName": "1.0.0-beta.8",
+  "versionCode": 9,
+  "tag": "v1.0.0-beta.8",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.8",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.8/GameZ-v1.0.0-beta.8.apk",
   "changelog": [
-    "Fixed 106-to-51 FPS halving and stutter on high-FPS games via direct 1:1 passthrough presentation when optical flow is skipped",
-    "Added Manual Connect Port (Skip mDNS) fallback and faster discovery retries when Wireless Debugging reports ERR_CONNECT_PORT_NOT_FOUND",
-    "Added 4-attempt silent projection reacquisition with backoff and oriented VirtualDisplay initialization to reduce disconnects and landscape distortion",
-    "Added QHD+ (>2560px) 35% default flow scale, hard LTPO preferredDisplayModeId + FIXED_SOURCE voting, and display= diagnostics in Copy Device Report"
+    "Fixed Vulkan WSI acquire/present semaphore synchronization and expanded swapchain buffering to 4 images to resolve frame-order glitching, flicker, and dropped frames on Mali and Adreno GPUs",
+    "Fixed Choreographer vs. display-timing mismatch detection, stale history-slot tick retention, and frozen flow timings on direct passthrough",
+    "Fixed Samsung One UI LTPO refresh-rate locking to preserve Adaptive 120 Hz (refresh_rate_mode=1) with legacy non-LTPO fallback",
+    "Hardened Games tab launching with intent fallbacks, privileged UID 2000 launch fallback, Auto-Boost callback guarantee, and an inline status card with one-tap Activate"
   ],
   "prerelease": true
 }

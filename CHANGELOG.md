@@ -2,6 +2,27 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.8 (Open Beta) — 2026-12-19
+
+Vulkan WSI semaphore synchronization, 4-image swapchain buffering, frame-scheduler ordering & timing fixes, Samsung One UI LTPO 120 Hz preservation, Games tab launch reliability, and in-game diagnostic preservation (#29, #31, #35).
+
+### Fixed
+- **Out-of-order frames, flicker, and dropped frames on Mali & Adreno GPUs (#29, #31):**
+  - Wired per-slot Vulkan acquire semaphores and per-swapchain-image render-finished semaphores across queue submit and present, eliminating unsynchronized WSI acquisition and presentation.
+  - Standardized swapchain image allocation to 4 images (within surface limits) across initial create, resume, and resize.
+  - Filtered retained real-frame ticks strictly to the non-overwritten previous history slot (at most 1 tick) to stop stale frames from presenting out of order.
+  - Detected sustained Choreographer vs. `VK_GOOGLE_display_timing` refresh mismatches (after 12 samples, >33% divergence) so Adaptive/ARR throttling is respected cleanly, and cleared stale optical-flow timings on direct passthrough.
+- **Samsung One UI LTPO 120 Hz lock (#31):**
+  - Mapped high-refresh `secure/refresh_rate_mode` to `1` (Adaptive high refresh) by default on One UI, with fallback to legacy `2` only when resting mode was not `1`.
+- **Games tab launch failures on ColorOS 15 and other OEMs (#35):**
+  - Added multi-step intent resolution (launcher, `queryIntentActivities`, Leanback) with retry after unhiding, plus a UID 2000 privileged launch fallback (`am start` / `monkey`) if direct `startActivity` is blocked.
+  - Fixed Deep Booster `boostNow()` dropping the `onComplete` callback when a boost is already running.
+  - Added a clear inline notice card in the Games tab for launch/engine errors with a one-tap **Activate** button when the privileged engine is offline.
+- **Landscape telemetry preservation & diagnostics (#29, #31):**
+  - Synced `VirtualDisplay` orientation before reattaching the overlay surface on resume.
+  - Recorded `lastActiveSnapshot` and in-game Vulkan diagnostics only while steady-state `ACTIVE_IN_GAME` and revealed so exiting to portrait no longer overwrites in-game reports.
+  - Added `sched=mode=... refreshMs=... backendMs=... vsyncMs=... overloadK=... acqTimeouts=... genPerCap=...` to **Copy Device Report**.
+
 ## v1.0.0-beta.7 (Open Beta) — 2026-12-19
 
 Direct 1:1 passthrough fix, Manual Connect Port fallback, multi-retry projection recovery, oriented capture init, QHD+ flow-scale tuning, and hard LTPO display-mode voting (#13, #24, #25, #26, #28, #29).
