@@ -36,7 +36,7 @@ object DeviceReport {
         val tier = runCatching { GpuTier.resolve(context) }.getOrNull()
         if (tier != null) {
             builder.appendLine(
-                "gpu=${tier.deviceName} vendor=0x${tier.vendorId.toString(16)} tier=${tier.tier} recommendedFlowScale=${(tier.recommendedFlowScale * 100f).roundToInt()}% vulkan=${tier.vulkanApi.ifBlank { "unknown" }} fgSupported=${tier.frameGenSupported}"
+                "gpu=${tier.deviceName} vendor=0x${tier.vendorId.toString(16)} tier=${tier.tier} recommendedFlowScale=${(tier.recommendedFlowScale * 100f).roundToInt()}% vulkan=${tier.vulkanApi.ifBlank { "unknown" }} fgSupported=${tier.frameGenSupported} engine=${tier.engineMode}"
             )
         }
         val liveSnap = GameOverlayService.snapshot.value

@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.11-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.13-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,9 +28,9 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.11 update</b> — GameZ is now <b>open source under the MIT License</b>! Also fixes Android 16 corner-crop/black overlay resizing, adds <code>MATCH_CONTENT_FRAMERATE_NEVER</code> 120 Hz locking, improves Wireless Debugging error reporting &amp; shell checks, and adds mid-range post-process bypass + Flow Scale overload clamping.</sub><br />
+  <sub><b>v1.0.0-beta.13 update</b> — Adds a built-in MIT open-source <b>Vulkan 1.1 optical-flow + frame-interpolation compute backend</b> (5 pure SPIR-V 1.0 shaders), unlocking frame generation on <b>Adreno 710, Adreno 619, Adreno 610, and Mali-G77 MC9</b> and giving contributors a complete self-contained frame generator out of the box!</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
-  <b>EXPERIMENTAL · 35% FLOW SCALE</b> — Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
+  <b>VULKAN 1.1 FLOW BACKEND · 25%–35% FLOW SCALE</b> — Adreno 710 / 619 / 610 · Mali-G77 MC9 · Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
   <b>NOT SUPPORTED YET</b> — Android 12 or older · 32-bit · entry-level Helio / legacy Mali · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
 </p>
 
@@ -123,7 +123,7 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 
 ### Z Frame Generator — Native Rust + Vulkan
 - **2×, 3×, and Custom 1.0×–3.0× multipliers** with real GPU optical-flow interpolation: 30 → 90 and 60 → 120 FPS paths.
-- **Adjustable 35%–100% Flow Scale**, FP16 pipelines with automatic per-GPU FP32 fallback and hardware-keyed pipeline cache.
+- **Adjustable 25%–100% Flow Scale**, FP16 pipelines with automatic per-GPU FP32 fallback, a built-in MIT open-source **Vulkan 1.1 optical-flow compute fallback** for Adreno 710 / 619 / 610 & Mali-G77 MC9, and hardware-keyed pipeline cache.
 - **Zero game-file modification** — the generator reads the live captured picture and presents generated frames through its own Vulkan surface.
 - **~3.7–5.3 ms GPU frame budget** for the full flow + generate + sharpen pipeline on Adreno 725.
 - **Automatic zero-window pause / resume** — 0% GPU on Home, app switches, and the Notification Shade; instant resume on return to the game.
@@ -148,12 +148,12 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 
 ## Device & Processor Compatibility (v1)
 
-**Minimum Requirements:** Android 13 or higher (64-bit) · Vulkan 1.3 driver required for Frame Generation · Zero Root needed
+**Minimum Requirements:** Android 13 or higher (64-bit) · Vulkan 1.1+ GPU (Vulkan 1.3 recommended for primary FP16 path; built-in open-source Vulkan 1.1 flow fallback activates automatically) · Zero Root needed
 
 | Tier | Devices | Notes |
 | :--- | :--- | :--- |
 | **Fully Supported & Recommended Now** | **Snapdragon (Adreno 7xx / 8xx):** e.g., Snapdragon 7+ Gen 2 / 7 Gen 3 / 7+ Gen 3, 8 Gen 1 / 2 / 3, 8s Gen 3 / 4, 8 Elite series<br>**MediaTek Dimensity (8000 & 9000 Series):** modern Mali / Immortalis GPUs (e.g., Dimensity 8100, 8200, 8300, 8400, 9000, 9200, 9300, 9400)<br>**Samsung Exynos (Xclipse GPU):** newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+) | Full FP16 pipeline, 2× / 3× / Custom, ~4–5.3 ms GPU budget |
-| **Experimental (Try at 35% Flow Scale)** | Mid-range / older 64-bit Snapdragon (e.g., 778G, 865, 870, 888), older Dimensity (e.g., 700 / 7050 / 7200), and Google Tensor | Frame generation may vary by GPU driver, though Deep Booster, Sharpness, HDR Vibrance, Crosshair, and Metrics HUD still work |
+| **Experimental (Vulkan 1.1 Flow Backend · 25%–35% Flow Scale)** | Vulkan 1.1 GPUs (Adreno 710, Adreno 619, Adreno 610, Mali-G77 MC9), older 64-bit Snapdragon (778G, 865, 870, 888), older Dimensity (700 / 7050 / 7200), and Google Tensor | Automatic built-in open-source Vulkan 1.1 compute fallback; start at 2× with 25%–35% Flow Scale and 0% Sharpness (60 Hz displays cap at 30 → 60) |
 | **Skip for Now (Coming in Future Updates)** | Phones on Android 12 or older, 32-bit devices, and entry-level Helio / legacy Mali chips | Requires Android 13+ and arm64-v8a |
 
 If your phone is in the **Recommended** list, you're good to install right away. If you're on an older chip, sit tight — wider optimization is coming in upcoming updates!
@@ -419,7 +419,7 @@ Prerequisites:
 ./gradlew :app:assembleDebug
 ```
 
-Private release signing keys and third-party shader binaries are excluded via `.gitignore` (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Without those optional assets, Gradle still builds the full app, HUD, Booster, Crosshair, Metrics Studio, and Vulkan compositor cleanly. Official signed APKs continue shipping on [GitHub Releases](https://github.com/HM-dev3/Gamz/releases).
+GameZ includes a built-in MIT open-source Vulkan 1.1 optical-flow + frame-interpolation compute backend (`rust/shaders/vk11_*.comp`), so building straight from this repository produces a complete self-contained frame generator with HUD, Booster, Crosshair, Metrics Studio, and Vulkan compositor. Private release signing keys and optional external shader assets remain excluded via `.gitignore` (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Official signed APKs continue shipping on [GitHub Releases](https://github.com/HM-dev3/Gamz/releases).
 
 ---
 

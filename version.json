@@ -1,16 +1,15 @@
 {
-  "versionName": "1.0.0-beta.12",
-  "versionCode": 13,
-  "tag": "v1.0.0-beta.12",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.12",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.12/GameZ-v1.0.0-beta.12.apk",
+  "versionName": "1.0.0-beta.13",
+  "versionCode": 14,
+  "tag": "v1.0.0-beta.13",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.13",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.13/GameZ-v1.0.0-beta.13.apk",
   "changelog": [
-    "Fixed 90 Hz drop detection on 120/144 Hz displays, eliminated passthrough 3-VSYNC stalls, clamped Flow Scale down before dropping multiplier, and added in-app high-base-FPS guidance",
-    "Fixed OriginOS silent 0-frame consent fallback timing (no longer limited to 8 seconds) and requested full-screen default display capture on Android 14-16",
-    "Fixed swapchain color mismatch by preferring SRGB_NONLINEAR UNORM formats, linearizing _SRGB targets, and logging swapchain fmt and cs in Device Report",
-    "Added Android 15-17 Adaptive Refresh Rate high-category SurfaceControl hints and Honor/OriginOS/ColorOS user_refresh_rate lock reinforcement",
-    "Added 25% ultra-light Flow Scale preset, automatic 25% overload clamping, and a minimal fast-copy path when sharpness and HDR vibrance are off or bypassed",
-    "Added an All foreground apps toggle on the Engine tab so unlisted or modded games activate the HUD and engine immediately"
+    "Added a built-in MIT open-source Vulkan 1.1 optical-flow and frame-interpolation compute backend (5 pure SPIR-V 1.0 compute shaders) with automatic fallback when Vulkan 1.3 pipelines are unavailable",
+    "Unlocked native frame generation on Vulkan 1.1 GPUs including Adreno 710, Adreno 619, Adreno 610, and Mali-G77 MC9 while keeping zero regressions on Vulkan 1.3 FP16 devices",
+    "Added optimized 4-level hierarchical motion search, regularized Lucas-Kanade refinement, 5-tap cross bilateral flow smoothing, and static early-out synthesis (~2.47 ms analysis + 1.29 ms synth at 2400x1080 on Adreno 725)",
+    "Added automatic one-time migration on Vulkan 1.1 GPUs to reset default 50% sharpness to 0% and cap Flow Scale to the GPU recommended preset (Adreno 610 defaults to 25%)",
+    "Updated Engine status, Device Report (engine=vk11/vk13), and open-source build docs so contributors get a complete self-contained frame generator out of the box"
   ],
   "prerelease": true
 }

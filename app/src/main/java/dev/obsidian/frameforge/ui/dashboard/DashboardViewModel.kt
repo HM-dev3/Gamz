@@ -57,7 +57,8 @@ data class LsfgStatus(
     val availableSets: String = "",
     val hardwareSupported: Boolean = true,
     val gpuName: String = "",
-    val vulkanApi: String = ""
+    val vulkanApi: String = "",
+    val engineMode: String = "vk13"
 )
 
 data class DashboardUiState(
@@ -104,7 +105,7 @@ class DashboardViewModel(application: FrameForgeApp) : AndroidViewModel(applicat
             GameOverlayService.snapshot.collect { snapshot ->
                 mutableState.value = mutableState.value.copy(
                     live = snapshot,
-                    lsfgActiveSet = if (snapshot.lsfgSetCode in 1..3) snapshot.lsfgSetCode else mutableState.value.lsfgActiveSet
+                    lsfgActiveSet = if (snapshot.lsfgSetCode in 1..4) snapshot.lsfgSetCode else mutableState.value.lsfgActiveSet
                 )
             }
         }
@@ -315,24 +316,30 @@ class DashboardViewModel(application: FrameForgeApp) : AndroidViewModel(applicat
         val hwSupported = gpuTier?.frameGenSupported != false
         val gpuName = gpuTier?.deviceName.orEmpty()
         val vulkanApi = gpuTier?.vulkanApi.orEmpty()
-        return if (available.isNotBlank()) {
-            LsfgStatus(
-                ready = hwSupported,
-                label = if (hwSupported) values["summary"].orEmpty() else "Z FRAME GENERATOR · REQUIRES VULKAN 1.3",
-                defaultSet = values["default_precision"].orEmpty(),
-                fallbackSet = values["fallback_precision"].orEmpty(),
-                availableSets = available,
-                hardwareSupported = hwSupported,
-                gpuName = gpuName,
-                vulkanApi = vulkanApi
-            )
-        } else {
-            LsfgStatus(
-                hardwareSupported = hwSupported,
-                gpuName = gpuName,
-                vulkanApi = vulkanApi
-            )
+        val engineMode = gpuTier?.engineMode ?: "vk13"
+        val hasPerfPack = available.isNotBlank() && engineMode == "vk13"
+        val effectiveMode = when {
+            !hwSupported -> "none"
+            hasPerfPack -> "vk13"
+            else -> "vk11"
         }
+        val ready = hwSupported
+        val label = when {
+            !hwSupported -> "Z FRAME GENERATOR · UNSUPPORTED GPU"
+            effectiveMode == "vk11" -> "Z FRAME GENERATOR · VULKAN 1.1 FLOW READY"
+            else -> values["summary"].orEmpty().ifBlank { "Z FRAME GENERATOR · READY" }
+        }
+        return LsfgStatus(
+            ready = ready,
+            label = label,
+            defaultSet = if (hasPerfPack) values["default_precision"].orEmpty() else "vk11",
+            fallbackSet = if (hasPerfPack) values["fallback_precision"].orEmpty() else "vk11",
+            availableSets = if (hasPerfPack) available else if (hwSupported) "vk11" else "",
+            hardwareSupported = hwSupported,
+            gpuName = gpuName,
+            vulkanApi = vulkanApi,
+            engineMode = effectiveMode
+        )
     }
 
     fun pairAndActivate(code: String) {
@@ -374,7 +381,7 @@ class DashboardViewModel(application: FrameForgeApp) : AndroidViewModel(applicat
     private fun unsupportedFrameGenMessage(): String {
         val lsfg = mutableState.value.lsfg
         return if (!lsfg.hardwareSupported) {
-            "${lsfg.gpuName.ifBlank { "This GPU" }} exposes Vulkan ${lsfg.vulkanApi.ifBlank { "1.1" }} — Frame Generation requires Vulkan 1.3"
+            "${lsfg.gpuName.ifBlank { "This GPU" }} lacks required Vulkan 1.1 compute image support"
         } else {
             "Z Frame Generator not ready"
         }

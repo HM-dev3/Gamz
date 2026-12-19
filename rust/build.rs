@@ -3,12 +3,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const SHADERS: [&str; 5] = [
+const SHADERS: [&str; 10] = [
     "fullscreen.vert",
     "copy.frag",
     "rcas_present.frag",
     "lsfg_mip_tail.comp",
     "lsfg_mip0.comp",
+    "vk11_pyr_init.comp",
+    "vk11_pyr_down.comp",
+    "vk11_flow_est.comp",
+    "vk11_flow_smooth.comp",
+    "vk11_synthesize.comp",
 ];
 
 const DXBC_SPV_SOURCES: [&str; 45] = [
@@ -98,8 +103,13 @@ fn main() {
         println!("cargo:rerun-if-changed={}", source.display());
         let mut compiled = false;
         if let Some(tool) = glslc.as_ref() {
+            let target_env = if shader.starts_with("vk11_") {
+                "--target-env=vulkan1.0"
+            } else {
+                "--target-env=vulkan1.1"
+            };
             compiled = Command::new(tool)
-                .arg("--target-env=vulkan1.1")
+                .arg(target_env)
                 .arg("-O")
                 .arg(&source)
                 .arg("-o")

@@ -10,6 +10,177 @@ use crate::compositor::{
     PushConstants,
 };
 use crate::lsfg_runner::LsfgRunner;
+use crate::vk11_flow_runner::Vk11FlowRunner;
+
+enum FrameGenRunner {
+    Perf(LsfgRunner),
+    Vk11(Vk11FlowRunner),
+}
+
+impl FrameGenRunner {
+    fn pipeline_count(&self) -> usize {
+        match self {
+            Self::Perf(r) => r.pipeline_count(),
+            Self::Vk11(r) => r.pipeline_count(),
+        }
+    }
+
+    fn cache_file_name(&self) -> String {
+        match self {
+            Self::Perf(r) => r.cache_file_name(),
+            Self::Vk11(r) => r.cache_file_name(),
+        }
+    }
+
+    fn precision_label(&self) -> &'static str {
+        match self {
+            Self::Perf(r) => r.precision_label(),
+            Self::Vk11(r) => r.precision_label(),
+        }
+    }
+
+    fn precision_code(&self) -> f32 {
+        match self {
+            Self::Perf(r) => r.precision_code(),
+            Self::Vk11(r) => r.precision_code(),
+        }
+    }
+
+    fn precision_fallback(&self) -> bool {
+        match self {
+            Self::Perf(r) => r.precision_fallback(),
+            Self::Vk11(r) => r.precision_fallback(),
+        }
+    }
+
+    fn init_ms(&self) -> f32 {
+        match self {
+            Self::Perf(r) => r.init_ms(),
+            Self::Vk11(r) => r.init_ms(),
+        }
+    }
+
+    fn cache_loaded(&self) -> bool {
+        match self {
+            Self::Perf(r) => r.cache_loaded(),
+            Self::Vk11(r) => r.cache_loaded(),
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    unsafe fn ensure_graphs(
+        &mut self,
+        device: &Device,
+        memory_properties: &vk::PhysicalDeviceMemoryProperties,
+        queue: vk::Queue,
+        queue_family: u32,
+        width: u32,
+        height: u32,
+        flow_scale: f32,
+        history_views: [vk::ImageView; HISTORY_SLOTS],
+    ) -> Result<bool, String> {
+        match self {
+            Self::Perf(r) => r.ensure_graphs(
+                device,
+                memory_properties,
+                queue,
+                queue_family,
+                width,
+                height,
+                flow_scale,
+                history_views,
+            ),
+            Self::Vk11(r) => r.ensure_graphs(
+                device,
+                memory_properties,
+                queue,
+                queue_family,
+                width,
+                height,
+                flow_scale,
+                history_views,
+            ),
+        }
+    }
+
+    unsafe fn destroy_graphs(&mut self, device: &Device) {
+        match self {
+            Self::Perf(r) => r.destroy_graphs(device),
+            Self::Vk11(r) => r.destroy_graphs(device),
+        }
+    }
+
+    fn update_pass_timestamp(&self, device: &Device, slot: usize, timestamp: f32) {
+        match self {
+            Self::Perf(r) => r.update_pass_timestamp(device, slot, timestamp),
+            Self::Vk11(r) => r.update_pass_timestamp(device, slot, timestamp),
+        }
+    }
+
+    unsafe fn record_analysis(
+        &self,
+        device: &Device,
+        command: vk::CommandBuffer,
+        frame_index: u64,
+        curr_slot: usize,
+    ) {
+        match self {
+            Self::Perf(r) => r.record_analysis(device, command, frame_index, curr_slot),
+            Self::Vk11(r) => r.record_analysis(device, command, frame_index, curr_slot),
+        }
+    }
+
+    unsafe fn record_generate_flow(
+        &self,
+        device: &Device,
+        command: vk::CommandBuffer,
+        frame_index: u64,
+    ) {
+        match self {
+            Self::Perf(r) => r.record_generate_flow(device, command, frame_index),
+            Self::Vk11(r) => r.record_generate_flow(device, command, frame_index),
+        }
+    }
+
+    unsafe fn record_generate_final(
+        &self,
+        device: &Device,
+        command: vk::CommandBuffer,
+        pass_index: usize,
+        prev_slot: usize,
+        curr_slot: usize,
+    ) {
+        match self {
+            Self::Perf(r) => {
+                r.record_generate_final(device, command, pass_index, prev_slot, curr_slot)
+            }
+            Self::Vk11(r) => {
+                r.record_generate_final(device, command, pass_index, prev_slot, curr_slot)
+            }
+        }
+    }
+
+    fn generated_view(&self, pass_index: usize) -> Option<vk::ImageView> {
+        match self {
+            Self::Perf(r) => r.generated_view(pass_index),
+            Self::Vk11(r) => r.generated_view(pass_index),
+        }
+    }
+
+    fn generated_image(&self, pass_index: usize) -> Option<vk::Image> {
+        match self {
+            Self::Perf(r) => r.generated_image(pass_index),
+            Self::Vk11(r) => r.generated_image(pass_index),
+        }
+    }
+
+    unsafe fn destroy(&mut self, device: &Device) {
+        match self {
+            Self::Perf(r) => r.destroy(device),
+            Self::Vk11(r) => r.destroy(device),
+        }
+    }
+}
 
 type GetAhbProperties = unsafe extern "system" fn(
     vk::Device,
@@ -286,7 +457,7 @@ pub struct VulkanCompositor {
     lat_mid_ms: f32,
     lat_real_ms: f32,
     present_meta: VecDeque<PresentMeta>,
-    lsfg: Option<LsfgRunner>,
+    lsfg: Option<FrameGenRunner>,
     lsfg_frames: u64,
     lsfg_analysis_frame: u64,
     lsfg_generated_count: u32,
@@ -461,6 +632,7 @@ impl VulkanCompositor {
                 .into_owned();
             let hardware_key = format!("{vendor_id}_{device_id}_{driver_version}");
             let format_check = check_lsfg_formats(&instance, physical_device);
+            let vk11_format_check = check_vk11_formats(&instance, physical_device);
             let (flow_tier, flow_scale) = recommended_flow_scale(vendor_id, &device_name, width.max(height));
             let mut active_extensions = vec!["swapchain", "ahb"];
             if has_display_timing {
@@ -1026,7 +1198,7 @@ impl VulkanCompositor {
                 .and_then(|timing| timing.get_refresh_cycle_duration(swapchain).ok())
                 .map(|duration| duration.refresh_duration)
                 .unwrap_or(0);
-            let lsfg = if shader_dir.is_empty() {
+            let perf_runner = if shader_dir.is_empty() {
                 log_warn("lsfg disabled: shaderDirSet=false");
                 None
             } else if let Err(reason) = &format_check {
@@ -1051,13 +1223,50 @@ impl VulkanCompositor {
                             runner.cache_file_name(),
                             hardware_key
                         ));
-                        Some(runner)
+                        Some(FrameGenRunner::Perf(runner))
                     }
                     Err(error) => {
                         log_warn(&format!("lsfg pipelines unavailable code=PIPELINE_BUILD {error}"));
                         None
                     }
                 }
+            };
+            let lsfg = match perf_runner {
+                Some(runner) => Some(runner),
+                None if vk11_format_check.is_ok() => {
+                    match Vk11FlowRunner::new(&device, cache_path, &hardware_key) {
+                        Ok(runner) => {
+                            log_warn(&format!(
+                                "vk11 flow pipelines ready set={} pipelines={} fallback={} initMs={:.2} cacheLoaded={} cacheFile={} cacheKey={}",
+                                runner.precision_label(),
+                                runner.pipeline_count(),
+                                runner.precision_fallback(),
+                                runner.init_ms(),
+                                runner.cache_loaded(),
+                                runner.cache_file_name(),
+                                hardware_key
+                            ));
+                            Some(FrameGenRunner::Vk11(runner))
+                        }
+                        Err(error) => {
+                            log_warn(&format!("vk11 flow pipelines unavailable {error}"));
+                            None
+                        }
+                    }
+                }
+                None => {
+                    if let Err(reason) = &vk11_format_check {
+                        log_warn(&format!("vk11 flow disabled code=FORMAT_UNSUPPORTED {reason}"));
+                    }
+                    None
+                }
+            };
+            let reported_formats = match lsfg.as_ref() {
+                Some(FrameGenRunner::Perf(_)) => format_error(&format_check).unwrap_or("ok"),
+                Some(FrameGenRunner::Vk11(_)) => format_error(&vk11_format_check).unwrap_or("ok"),
+                None => format_error(&vk11_format_check)
+                    .or_else(|| format_error(&format_check))
+                    .unwrap_or("ok"),
             };
             let runtime_report = {
                 let precision = lsfg
@@ -1076,14 +1285,13 @@ impl VulkanCompositor {
                     .map(|runner| runner.cache_file_name())
                     .unwrap_or_default();
                 format!(
-                    "vulkan_device={device_name}\nvulkan_vendor={vendor_id:#06x}\nvulkan_device_id={device_id:#06x}\nvulkan_driver={driver_version}\nvulkan_api={}.{}.{}\nvulkan_extensions={}\nrobustness2=disabled\nqueue_family={}\ndisplay_timing={}\nfp16_features=float16:{fp16_float},storage16:{fp16_storage}\nprecision={precision}\npipeline_cache={cache_name}\nformats={}\ngpu_tier={flow_tier}\nrecommended_flow_scale={flow_scale:.2}",
+                    "vulkan_device={device_name}\nvulkan_vendor={vendor_id:#06x}\nvulkan_device_id={device_id:#06x}\nvulkan_driver={driver_version}\nvulkan_api={}.{}.{}\nvulkan_extensions={}\nrobustness2=disabled\nqueue_family={}\ndisplay_timing={}\nfp16_features=float16:{fp16_float},storage16:{fp16_storage}\nprecision={precision}\npipeline_cache={cache_name}\nformats={reported_formats}\ngpu_tier={flow_tier}\nrecommended_flow_scale={flow_scale:.2}",
                     (device_api >> 22) & 0x7f,
                     (device_api >> 12) & 0x3ff,
                     device_api & 0xfff,
                     active_extensions.join(","),
                     if has_queue_family_foreign { "foreign_ext" } else { "external" },
-                    if has_display_timing { "google_display_timing" } else { "achoreographer_fallback" },
-                    format_error(&format_check).unwrap_or("ok")
+                    if has_display_timing { "google_display_timing" } else { "achoreographer_fallback" }
                 )
             };
             store_runtime_report(runtime_report);
@@ -3087,6 +3295,7 @@ impl VulkanCompositor {
         self.lat_real_ms
     }
 
+    #[allow(dead_code)]
     pub fn latest_actual_present_ns(&self) -> u64 {
         self.latest_actual_present_ns
     }
@@ -4403,6 +4612,27 @@ fn format_error(result: &Result<(), String>) -> Option<&str> {
     result.as_ref().err().map(String::as_str)
 }
 
+fn check_vk11_formats(instance: &Instance, physical: vk::PhysicalDevice) -> Result<(), String> {
+    let required = vk::FormatFeatureFlags::STORAGE_IMAGE
+        | vk::FormatFeatureFlags::SAMPLED_IMAGE_FILTER_LINEAR;
+    let formats = [
+        ("R8G8B8A8_UNORM", vk::Format::R8G8B8A8_UNORM),
+        ("R16G16B16A16_SFLOAT", vk::Format::R16G16B16A16_SFLOAT),
+    ];
+    let mut missing = Vec::new();
+    for (name, format) in formats {
+        let properties = unsafe { instance.get_physical_device_format_properties(physical, format) };
+        if !properties.optimal_tiling_features.contains(required) {
+            missing.push(name);
+        }
+    }
+    if missing.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("missing vk11 STORAGE_IMAGE+LINEAR for {}", missing.join(",")))
+    }
+}
+
 fn check_lsfg_formats(instance: &Instance, physical: vk::PhysicalDevice) -> Result<(), String> {
     let required = vk::FormatFeatureFlags::STORAGE_IMAGE
         | vk::FormatFeatureFlags::SAMPLED_IMAGE_FILTER_LINEAR;
@@ -4461,6 +4691,9 @@ pub fn recommended_flow_scale(vendor_id: u32, device_name: &str, long_edge: u32)
     } else if adreno_upper || mali_upper || xclipse_upper {
         let scale = if long_edge > 2560 { 0.35 } else { 0.50 };
         ("upper-mid", scale)
+    } else if lower.contains("adreno") && model.is_some_and(|value| value <= 618) {
+        let _ = vendor_id;
+        ("mid", 0.25)
     } else {
         let _ = vendor_id;
         ("mid", 0.35)
@@ -4485,18 +4718,19 @@ fn format_gpu_info(
     tier: &str,
     api_version: u32,
     frame_gen_supported: bool,
+    engine_mode: &str,
 ) -> String {
     let api_major = (api_version >> 22) & 0x7f;
     let api_minor = (api_version >> 12) & 0x3ff;
     let supported = if frame_gen_supported { 1 } else { 0 };
-    format!("{vendor_id}|{name}|{scale:.2}|{tier}|{api_major}.{api_minor}|{supported}")
+    format!("{vendor_id}|{name}|{scale:.2}|{tier}|{api_major}.{api_minor}|{supported}|{engine_mode}")
 }
 
 pub fn gpu_info(width: u32, height: u32) -> String {
     unsafe {
         let entry = match Entry::load() {
             Ok(entry) => entry,
-            Err(_) => return "0|unknown|0.35|mid|0.0|1".to_string(),
+            Err(_) => return "0|unknown|0.35|mid|0.0|0|none".to_string(),
         };
         let create_instance = |api: u32| {
             let app_info = vk::ApplicationInfo::default()
@@ -4512,14 +4746,14 @@ pub fn gpu_info(width: u32, height: u32) -> String {
             Ok(instance) => (instance, true),
             Err(_) => match create_instance(vk::make_api_version(0, 1, 1, 0)) {
                 Ok(instance) => (instance, false),
-                Err(_) => return "0|unknown|0.35|mid|0.0|1".to_string(),
+                Err(_) => return "0|unknown|0.35|mid|0.0|0|none".to_string(),
             },
         };
         let devices = match instance.enumerate_physical_devices() {
             Ok(devices) => devices,
             Err(_) => {
                 instance.destroy_instance(None);
-                return "0|unknown|0.35|mid|0.0|1".to_string();
+                return "0|unknown|0.35|mid|0.0|0|none".to_string();
             }
         };
         let mut chosen: Option<(vk::PhysicalDevice, vk::PhysicalDeviceProperties)> = None;
@@ -4536,19 +4770,29 @@ pub fn gpu_info(width: u32, height: u32) -> String {
         }
         let Some((physical, properties)) = chosen else {
             instance.destroy_instance(None);
-            return "0|unknown|0.35|mid|0.0|1".to_string();
+            return "0|unknown|0.35|mid|0.0|0|none".to_string();
         };
         let mut query12 = vk::PhysicalDeviceVulkan12Features::default();
         let mut query_features = vk::PhysicalDeviceFeatures2::default().push_next(&mut query12);
         instance.get_physical_device_features2(physical, &mut query_features);
         let core_features = query_features.features;
         let formats_ok = check_lsfg_formats(&instance, physical).is_ok();
-        let frame_gen_supported = instance_is_13
+        let vk11_supported = properties.api_version >= vk::make_api_version(0, 1, 1, 0)
+            && check_vk11_formats(&instance, physical).is_ok();
+        let vk13_supported = instance_is_13
             && properties.api_version >= vk::make_api_version(0, 1, 3, 0)
             && query12.vulkan_memory_model == vk::TRUE
             && query12.buffer_device_address == vk::TRUE
             && core_features.shader_storage_image_write_without_format == vk::TRUE
             && formats_ok;
+        let frame_gen_supported = vk13_supported || vk11_supported;
+        let engine_mode = if vk13_supported {
+            "vk13"
+        } else if vk11_supported {
+            "vk11"
+        } else {
+            "none"
+        };
         instance.destroy_instance(None);
         let name = CStr::from_ptr(properties.device_name.as_ptr())
             .to_string_lossy()
@@ -4562,6 +4806,7 @@ pub fn gpu_info(width: u32, height: u32) -> String {
             tier,
             properties.api_version,
             frame_gen_supported,
+            engine_mode,
         )
     }
 }
@@ -4723,6 +4968,8 @@ mod tests {
         assert_eq!(recommended_flow_scale(0x5143, "Adreno (TM) 825", 2400), ("upper-mid", 0.50));
         assert_eq!(recommended_flow_scale(0x5143, "Adreno (TM) 810", 2400), ("mid", 0.35));
         assert_eq!(recommended_flow_scale(0x5143, "Adreno (TM) 725", 2400), ("upper-mid", 0.50));
+        assert_eq!(recommended_flow_scale(0x5143, "Adreno (TM) 710", 2400), ("mid", 0.35));
+        assert_eq!(recommended_flow_scale(0x5143, "Adreno (TM) 610", 2400), ("mid", 0.25));
         assert_eq!(recommended_flow_scale(0x13b5, "Mali-G52 MC2", 2400), ("mid", 0.35));
     }
 
@@ -4750,25 +4997,38 @@ mod tests {
 
     #[test]
     fn format_gpu_info_includes_api_and_support_flag() {
-        let supported = format_gpu_info(
+        let vk13 = format_gpu_info(
             0x5143,
             "Adreno (TM) 725",
             0.50,
             "upper-mid",
             vk::make_api_version(0, 1, 3, 275),
             true,
+            "vk13",
         );
-        assert_eq!(supported, "20803|Adreno (TM) 725|0.50|upper-mid|1.3|1");
+        assert_eq!(vk13, "20803|Adreno (TM) 725|0.50|upper-mid|1.3|1|vk13");
 
-        let unsupported = format_gpu_info(
+        let vk11 = format_gpu_info(
             0x5143,
             "Adreno (TM) 710",
             0.35,
             "mid",
             vk::make_api_version(0, 1, 1, 128),
-            false,
+            true,
+            "vk11",
         );
-        assert_eq!(unsupported, "20803|Adreno (TM) 710|0.35|mid|1.1|0");
+        assert_eq!(vk11, "20803|Adreno (TM) 710|0.35|mid|1.1|1|vk11");
+
+        let unsupported = format_gpu_info(
+            0x5143,
+            "Legacy GPU",
+            0.25,
+            "mid",
+            vk::make_api_version(0, 1, 0, 0),
+            false,
+            "none",
+        );
+        assert_eq!(unsupported, "20803|Legacy GPU|0.25|mid|1.0|0|none");
     }
 
     #[test]

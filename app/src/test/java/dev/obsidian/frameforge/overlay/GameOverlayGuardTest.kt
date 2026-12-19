@@ -233,14 +233,31 @@ class GameOverlayGuardTest {
         assertEquals("upper-mid", legacy.tier)
         assertEquals("", legacy.vulkanApi)
         assertTrue(legacy.frameGenSupported)
+        assertEquals("vk13", legacy.engineMode)
 
-        val v13 = GpuTier.parseGpuInfo("20803|Adreno (TM) 750|0.50|flagship|1.3|1")
+        val v13 = GpuTier.parseGpuInfo("20803|Adreno (TM) 750|0.50|flagship|1.3|1|vk13")
         assertEquals("1.3", v13.vulkanApi)
         assertTrue(v13.frameGenSupported)
+        assertEquals("vk13", v13.engineMode)
 
-        val v11 = GpuTier.parseGpuInfo("20803|Adreno (TM) 710|0.35|mid|1.1|0")
-        assertEquals("1.1", v11.vulkanApi)
-        assertFalse(v11.frameGenSupported)
+        val v11Unlocked = GpuTier.parseGpuInfo("20803|Adreno (TM) 710|0.35|mid|1.1|1|vk11")
+        assertEquals("1.1", v11Unlocked.vulkanApi)
+        assertTrue(v11Unlocked.frameGenSupported)
+        assertEquals("vk11", v11Unlocked.engineMode)
+
+        val legacy6Unsupported = GpuTier.parseGpuInfo("20803|Legacy|0.25|mid|1.0|0")
+        assertEquals("1.0", legacy6Unsupported.vulkanApi)
+        assertFalse(legacy6Unsupported.frameGenSupported)
+        assertEquals("none", legacy6Unsupported.engineMode)
+    }
+
+    @Test
+    fun migratedVulkan11FlowDefaultsLowersScaleAndDefaultSharpnessOnlyForVk11() {
+        assertEquals(0.35f to 0.0f, OverlayPreferences.migratedVulkan11FlowDefaults(0.50f, 0.50f, "vk11", 0.35f))
+        assertEquals(0.25f to 0.20f, OverlayPreferences.migratedVulkan11FlowDefaults(0.35f, 0.20f, "vk11", 0.25f))
+        assertEquals(0.35f to 0.0f, OverlayPreferences.migratedVulkan11FlowDefaults(0.35f, 0.50f, "vk11", 0.35f))
+        assertNull(OverlayPreferences.migratedVulkan11FlowDefaults(0.35f, 0.0f, "vk11", 0.35f))
+        assertNull(OverlayPreferences.migratedVulkan11FlowDefaults(0.50f, 0.50f, "vk13", 0.35f))
     }
 
     @Test

@@ -1333,6 +1333,7 @@ fn effective_refresh_ns(shared: &Shared, backend_refresh_ns: u64) -> u64 {
     resolve_stable_refresh_ns(backend_refresh_ns, &samples)
 }
 
+#[allow(dead_code)]
 fn schedule_base(now_ns: i64, latest_actual_ns: u64, refresh_ns: u64, lead_extra_ns: i64) -> i64 {    let r = if refresh_ns > 0 { refresh_ns as i64 } else { 8_333_333 };
     let lead = now_ns.saturating_add(lead_extra_ns.max(1));
     let mut base = if latest_actual_ns > 0 {

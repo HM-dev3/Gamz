@@ -1,0 +1,213 @@
+#version 450
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(set = 0, binding = 0) uniform sampler2D pyrPrev;
+layout(set = 0, binding = 1) uniform sampler2D pyrCurr;
+layout(set = 0, binding = 2) uniform sampler2D coarseFlow;
+layout(set = 0, binding = 3, rgba16f) writeonly uniform image2D dstFlow;
+
+layout(push_constant, std430) uniform PushConstants {
+    uvec2 dstSize;
+    vec2 invDstSize;
+    vec2 invCoarseSize;
+    int level;
+    float maxFlowUv;
+} pc;
+
+float centerCost(vec2 uv, vec2 vUv) {
+    vec2 halfV = 0.5 * vUv;
+    vec2 base0 = uv - halfV;
+    vec2 base1 = uv + halfV;
+    float oob = 0.0;
+    if (base0.x < 0.0 || base0.x > 1.0 || base0.y < 0.0 || base0.y > 1.0 ||
+        base1.x < 0.0 || base1.x > 1.0 || base1.y < 0.0 || base1.y > 1.0) {
+        oob = 0.5;
+    }
+    vec4 f0 = texture(pyrPrev, clamp(base0, vec2(0.0), vec2(1.0)));
+    vec4 f1 = texture(pyrCurr, clamp(base1, vec2(0.0), vec2(1.0)));
+    float dY = abs(f0.x - f1.x);
+    float dGx = abs(f0.y - f1.y);
+    float dGy = abs(f0.z - f1.z);
+    float dC = abs(f0.w - f1.w);
+    float penalty = 0.14 * (length(vUv) / max(pc.maxFlowUv, 1e-4));
+    return 2.2 * dY + 1.4 * dGx + 1.4 * dGy + 0.8 * dC + oob + penalty;
+}
+
+float patchCost(vec2 uv, vec2 vUv) {
+    vec2 halfV = 0.5 * vUv;
+    vec2 base0 = uv - halfV;
+    vec2 base1 = uv + halfV;
+    float oob = 0.0;
+    if (base0.x < 0.0 || base0.x > 1.0 || base0.y < 0.0 || base0.y > 1.0 ||
+        base1.x < 0.0 || base1.x > 1.0 || base1.y < 0.0 || base1.y > 1.0) {
+        oob = 0.5;
+    }
+    vec2 offsets[5];
+    offsets[0] = vec2(0.0, 0.0);
+    offsets[1] = vec2(pc.invDstSize.x, 0.0);
+    offsets[2] = vec2(-pc.invDstSize.x, 0.0);
+    offsets[3] = vec2(0.0, pc.invDstSize.y);
+    offsets[4] = vec2(0.0, -pc.invDstSize.y);
+    float total = 0.0;
+    for (int i = 0; i < 5; i++) {
+        vec2 off = offsets[i];
+        vec4 f0 = texture(pyrPrev, clamp(base0 + off, vec2(0.0), vec2(1.0)));
+        vec4 f1 = texture(pyrCurr, clamp(base1 + off, vec2(0.0), vec2(1.0)));
+        float dY = abs(f0.x - f1.x);
+        float dGx = abs(f0.y - f1.y);
+        float dGy = abs(f0.z - f1.z);
+        float dC = abs(f0.w - f1.w);
+        total += 2.2 * dY + 1.4 * dGx + 1.4 * dGy + 0.8 * dC;
+    }
+    float penalty = 0.14 * (length(vUv) / max(pc.maxFlowUv, 1e-4));
+    return total * 0.2 + oob + penalty;
+}
+
+void main() {
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (p.x >= int(pc.dstSize.x) || p.y >= int(pc.dstSize.y)) {
+        return;
+    }
+    vec2 uv = (vec2(p) + vec2(0.5)) * pc.invDstSize;
+    vec2 bestV = vec2(0.0);
+    vec2 offsets[5];
+    offsets[0] = vec2(0.0, 0.0);
+    offsets[1] = vec2(pc.invDstSize.x, 0.0);
+    offsets[2] = vec2(-pc.invDstSize.x, 0.0);
+    offsets[3] = vec2(0.0, pc.invDstSize.y);
+    offsets[4] = vec2(0.0, -pc.invDstSize.y);
+    float bestCost;
+    if (pc.level == 0) {
+        bestCost = centerCost(uv, bestV);
+        vec2 sV = clamp(texture(coarseFlow, uv).xy, vec2(-pc.maxFlowUv), vec2(pc.maxFlowUv));
+        float sc = centerCost(uv, sV);
+        if (sc < bestCost) {
+            bestCost = sc;
+            bestV = sV;
+        }
+        float a00 = 0.002;
+        float a01 = 0.0;
+        float a11 = 0.002;
+        float b0 = 0.0;
+        float b1 = 0.0;
+        vec2 base0 = uv - 0.5 * bestV;
+        vec2 base1 = uv + 0.5 * bestV;
+        for (int i = 0; i < 5; i++) {
+            vec2 off = offsets[i];
+            vec4 f0 = texture(pyrPrev, clamp(base0 + off, vec2(0.0), vec2(1.0)));
+            vec4 f1 = texture(pyrCurr, clamp(base1 + off, vec2(0.0), vec2(1.0)));
+            vec2 g = 0.5 * ((f0.yz - vec2(0.5)) * 0.5 + (f1.yz - vec2(0.5)) * 0.5);
+            float diff = f0.x - f1.x;
+            a00 += g.x * g.x;
+            a01 += g.x * g.y;
+            a11 += g.y * g.y;
+            b0 += g.x * diff;
+            b1 += g.y * diff;
+        }
+        float det = a00 * a11 - a01 * a01;
+        if (det > 1e-6) {
+            float invDet = 1.0 / det;
+            vec2 dv = vec2((a11 * b0 - a01 * b1) * invDet, (-a01 * b0 + a00 * b1) * invDet);
+            dv = clamp(dv, vec2(-1.0), vec2(1.0));
+            vec2 cand = clamp(bestV + dv * pc.invDstSize, vec2(-pc.maxFlowUv), vec2(pc.maxFlowUv));
+            float c = centerCost(uv, cand);
+            if (c < bestCost) {
+                bestCost = c;
+                bestV = cand;
+            }
+        }
+        float conf = exp(-bestCost * 10.0);
+        imageStore(dstFlow, p, vec4(bestV, bestCost, conf));
+        return;
+    }
+    bestCost = patchCost(uv, bestV);
+    if (pc.level < 3) {
+        vec2 seeds[5];
+        seeds[0] = vec2(0.0, 0.0);
+        seeds[1] = vec2(pc.invCoarseSize.x, 0.0);
+        seeds[2] = vec2(-pc.invCoarseSize.x, 0.0);
+        seeds[3] = vec2(0.0, pc.invCoarseSize.y);
+        seeds[4] = vec2(0.0, -pc.invCoarseSize.y);
+        for (int i = 0; i < 5; i++) {
+            vec2 sV = clamp(texture(coarseFlow, clamp(uv + seeds[i], vec2(0.0), vec2(1.0))).xy, vec2(-pc.maxFlowUv), vec2(pc.maxFlowUv));
+            float c = patchCost(uv, sV);
+            if (c < bestCost) {
+                bestCost = c;
+                bestV = sV;
+            }
+        }
+    }
+    vec2 anchor = bestV;
+    if (pc.level == 3) {
+        for (int dy = -2; dy <= 2; dy++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                vec2 cand = clamp(anchor + vec2(float(dx), float(dy)) * pc.invDstSize, vec2(-pc.maxFlowUv), vec2(pc.maxFlowUv));
+                float c = patchCost(uv, cand);
+                if (c < bestCost) {
+                    bestCost = c;
+                    bestV = cand;
+                }
+            }
+        }
+        vec2 farDirs[4];
+        farDirs[0] = vec2(3.0 * pc.invDstSize.x, 0.0);
+        farDirs[1] = vec2(-3.0 * pc.invDstSize.x, 0.0);
+        farDirs[2] = vec2(0.0, 3.0 * pc.invDstSize.y);
+        farDirs[3] = vec2(0.0, -3.0 * pc.invDstSize.y);
+        for (int i = 0; i < 4; i++) {
+            vec2 cand = clamp(anchor + farDirs[i], vec2(-pc.maxFlowUv), vec2(pc.maxFlowUv));
+            float c = patchCost(uv, cand);
+            if (c < bestCost) {
+                bestCost = c;
+                bestV = cand;
+            }
+        }
+    } else {
+        vec2 dirs[4];
+        dirs[0] = vec2(pc.invDstSize.x, 0.0);
+        dirs[1] = vec2(-pc.invDstSize.x, 0.0);
+        dirs[2] = vec2(0.0, pc.invDstSize.y);
+        dirs[3] = vec2(0.0, -pc.invDstSize.y);
+        for (int i = 0; i < 4; i++) {
+            vec2 cand = clamp(anchor + dirs[i], vec2(-pc.maxFlowUv), vec2(pc.maxFlowUv));
+            float c = patchCost(uv, cand);
+            if (c < bestCost) {
+                bestCost = c;
+                bestV = cand;
+            }
+        }
+    }
+    float a00 = 0.002;
+    float a01 = 0.0;
+    float a11 = 0.002;
+    float b0 = 0.0;
+    float b1 = 0.0;
+    vec2 base0 = uv - 0.5 * bestV;
+    vec2 base1 = uv + 0.5 * bestV;
+    for (int i = 0; i < 5; i++) {
+        vec2 off = offsets[i];
+        vec4 f0 = texture(pyrPrev, clamp(base0 + off, vec2(0.0), vec2(1.0)));
+        vec4 f1 = texture(pyrCurr, clamp(base1 + off, vec2(0.0), vec2(1.0)));
+        vec2 g = 0.5 * ((f0.yz - vec2(0.5)) * 0.5 + (f1.yz - vec2(0.5)) * 0.5);
+        float diff = f0.x - f1.x;
+        a00 += g.x * g.x;
+        a01 += g.x * g.y;
+        a11 += g.y * g.y;
+        b0 += g.x * diff;
+        b1 += g.y * diff;
+    }
+    float det = a00 * a11 - a01 * a01;
+    if (det > 1e-6) {
+        float invDet = 1.0 / det;
+        vec2 dv = vec2((a11 * b0 - a01 * b1) * invDet, (-a01 * b0 + a00 * b1) * invDet);
+        dv = clamp(dv, vec2(-1.0), vec2(1.0));
+        vec2 cand = clamp(bestV + dv * pc.invDstSize, vec2(-pc.maxFlowUv), vec2(pc.maxFlowUv));
+        float c = patchCost(uv, cand);
+        if (c < bestCost) {
+            bestCost = c;
+            bestV = cand;
+        }
+    }
+    float conf = exp(-bestCost * 10.0);
+    imageStore(dstFlow, p, vec4(bestV, bestCost, conf));
+}

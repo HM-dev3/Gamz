@@ -15,13 +15,15 @@
 ### Samsung Exynos (Xclipse GPU)
 - Newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+)
 
-## Experimental (Try at 35% Flow Scale)
+## Experimental (Built-In Open-Source Vulkan 1.1 Flow Backend)
 
+- Vulkan 1.1 GPUs such as **Adreno 710, Adreno 619, Adreno 610, and Mali-G77 MC9** now run GameZ's built-in MIT open-source Vulkan 1.1 optical-flow compute backend automatically.
+- **Recommended settings on Vulkan 1.1 GPUs:** start at `2×` multiplier, `25%–35%` Flow Scale (`Adreno 610` defaults to `25%`), and `0%` Sharpness. On `60 Hz` displays, max output is `60 FPS` (`30 → 60`).
 - Mid-range / older 64-bit Snapdragon (e.g., 778G, 865, 870, 888)
 - Older Dimensity (e.g., 700 / 7050 / 7200)
 - Google Tensor
 
-Frame generation may vary by GPU driver, though **Deep Booster, Sharpness, HDR Vibrance, Crosshair, and Metrics HUD** still work.
+Frame generation performance varies by GPU driver and thermal headroom; **Deep Booster, Sharpness, HDR Vibrance, Crosshair, and Metrics HUD** also work independently.
 
 ## Skip for Now (Coming in Future Updates)
 

@@ -250,6 +250,22 @@ class OverlayPreferences(context: Context) {
             }
             editor.apply()
         }
+        if (resolvedTier != null && resolvedTier.engineMode == "vk11" && resolvedTier.frameGenSupported && !preferences.getBoolean(KEY_VULKAN11_FLOW_UNLOCK_V13, false)) {
+            val editor = preferences.edit().putBoolean(KEY_VULKAN11_FLOW_UNLOCK_V13, true)
+            val migratedFlow = migratedVulkan11FlowDefaults(
+                effectiveFlowScale,
+                effectiveSharpness,
+                resolvedTier.engineMode,
+                resolvedTier.recommendedFlowScale
+            )
+            if (migratedFlow != null) {
+                effectiveFlowScale = migratedFlow.first
+                effectiveSharpness = migratedFlow.second
+                editor.putFloat(KEY_FLOW_SCALE, effectiveFlowScale)
+                editor.putFloat(KEY_SHARPNESS, effectiveSharpness)
+            }
+            editor.apply()
+        }
         return EngineSettings(
             multiplier = effectiveMultiplier,
             customMultiplier = effectiveCustom,
@@ -416,6 +432,24 @@ class OverlayPreferences(context: Context) {
     }
 
     internal companion object {
+        internal fun migratedVulkan11FlowDefaults(
+            flowScale: Float,
+            sharpness: Float,
+            engineMode: String,
+            recommendedFlowScale: Float
+        ): Pair<Float, Float>? {
+            if (engineMode != "vk11") {
+                return null
+            }
+            val nextFlowScale = if (flowScale > recommendedFlowScale + 0.01f) recommendedFlowScale else flowScale
+            val nextSharpness = if (sharpness in 0.49f..0.51f) 0.0f else sharpness
+            return if (nextFlowScale != flowScale || nextSharpness != sharpness) {
+                nextFlowScale to nextSharpness
+            } else {
+                null
+            }
+        }
+
         internal fun migratedVulkan11Defaults(
             multiplier: Float,
             sharpness: Float,
@@ -451,6 +485,7 @@ class OverlayPreferences(context: Context) {
         const val KEY_FLOW_SCALE_TIER_MIGRATED = "flow_scale_tier_migrated_v6"
         const val KEY_FLOW_SCALE_TIER_MIGRATED_V9 = "flow_scale_tier_migrated_v9"
         const val KEY_VULKAN11_DEFAULTS_V10 = "vulkan11_defaults_v10"
+        const val KEY_VULKAN11_FLOW_UNLOCK_V13 = "vulkan11_flow_unlock_v13"
         const val KEY_PREFER_CONSENT_CAPTURE = "prefer_consent_capture"
         const val KEY_ANY_APP_OVERLAY = "any_app_overlay"
         const val KEY_HDR_ENABLED = "hdr_enabled"

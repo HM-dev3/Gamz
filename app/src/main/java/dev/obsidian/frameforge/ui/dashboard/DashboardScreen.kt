@@ -147,10 +147,12 @@ fun DashboardScreen(
     }
 
     val lsfgLabel = when {
-        !state.lsfg.hardwareSupported -> "Z FRAME GENERATOR · REQUIRES VULKAN 1.3"
+        !state.lsfg.hardwareSupported -> "Z FRAME GENERATOR · UNSUPPORTED GPU"
         state.lsfgActiveSet == 1 -> "Z FRAME GENERATOR · FP16 READY"
         state.lsfgActiveSet == 2 -> "Z FRAME GENERATOR · FP32 READY"
         state.lsfgActiveSet == 3 -> "Z FRAME GENERATOR · HYBRID READY"
+        state.lsfgActiveSet == 4 -> "Z FRAME GENERATOR · VULKAN 1.1 FLOW READY"
+        state.lsfg.engineMode == "vk11" && state.lsfg.ready -> "Z FRAME GENERATOR · VULKAN 1.1 FLOW READY"
         state.lsfg.ready -> "Z FRAME GENERATOR · READY"
         else -> "Z FRAME GENERATOR · UNAVAILABLE"
     }

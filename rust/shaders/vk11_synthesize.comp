@@ -1,0 +1,55 @@
+#version 450
+layout(local_size_x = 16, local_size_y = 8, local_size_z = 1) in;
+
+layout(set = 0, binding = 0) uniform sampler2D imgPrev;
+layout(set = 0, binding = 1) uniform sampler2D imgCurr;
+layout(set = 0, binding = 2) uniform sampler2D flowTex;
+layout(set = 0, binding = 3, rgba8) writeonly uniform image2D outImg;
+
+layout(push_constant, std430) uniform PushConstants {
+    uvec2 dstSize;
+    vec2 invDstSize;
+    float t;
+    float uiThreshold;
+} pc;
+
+float lumaOf(vec3 rgb) {
+    return dot(rgb, vec3(0.299, 0.587, 0.114));
+}
+
+void main() {
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (p.x >= int(pc.dstSize.x) || p.y >= int(pc.dstSize.y)) {
+        return;
+    }
+    vec2 halfPx = pc.invDstSize * 0.5;
+    vec2 uv = (vec2(p) + vec2(0.5)) * pc.invDstSize;
+    vec4 f = texture(flowTex, uv);
+    vec2 v = f.xy;
+    vec3 s0 = texture(imgPrev, uv).rgb;
+    vec3 s1 = texture(imgCurr, uv).rgb;
+    float staticDiff = lumaOf(abs(s0 - s1));
+    if (length(v) < 0.0005 && staticDiff < 0.08) {
+        imageStore(outImg, p, vec4(clamp(mix(s0, s1, pc.t), 0.0, 1.0), 1.0));
+        return;
+    }
+    vec2 uv0 = clamp(uv - v * pc.t, halfPx, vec2(1.0) - halfPx);
+    vec2 uv1 = clamp(uv + v * (1.0 - pc.t), halfPx, vec2(1.0) - halfPx);
+    vec3 c0 = texture(imgPrev, uv0).rgb;
+    vec3 c1 = texture(imgCurr, uv1).rgb;
+    float warpDiff = lumaOf(abs(c0 - c1));
+    vec3 outRgb;
+    if ((staticDiff < 0.015 && length(v) < 0.002) ||
+        (staticDiff < 0.012 && warpDiff > 0.05) ||
+        (staticDiff < warpDiff * 0.5 && staticDiff < 0.03)) {
+        outRgb = mix(s0, s1, pc.t);
+    } else if (warpDiff > 0.28 && staticDiff > 0.20) {
+        outRgb = pc.t < 0.5 ? s0 : s1;
+    } else {
+        float matchQuality = clamp(1.0 - warpDiff * 4.5, 0.0, 1.0) * clamp(f.w, 0.0, 1.0);
+        float nearestT = pc.t < 0.5 ? 0.0 : 1.0;
+        float w1 = mix(nearestT, pc.t, matchQuality);
+        outRgb = mix(c0, c1, w1);
+    }
+    imageStore(outImg, p, vec4(clamp(outRgb, 0.0, 1.0), 1.0));
+}

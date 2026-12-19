@@ -2,6 +2,22 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.13 (Open Beta) — 2026-12-19
+
+Built-in MIT open-source **Vulkan 1.1 optical-flow + frame-interpolation compute backend**, unlocking Vulkan 1.1 GPUs including **Adreno 710, Adreno 619, Adreno 610, and Mali-G77 MC9** (#17, #32, #33, #45, #47, #50, #51, #54).
+
+### Added
+- **Open-source Vulkan 1.1 optical-flow backend (`rust/shaders/vk11_*.comp` & `vk11_flow_runner.rs`):**
+  - Implemented 5 pure SPIR-V 1.0 compute shaders (`vk11_pyr_init`, `vk11_pyr_down`, `vk11_flow_est`, `vk11_flow_smooth`, `vk11_synthesize`) using only the base `Shader` capability and explicit `rgba8` / `rgba16f` storage image formats.
+  - Added automatic Priority-2 fallback (`FrameGenRunner::Vk11`) whenever a GPU runs Vulkan 1.1 or a source build omits optional shader packs, while preserving the primary Vulkan 1.3 `FP16` / `FP32` engine unchanged.
+  - Tuned 4-level hierarchical motion estimation with distance-regularized patch matching, 2×2 Lucas-Kanade refinement, 5-tap cross bilateral smoothing, and static early-out synthesis — benchmarked at `2.472 ms` analysis/flow + `1.285 ms` synthesis at `2400×1080` on Adreno 725 with clean edge interpolation and static-HUD preservation.
+  - Added hardware-keyed pipeline cache persistence (`vk11_<key>.bin`), ping-ponged flow buffers, and `engine=vk11` / `engine=vk13` reporting in **Copy Device Report**.
+
+### Changed
+- **Vulkan 1.1 GPU defaults & UI status:**
+  - Set `Adreno <= 618` (including Adreno 610) recommended Flow Scale to `25%` and added a one-time migration on `vk11` GPUs resetting default `50%` Sharpness to `0%` and capping Flow Scale to the GPU recommendation for smooth headroom.
+  - Updated Engine status labels to display `Z FRAME GENERATOR · VULKAN 1.1 FLOW READY` on fallback GPUs, and made `HM-dev3/Gamz` ship a complete self-contained frame generator for source builders.
+
 ## v1.0.0-beta.12 (Open Beta) — 2026-12-19
 
 90 Hz refresh watchdog & zero-stall passthrough, OriginOS consent capture overhaul, strict `SRGB_NONLINEAR` swapchain color fix, Android 15–17 ARR hints, `25%` Flow Scale + fast-copy shader path, and **All foreground apps** toggle (#13, #16, #34, #36, #44, #48, #53, #55, #60, #61).

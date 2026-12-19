@@ -5,6 +5,8 @@ pub mod lsfg_pe;
 #[cfg(target_os = "android")]
 mod lsfg_runner;
 #[cfg(target_os = "android")]
+mod vk11_flow_runner;
+#[cfg(target_os = "android")]
 mod vulkan_compositor;
 
 use jni::objects::{JByteArray, JObject, JString};

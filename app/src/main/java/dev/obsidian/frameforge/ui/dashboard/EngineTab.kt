@@ -138,7 +138,7 @@ fun EngineTab(
     ) {
         MicroHeader(
             text = when {
-                !hardwareSupported -> "Z FRAME GENERATOR · REQUIRES VULKAN 1.3"
+                !hardwareSupported -> "Z FRAME GENERATOR · UNSUPPORTED GPU"
                 !lsfgReady -> "Z FRAME GENERATOR · STANDBY"
                 armed -> "$lsfgLabel · ARMED"
                 else -> lsfgLabel.ifBlank { "Z FRAME GENERATOR · READY" }
@@ -199,7 +199,7 @@ fun EngineTab(
                         style = NumericStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                     )
                     Text(
-                        text = "${gpuName.ifBlank { "This GPU" }} exposes Vulkan ${vulkanApi.ifBlank { "1.1" }}. Frame Generation requires a Vulkan 1.3 driver; HUD, Deep Booster, Crosshair, and Refresh Lock remain active with zero overhead.",
+                        text = "${gpuName.ifBlank { "This GPU" }} does not expose the required Vulkan 1.1 compute storage formats (${vulkanApi.ifBlank { "1.0" }}). HUD, Deep Booster, Crosshair, and Refresh Lock remain active with zero overhead.",
                         color = PearlSecondary,
                         fontSize = 12.sp,
                         lineHeight = 17.sp

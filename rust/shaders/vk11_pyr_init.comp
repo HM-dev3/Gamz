@@ -1,0 +1,32 @@
+#version 450
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(set = 0, binding = 0) uniform sampler2D srcColor;
+layout(set = 0, binding = 1, rgba8) writeonly uniform image2D dstPyr;
+
+layout(push_constant, std430) uniform PushConstants {
+    uvec2 dstSize;
+    vec2 invDstSize;
+} pc;
+
+float lumaOf(vec3 rgb) {
+    return dot(rgb, vec3(0.299, 0.587, 0.114));
+}
+
+void main() {
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (p.x >= int(pc.dstSize.x) || p.y >= int(pc.dstSize.y)) {
+        return;
+    }
+    vec2 uv = (vec2(p) + vec2(0.5)) * pc.invDstSize;
+    vec3 cC = texture(srcColor, uv).rgb;
+    float yC = lumaOf(cC);
+    float yL = lumaOf(texture(srcColor, uv - vec2(pc.invDstSize.x, 0.0)).rgb);
+    float yR = lumaOf(texture(srcColor, uv + vec2(pc.invDstSize.x, 0.0)).rgb);
+    float yU = lumaOf(texture(srcColor, uv - vec2(0.0, pc.invDstSize.y)).rgb);
+    float yD = lumaOf(texture(srcColor, uv + vec2(0.0, pc.invDstSize.y)).rgb);
+    float gx = (yR - yL) * 0.5;
+    float gy = (yD - yU) * 0.5;
+    float chroma = clamp(0.5 + (cC.r - cC.b) * 0.5, 0.0, 1.0);
+    imageStore(dstPyr, p, vec4(clamp(yC, 0.0, 1.0), clamp(gx * 2.0 + 0.5, 0.0, 1.0), clamp(gy * 2.0 + 0.5, 0.0, 1.0), chroma));
+}
