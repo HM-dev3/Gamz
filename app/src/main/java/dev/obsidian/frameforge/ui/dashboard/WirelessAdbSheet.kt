@@ -457,6 +457,12 @@ fun WirelessAdbSheet(
                 enabled = !state.busy,
                 onClick = onActivateLocalAdb
             )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Only for PC adb tcpip 5555 — use Wireless Debugging above otherwise",
+                color = Slate,
+                style = MaterialTheme.typography.bodySmall
+            )
             Spacer(Modifier.height(8.dp))
             SecondaryActionButton(
                 label = "Open Developer Options",

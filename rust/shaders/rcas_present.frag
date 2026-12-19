@@ -81,11 +81,10 @@ vec3 hdrVibrance(vec3 rgb, float h) {
     vec3 vivid = clamp(mix(vec3(y), rgb, boost), 0.0, 1.0);
     float y0 = luma(vivid);
     float sCurve = y0 * y0 * (3.0 - 2.0 * y0);
-    float contrast = 1.0 + h * 0.24;
-    float amount = clamp((contrast - 1.0) * 1.5, 0.0, 1.0);
-    float y1 = mix(y0, sCurve, amount);
-    float over = max(y1 - 0.85, 0.0);
-    float y2 = y1 - over * over * 3.3333333;
+    float lifted = max(sCurve, y0 * 0.96);
+    float y1 = mix(y0, lifted, clamp(h * 0.30, 0.0, 0.30));
+    float over = max(y1 - 0.88, 0.0);
+    float y2 = y1 - over * over * 1.2;
     float ratio = clamp(y2 / max(y0, 1e-4), 0.0, 2.5);
     vec3 toned = vivid * ratio;
     if (invalid(toned)) {
@@ -101,7 +100,7 @@ void main() {
     ivec2 dims = ivec2(pc.srcDimensions);
     ivec2 mx = dims - ivec2(1);
     ivec2 p = clamp(ivec2(vUv * pc.srcDimensions), ivec2(0), mx);
-    vec3 rawCenter = fetchTexel(p);
+    vec3 rawCenter = (s <= 0.001) ? texture(srcTexture, vUv).rgb : fetchTexel(p);
     vec3 outRgb = invalid(rawCenter) ? vec3(0.0) : rawCenter;
     if (s <= 0.001 && h <= 0.001) {
         if (srgbTarget) {

@@ -47,12 +47,28 @@ object RefreshRateController {
         SettingKey("secure", "refresh_rate_mode")
     )
 
+    private val COLOROS_KEYS = EXTENDED_AOSP_KEYS + SettingKey("secure", "oplus_customize_screen_refresh_rate")
+
+    private val ORIGINOS_KEYS = EXTENDED_AOSP_KEYS + listOf(
+        SettingKey("system", "vivo_screen_refresh_rate_mode"),
+        SettingKey("secure", "vivo_screen_refresh_rate_mode")
+    )
+
+    private val HONOR_KEYS = EXTENDED_AOSP_KEYS + SettingKey("secure", "hw_screen_refresh_rate")
+
+    private val TRANSSION_KEYS = EXTENDED_AOSP_KEYS + SettingKey("system", "tran_refresh_mode")
+
     private val SNAPSHOT_KEYS = listOf(
         SettingKey("system", "min_refresh_rate"),
         SettingKey("system", "peak_refresh_rate"),
         SettingKey("system", "user_refresh_rate"),
         SettingKey("secure", "miui_refresh_rate"),
-        SettingKey("secure", "refresh_rate_mode")
+        SettingKey("secure", "refresh_rate_mode"),
+        SettingKey("secure", "oplus_customize_screen_refresh_rate"),
+        SettingKey("system", "vivo_screen_refresh_rate_mode"),
+        SettingKey("secure", "vivo_screen_refresh_rate_mode"),
+        SettingKey("secure", "hw_screen_refresh_rate"),
+        SettingKey("system", "tran_refresh_mode")
     )
 
     @Volatile
@@ -107,12 +123,15 @@ object RefreshRateController {
             mfr.contains("samsung") || oneUi.isNotEmpty() ->
                 OemProfile("oneui", "Samsung One UI $oneUi".trim(), ONEUI_KEYS)
             mfr.contains("honor") || br.contains("honor") || magicOs.isNotEmpty() ->
-                OemProfile("honor", "Honor MagicOS $magicOs".trim(), EXTENDED_AOSP_KEYS)
+                OemProfile("honor", "Honor MagicOS $magicOs".trim(), HONOR_KEYS)
             mfr.contains("vivo") || br.contains("vivo") || br.contains("iqoo") || vivoOs.isNotEmpty() ->
-                OemProfile("originos", "Vivo OriginOS $vivoOs".trim(), EXTENDED_AOSP_KEYS)
+                OemProfile("originos", "Vivo OriginOS $vivoOs".trim(), ORIGINOS_KEYS)
             mfr.contains("oneplus") || mfr.contains("oppo") ||
                 mfr.contains("realme") || oplus.isNotEmpty() ->
-                OemProfile("coloros", "ColorOS/OxygenOS $oplus".trim(), EXTENDED_AOSP_KEYS)
+                OemProfile("coloros", "ColorOS/OxygenOS $oplus".trim(), COLOROS_KEYS)
+            mfr.contains("infinix") || mfr.contains("tecno") || mfr.contains("itel") ||
+                br.contains("infinix") || br.contains("tecno") || br.contains("itel") ->
+                OemProfile("transsion", "Transsion XOS/HiOS $manufacturer".trim(), TRANSSION_KEYS)
             mfr.contains("google") ->
                 OemProfile("pixel", "Google Pixel", AOSP_KEYS)
             else ->
@@ -233,10 +252,14 @@ object RefreshRateController {
     }
 
     internal fun settingValueForKey(key: SettingKey, targetHz: Int): String =
-        if (key.key == "refresh_rate_mode") {
-            if (targetHz <= 65) "0" else "1"
-        } else {
-            targetHz.toString()
+        when (key.key) {
+            "refresh_rate_mode" -> if (targetHz <= 65) "0" else "1"
+            "oplus_customize_screen_refresh_rate" -> when {
+                targetHz >= 110 -> "1"
+                targetHz >= 80 -> "3"
+                else -> "2"
+            }
+            else -> targetHz.toString()
         }
 
     fun applyLock(

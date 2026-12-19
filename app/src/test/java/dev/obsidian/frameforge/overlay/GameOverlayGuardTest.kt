@@ -141,6 +141,7 @@ class GameOverlayGuardTest {
     @Test
     fun activeSnapshotGuardRequiresRevealedSteadyStateInGame() {
         assertTrue(GameOverlayService.shouldRecordActiveSnapshot(OverlayState.ACTIVE_IN_GAME, false, true, 90))
+        assertFalse(GameOverlayService.shouldRecordActiveSnapshot(OverlayState.ACTIVE_IN_GAME, false, true, 4))
         assertFalse(GameOverlayService.shouldRecordActiveSnapshot(OverlayState.ACTIVE_IN_GAME, true, true, 90))
         assertFalse(GameOverlayService.shouldRecordActiveSnapshot(OverlayState.ACTIVE_IN_GAME, false, false, 90))
         assertFalse(GameOverlayService.shouldRecordActiveSnapshot(OverlayState.PAUSED_BACKGROUND, false, true, 90))
@@ -302,6 +303,10 @@ class GameOverlayGuardTest {
             GameOverlayService.decideProjectionStopAction(false, true, OverlayState.ACTIVE_IN_GAME, "com.discord", "dev.obsidian.frameforge", false, true, 1000L, 0, 0)
         )
         assertEquals(
+            GameOverlayService.Companion.ProjectionStopAction.STOP_CONSENT_REVOKED,
+            GameOverlayService.decideProjectionStopAction(false, true, OverlayState.ACTIVE_IN_GAME, "", "dev.obsidian.frameforge", true, false, 1500L, 0, 0)
+        )
+        assertEquals(
             GameOverlayService.Companion.ProjectionStopAction.FALLBACK_CONSENT_CAPTURE,
             GameOverlayService.decideProjectionStopAction(false, true, OverlayState.ACTIVE_IN_GAME, "", "dev.obsidian.frameforge", false, false, 1500L, 1, 0)
         )
@@ -455,5 +460,35 @@ class GameOverlayGuardTest {
         assertNull(OverlayPreferences.migratedMidTierSharpness(0.25f, "mid"))
         assertNull(OverlayPreferences.migratedMidTierSharpness(0.5f, "upper-mid"))
         assertNull(OverlayPreferences.migratedMidTierSharpness(0.5f, "flagship"))
+    }
+
+    @Test
+    fun oemRefreshProfilesIncludeExtendedOemKeysAndMappings() {
+        val colorOs = RefreshRateController.resolveProfile("realme", "realme") { key ->
+            if (key == "ro.build.version.oplusrom") "V16.0" else ""
+        }
+        assertEquals("coloros", colorOs.oem)
+        val oplusKey = RefreshRateController.SettingKey("secure", "oplus_customize_screen_refresh_rate")
+        assertTrue(colorOs.keys.contains(oplusKey))
+        assertEquals("1", RefreshRateController.settingValueForKey(oplusKey, 120))
+        assertEquals("3", RefreshRateController.settingValueForKey(oplusKey, 90))
+        assertEquals("2", RefreshRateController.settingValueForKey(oplusKey, 60))
+
+        val originOs = RefreshRateController.resolveProfile("vivo", "iQOO") { key ->
+            if (key == "ro.vivo.os.version") "17.0" else ""
+        }
+        assertEquals("originos", originOs.oem)
+        assertTrue(originOs.keys.any { it.id == "system/vivo_screen_refresh_rate_mode" })
+        assertTrue(originOs.keys.any { it.id == "secure/vivo_screen_refresh_rate_mode" })
+
+        val honor = RefreshRateController.resolveProfile("HONOR", "HONOR") { key ->
+            if (key == "ro.build.version.magic") "11.0" else ""
+        }
+        assertEquals("honor", honor.oem)
+        assertTrue(honor.keys.any { it.id == "secure/hw_screen_refresh_rate" })
+
+        val transsion = RefreshRateController.resolveProfile("INFINIX", "Infinix") { "" }
+        assertEquals("transsion", transsion.oem)
+        assertTrue(transsion.keys.any { it.id == "system/tran_refresh_mode" })
     }
 }

@@ -156,6 +156,18 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
             }
             val applyArr = extras?.containsKey(KEY_HIGH_FRAME_RATE) == true
             val highFrameRate = extras?.getBoolean(KEY_HIGH_FRAME_RATE, false) == true
+            val forceOpaque = extras?.getBoolean(KEY_FORCE_OPAQUE_ALPHA, false) == true
+            val alphaMethod = if (forceOpaque && trustedMethod != null) {
+                transactionClass.methods.firstOrNull { method ->
+                    method.name == "setAlpha" &&
+                        method.parameterTypes.size == 2 &&
+                        method.parameterTypes[0] == SurfaceControl::class.java &&
+                        method.parameterTypes[1] == Float::class.javaPrimitiveType
+                }
+            } else {
+                null
+            }
+            var opaqueApplied = false
             var arrApplied = false
             val categoryMethod = if (applyArr) {
                 transactionClass.methods.firstOrNull { method ->
@@ -181,6 +193,14 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
             controls.forEach { control ->
                 skipMethod.invoke(transaction, control, true)
                 trustedMethod?.invoke(transaction, control, true)
+                if (alphaMethod != null) {
+                    val ok = runCatching {
+                        alphaMethod.invoke(transaction, control, 1.0f)
+                    }.isSuccess
+                    if (ok) {
+                        opaqueApplied = true
+                    }
+                }
                 if (categoryMethod != null) {
                     val category = resolveFrameRateCategory(highFrameRate)
                     val ok = runCatching {
@@ -204,7 +224,7 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
             val skipPath = describeMethod(skipMethod)
             val trustedPath = trustedMethod?.let { describeMethod(it) } ?: "unavailable"
             DeviceCapabilities.markExclusion(skipPath, trustedPath)
-            Log.i(TAG, "overlay exclusion path=$skipPath trustedPath=$trustedPath layers=${controls.size} arrHigh=$highFrameRate arrApplied=$arrApplied")
+            Log.i(TAG, "overlay exclusion path=$skipPath trustedPath=$trustedPath layers=${controls.size} arrHigh=$highFrameRate arrApplied=$arrApplied opaque=$opaqueApplied")
             true
         }.onFailure { error ->
             Log.e(TAG, "overlay exclusion failed", error)
@@ -459,6 +479,17 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
         )
     }
 
+    override fun shutdownForUpgrade() {
+        Log.i(TAG, "privileged daemon shutting down for upgrade")
+        Thread({
+            runCatching { Thread.sleep(120L) }
+            kotlin.system.exitProcess(0)
+        }, "frameforge-upgrade-exit").apply {
+            isDaemon = true
+            start()
+        }
+    }
+
     override fun setPackageHidden(packageName: String, hidden: Boolean): String = guard {
         if (!isValidPackage(packageName) || isProtectedPackage(packageName)) {
             return@guard PrivilegedPayload.build(
@@ -556,6 +587,11 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
             "userRefresh" to keys["system/user_refresh_rate"].orEmpty().ifBlank { "null" },
             "miuiRefresh" to keys["secure/miui_refresh_rate"].orEmpty().ifBlank { "null" },
             "refreshMode" to keys["secure/refresh_rate_mode"].orEmpty().ifBlank { "null" },
+            "oplusRefresh" to keys["secure/oplus_customize_screen_refresh_rate"].orEmpty().ifBlank { "null" },
+            "vivoSysRefresh" to keys["system/vivo_screen_refresh_rate_mode"].orEmpty().ifBlank { "null" },
+            "vivoSecRefresh" to keys["secure/vivo_screen_refresh_rate_mode"].orEmpty().ifBlank { "null" },
+            "honorRefresh" to keys["secure/hw_screen_refresh_rate"].orEmpty().ifBlank { "null" },
+            "tranRefresh" to keys["system/tran_refresh_mode"].orEmpty().ifBlank { "null" },
             "userPrefMode" to RefreshRateController.parseUserPreferredMode(exec("cmd display get-user-preferred-display-mode 0")),
             "matchContentPref" to RefreshRateController.parseMatchContentPref(exec("cmd display get-match-content-frame-rate-pref")),
             "brightnessMode" to settingsGet("system", "screen_brightness_mode"),
@@ -660,6 +696,21 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
         RefreshRateController.restoreKey(exec, "system", "user_refresh_rate", values["userRefresh"].orEmpty())
         RefreshRateController.restoreKey(exec, "secure", "miui_refresh_rate", values["miuiRefresh"].orEmpty())
         RefreshRateController.restoreKey(exec, "secure", "refresh_rate_mode", values["refreshMode"].orEmpty())
+        if (values.containsKey("oplusRefresh")) {
+            RefreshRateController.restoreKey(exec, "secure", "oplus_customize_screen_refresh_rate", values["oplusRefresh"].orEmpty())
+        }
+        if (values.containsKey("vivoSysRefresh")) {
+            RefreshRateController.restoreKey(exec, "system", "vivo_screen_refresh_rate_mode", values["vivoSysRefresh"].orEmpty())
+        }
+        if (values.containsKey("vivoSecRefresh")) {
+            RefreshRateController.restoreKey(exec, "secure", "vivo_screen_refresh_rate_mode", values["vivoSecRefresh"].orEmpty())
+        }
+        if (values.containsKey("honorRefresh")) {
+            RefreshRateController.restoreKey(exec, "secure", "hw_screen_refresh_rate", values["honorRefresh"].orEmpty())
+        }
+        if (values.containsKey("tranRefresh")) {
+            RefreshRateController.restoreKey(exec, "system", "tran_refresh_mode", values["tranRefresh"].orEmpty())
+        }
         if (values.containsKey("userPrefMode")) {
             RefreshRateController.restoreUserPreferredMode(exec, values["userPrefMode"].orEmpty())
         }
@@ -1078,6 +1129,7 @@ class FrameForgeUserService : IFrameForgePrivilegedService.Stub {
         private const val KEY_SURFACE_CONTROL = "surface_control"
         private const val KEY_SURFACE_CONTROLS = "surface_controls"
         private const val KEY_HIGH_FRAME_RATE = "high_frame_rate"
+        private const val KEY_FORCE_OPAQUE_ALPHA = "force_opaque_alpha"
         private const val KEY_PROJECTION = "projection"
         private const val KEY_OK = "ok"
         private const val KEY_ERROR = "error"

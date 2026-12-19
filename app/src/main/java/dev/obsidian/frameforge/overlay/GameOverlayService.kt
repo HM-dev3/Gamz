@@ -188,6 +188,12 @@ class GameOverlayService : Service() {
     private var lastRefreshReassertAtMs = 0L
     private var refreshReassertCount = 0
     @Volatile
+    private var overloadBypassActive = false
+    private var overloadStreakTicks = 0
+    @Volatile
+    private var refreshCapBypassActive = false
+    private var refreshCapStreakTicks = 0
+    @Volatile
     private var overlayState = OverlayState.PAUSED_BACKGROUND
     private var fallbackJob: Job? = null
     private var notificationPaused = false
@@ -441,6 +447,12 @@ class GameOverlayService : Service() {
                     preferences.writePreferConsentCapture(true)
                     Log.w(TAG, "silent capture rejected with 0 frames; switching to user consent")
                     stopEngine("consent-capture-required")
+                    return@launch
+                }
+                ProjectionStopAction.STOP_CONSENT_REVOKED -> {
+                    reacquiring = false
+                    Log.w(TAG, "consent capture stopped with 0 frames")
+                    stopEngine("consent-capture-revoked")
                     return@launch
                 }
                 ProjectionStopAction.DEFER_UNTIL_IN_GAME -> {
@@ -710,37 +722,42 @@ class GameOverlayService : Service() {
         return reader
     }
 
-    private fun recreateCaptureForZeroFrames() {
-        val activeProjection = projection ?: return
+    private fun swapCaptureReaders(extraUsage: Long) {
         val (width, height) = physicalScreenSize()
-        runCatching { virtualDisplay?.surface = null }
-        runCatching { virtualDisplay?.release() }
-        virtualDisplay = null
-        portraitReader?.setOnImageAvailableListener(null, null)
-        landscapeReader?.setOnImageAvailableListener(null, null)
-        runCatching { portraitReader?.close() }
-        runCatching { landscapeReader?.close() }
-        portraitReader = null
-        landscapeReader = null
-        activeReader = null
-        createReaders(HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
-        val targetReader = readerFor(width, height) ?: portraitReader ?: return
+        val longEdge = max(width, height)
+        val shortEdge = min(width, height)
+        val oldPortrait = portraitReader
+        val oldLandscape = landscapeReader
+        val newPortrait = createReader(shortEdge, longEdge, extraUsage)
+        val newLandscape = createReader(longEdge, shortEdge, extraUsage)
+        val targetReader = if (width >= height) newLandscape else newPortrait
+        portraitReader = newPortrait
+        landscapeReader = newLandscape
         activeReader = targetReader
         captureWidth = width
         captureHeight = height
-        virtualDisplay = runCatching {
-            activeProjection.createVirtualDisplay(
-                VIRTUAL_DISPLAY_NAME,
-                width,
-                height,
-                resources.displayMetrics.densityDpi,
-                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-                targetReader.surface,
-                null,
-                frameHandler
-            )
-        }.onFailure { error -> Log.e(TAG, "virtual display zero-frame retry failed", error) }.getOrNull()
-        Log.w(TAG, "recreated capture with GPU color output usage ${width}x${height} vd=${virtualDisplay != null}")
+        val existingDisplay = virtualDisplay
+        if (existingDisplay != null) {
+            runCatching {
+                existingDisplay.surface = null
+                existingDisplay.resize(width, height, resources.displayMetrics.densityDpi)
+                existingDisplay.surface = targetReader.surface
+            }.onFailure { error -> Log.e(TAG, "virtual display reader swap failed", error) }
+        } else {
+            createVirtualDisplay()
+        }
+        oldPortrait?.setOnImageAvailableListener(null, null)
+        oldLandscape?.setOnImageAvailableListener(null, null)
+        runCatching { oldPortrait?.close() }
+        runCatching { oldLandscape?.close() }
+    }
+
+    private fun recreateCaptureForZeroFrames() {
+        if (projection == null) {
+            return
+        }
+        swapCaptureReaders(HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
+        Log.w(TAG, "recreated capture readers with GPU color output usage ${captureWidth}x${captureHeight} vd=${virtualDisplay != null}")
     }
 
     private fun drainPendingImages(handle: Long) {
@@ -1017,6 +1034,14 @@ class GameOverlayService : Service() {
         val (width, height) = physicalScreenSize()
         runCatching { windowManager.updateViewLayout(view, appOverlaySurfaceParams(width, height, clamped)) }
         surfaceRevealed = clamped >= 0.99f
+        if (clamped >= 0.99f) {
+            applyOverlayExclusion(view, forceOpaque = true)
+            view.post {
+                if (surfaceView === view && surfaceRevealed) {
+                    applyOverlayExclusion(view, forceOpaque = true)
+                }
+            }
+        }
     }
 
     private fun reattachSurface(): Boolean {
@@ -1142,7 +1167,7 @@ class GameOverlayService : Service() {
         }
     }
 
-    private fun applyOverlayExclusion(view: SurfaceView): Boolean {
+    private fun applyOverlayExclusion(view: SurfaceView, forceOpaque: Boolean = false): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             return true
         }
@@ -1151,38 +1176,63 @@ class GameOverlayService : Service() {
             Log.e(TAG, "overlay exclusion requires the privileged daemon")
             return false
         }
-        val controls = ArrayList<SurfaceControl>()
-        runCatching { view.surfaceControl }.getOrNull()?.let { controls += it }
+        val controls = ArrayList<SurfaceControl>(2)
+        val svControl = runCatching { view.surfaceControl }.getOrNull()
+        if (svControl != null && svControl.isValid) {
+            controls += svControl
+        }
+        val rootControl = extractViewRootSurfaceControl(view)
+        if (rootControl != null && rootControl.isValid && controls.none { it === rootControl }) {
+            controls += rootControl
+        }
         if (controls.isEmpty()) {
             return false
         }
         val extras = Bundle().apply {
             putParcelableArrayList(KEY_SURFACE_CONTROLS, controls)
             putBoolean(KEY_HIGH_FRAME_RATE, targetOverlayRefreshHz() >= 85f)
+            putBoolean(KEY_FORCE_OPAQUE_ALPHA, forceOpaque)
         }
         val applied = runCatching { service.applySkipScreenshot(extras) }
             .onFailure { error -> Log.e(TAG, "overlay exclusion binder failed", error) }
             .getOrDefault(false)
-        Log.i(TAG, "overlay exclusion applied=$applied layers=${controls.size}")
+        Log.i(TAG, "overlay exclusion applied=$applied layers=${controls.size} opaque=$forceOpaque")
         return applied
     }
 
     private fun applyWindowExclusion(view: View) {
+        applyWindowExclusionInternal(view, retry = true)
+    }
+
+    private fun applyWindowExclusionInternal(view: View, retry: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             return
         }
         val service = (application as FrameForgeApp).container.privilegedBridge.service() ?: return
-        val controls = ArrayList<SurfaceControl>()
-        if (view is SurfaceView) {
-            runCatching { view.surfaceControl }.getOrNull()?.let { controls += it }
-        }
-        if (controls.isEmpty()) {
+        val control = extractSurfaceControl(view)
+        if (control == null || !control.isValid) {
+            if (retry) {
+                view.post { applyWindowExclusionInternal(view, retry = false) }
+            }
             return
         }
+        val controls = ArrayList<SurfaceControl>(1).apply { add(control) }
         val extras = Bundle().apply { putParcelableArrayList(KEY_SURFACE_CONTROLS, controls) }
         runCatching { service.applySkipScreenshot(extras) }
             .onFailure { error -> Log.e(TAG, "hud exclusion failed", error) }
     }
+
+    private fun extractSurfaceControl(view: View): SurfaceControl? {
+        if (view is SurfaceView) {
+            return runCatching { view.surfaceControl }.getOrNull()
+        }
+        return extractViewRootSurfaceControl(view)
+    }
+
+    private fun extractViewRootSurfaceControl(view: View): SurfaceControl? = runCatching {
+        val viewRoot = view.javaClass.getMethod("getViewRootImpl").invoke(view) ?: return@runCatching null
+        viewRoot.javaClass.getMethod("getSurfaceControl").invoke(viewRoot) as? SurfaceControl
+    }.getOrNull()
 
     private fun createCompositor(surface: Surface, width: Int, height: Int) {
         if (compositor != 0L || !surface.isValid) {
@@ -1390,7 +1440,8 @@ class GameOverlayService : Service() {
             return
         }
         val (width, height) = physicalScreenSize()
-        if (width == captureWidth && height == captureHeight) {
+        val viewMatches = surfaceView == null || (surfaceView?.width == width && surfaceView?.height == height)
+        if (width == captureWidth && height == captureHeight && viewMatches) {
             return
         }
         captureWidth = width
@@ -1590,6 +1641,65 @@ class GameOverlayService : Service() {
                         }
                     } else {
                         lowRefreshStreak = 0
+                    }
+                    val schedulerState = (values.getOrNull(8) ?: 0f).roundToInt()
+                    val postOff = current.sharpness <= 0.001f && !current.hdrEnabled
+                    if (overlayState == OverlayState.ACTIVE_IN_GAME &&
+                        activeView != null &&
+                        surfaceRevealed &&
+                        current.multiplier > 1.001f
+                    ) {
+                        if (schedulerState == 2) {
+                            overloadStreakTicks += 1
+                            refreshCapStreakTicks = 0
+                            if (overloadStreakTicks >= 16 && postOff) {
+                                overloadBypassActive = true
+                                overloadStreakTicks = 0
+                                compositorFailureReason = "overload_auto_bypass"
+                                overrideStatus = "GPU overloaded · auto-bypassed (try 25% flow + 0% sharpness)"
+                                Log.w(TAG, "overload auto-bypass detached compositor")
+                                detachSurfaceForPause()
+                            }
+                        } else {
+                            overloadStreakTicks = 0
+                            if (schedulerState == 1) {
+                                overrideStatus = "Panel capped at ${displayRefreshHz}Hz — cap game to 30 FPS or unlock high Hz"
+                                refreshCapStreakTicks += 1
+                                if ((maxDisplayRefreshHz() <= 65 || refreshReassertCount >= 6) &&
+                                    refreshCapStreakTicks >= 24 &&
+                                    postOff
+                                ) {
+                                    refreshCapBypassActive = true
+                                    refreshCapStreakTicks = 0
+                                    compositorFailureReason = "refresh_cap_auto_bypass"
+                                    Log.w(TAG, "refresh-cap auto-bypass detached compositor hz=$displayRefreshHz")
+                                    detachSurfaceForPause()
+                                }
+                            } else {
+                                refreshCapStreakTicks = 0
+                                if (overrideStatus.startsWith("Panel capped") ||
+                                    overrideStatus.startsWith("GPU overloaded")
+                                ) {
+                                    overrideStatus = ""
+                                }
+                            }
+                        }
+                    } else if (overlayState == OverlayState.ACTIVE_IN_GAME &&
+                        activeView == null &&
+                        refreshCapBypassActive
+                    ) {
+                        val liveHz = displayManager?.getDisplay(Display.DEFAULT_DISPLAY)?.mode?.refreshRate ?: 0f
+                        if (liveHz >= 85f) {
+                            refreshCapBypassActive = false
+                            compositorFailureReason = ""
+                            overrideStatus = ""
+                            settling = true
+                            gateBase = -1f
+                            reattachSurface()
+                        }
+                    } else {
+                        overloadStreakTicks = 0
+                        refreshCapStreakTicks = 0
                     }
                     if (overlayState == OverlayState.ACTIVE_IN_GAME && activeView != null && surfaceRevealed) {
                         if (compositorActive) {
@@ -1879,6 +1989,13 @@ class GameOverlayService : Service() {
                 updated.hdrEnabled != previous.hdrEnabled
             if (needCompositor && surfaceView == null && userChangedPipeline) {
                 blackScreenTripped = false
+                overloadBypassActive = false
+                refreshCapBypassActive = false
+                overloadStreakTicks = 0
+                refreshCapStreakTicks = 0
+                if (overrideStatus.startsWith("Panel capped") || overrideStatus.startsWith("GPU overloaded")) {
+                    overrideStatus = ""
+                }
             }
             if (needCompositor && surfaceView == null && !blackScreenTripped) {
                 settling = true
@@ -2130,6 +2247,10 @@ class GameOverlayService : Service() {
         lowRefreshStreak = 0
         lastRefreshReassertAtMs = 0L
         refreshReassertCount = 0
+        overloadBypassActive = false
+        overloadStreakTicks = 0
+        refreshCapBypassActive = false
+        refreshCapStreakTicks = 0
         val label = gameLibrary.labelOf(pkg) ?: pkg
         activeGameLabel = label
         val globalEngine = preferences.snapshot()
@@ -2183,6 +2304,10 @@ class GameOverlayService : Service() {
         lowRefreshStreak = 0
         lastRefreshReassertAtMs = 0L
         refreshReassertCount = 0
+        overloadBypassActive = false
+        overloadStreakTicks = 0
+        refreshCapBypassActive = false
+        refreshCapStreakTicks = 0
         if (targetPackage.isNotBlank()) {
             targetPackage = ""
             preferences.writeTargetPackage("")
@@ -2638,6 +2763,7 @@ class GameOverlayService : Service() {
         private const val GATE_FRAMES = 3f
         private const val KEY_SURFACE_CONTROLS = "surface_controls"
         private const val KEY_HIGH_FRAME_RATE = "high_frame_rate"
+        private const val KEY_FORCE_OPAQUE_ALPHA = "force_opaque_alpha"
         private const val KEY_PROJECTION = "projection"
         private const val KEY_OK = "ok"
         private const val KEY_ERROR = "error"
@@ -2669,7 +2795,7 @@ class GameOverlayService : Service() {
             settling: Boolean,
             revealed: Boolean,
             outFps: Int
-        ): Boolean = state == OverlayState.ACTIVE_IN_GAME && !settling && revealed && outFps > 0
+        ): Boolean = state == OverlayState.ACTIVE_IN_GAME && !settling && revealed && outFps >= 10
 
         internal fun shouldReassertRefreshLock(
             state: OverlayState,
@@ -2691,6 +2817,7 @@ class GameOverlayService : Service() {
             IGNORE,
             YIELD_EXTERNAL_RECORDER,
             FALLBACK_CONSENT_CAPTURE,
+            STOP_CONSENT_REVOKED,
             DEFER_UNTIL_IN_GAME,
             REACQUIRE_SILENT
         }
@@ -2710,6 +2837,8 @@ class GameOverlayService : Service() {
             stopping || !overlayRunning -> ProjectionStopAction.IGNORE
             !activeExternalOwner.isNullOrBlank() && activeExternalOwner != ownPackage ->
                 ProjectionStopAction.YIELD_EXTERNAL_RECORDER
+            usedConsent && !hadFrames ->
+                ProjectionStopAction.STOP_CONSENT_REVOKED
             !usedConsent && !hadFrames && (zeroFrameSilentStops >= 1 || state == OverlayState.ACTIVE_IN_GAME) ->
                 ProjectionStopAction.FALLBACK_CONSENT_CAPTURE
             quickExternalStops >= 2 ->

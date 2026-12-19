@@ -1048,7 +1048,11 @@ private class HudSurfaceView(
             MotionEvent.ACTION_MOVE -> {
                 val dx = event.rawX - lastX
                 val dy = event.rawY - lastY
-                if (dragging || abs(dx) + abs(dy) > touchSlop) {
+                val armed = dragging || event.eventTime - event.downTime >= DRAG_ARM_MILLIS
+                if (!armed) {
+                    lastX = event.rawX
+                    lastY = event.rawY
+                } else if (dragging || abs(dx) + abs(dy) > touchSlop) {
                     dragging = true
                     onDrag(dx, dy)
                     lastX = event.rawX
@@ -1079,6 +1083,7 @@ private class HudSurfaceView(
     companion object {
         private const val GRAPH_REFRESH_MILLIS = 20L
         private const val IDLE_REFRESH_MILLIS = 500L
+        private const val DRAG_ARM_MILLIS = 350L
 
         fun measureSize(context: Context, settings: MetricsSettings): Pair<Int, Int> {
             val density = context.resources.displayMetrics.density

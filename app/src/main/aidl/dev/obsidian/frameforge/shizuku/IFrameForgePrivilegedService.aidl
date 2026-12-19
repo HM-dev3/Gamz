@@ -19,4 +19,5 @@ interface IFrameForgePrivilegedService {
     String queryDeviceCapabilities();
     String launchPackage(String packageName);
     String queryActiveProjectionPackage();
+    void shutdownForUpgrade();
 }

@@ -335,6 +335,7 @@ struct Entry {
     skip_flow_active: bool,
     skip_enter_streak: u8,
     skip_exit_streak: u8,
+    last_skip_for_refresh: bool,
 }
 
 fn should_bypass_post(
@@ -484,6 +485,32 @@ fn median_interval(intervals: &VecDeque<i64>) -> Option<i64> {
     }
 }
 
+fn min_capture_interval_ns(refresh_ns: i64) -> i64 {
+    ((refresh_ns.max(1) as f64) * 0.80).round() as i64
+}
+
+fn is_valid_capture_interval(delta_ns: i64, refresh_ns: i64) -> bool {
+    let min_interval = min_capture_interval_ns(refresh_ns).max(4_000_000);
+    delta_ns >= min_interval && delta_ns <= 100_000_000
+}
+
+fn scheduler_state_code(
+    capture_valid: bool,
+    overload_max_k: i32,
+    last_skip_for_refresh: bool,
+    requested: f32,
+) -> f32 {
+    if !capture_valid || requested <= 1.001 {
+        0.0
+    } else if overload_max_k <= 1 {
+        2.0
+    } else if last_skip_for_refresh {
+        1.0
+    } else {
+        0.0
+    }
+}
+
 fn reset_scheduler(entry: &mut Entry) {
     entry.ticks.clear();
     entry.capture_valid = false;
@@ -511,6 +538,7 @@ fn reset_scheduler(entry: &mut Entry) {
     entry.skip_flow_active = false;
     entry.skip_enter_streak = 0;
     entry.skip_exit_streak = 0;
+    entry.last_skip_for_refresh = false;
 }
 
 fn push_tick(entry: &mut Entry, t: f32, desired_ns: i64, real: bool, slot: usize) {
@@ -631,6 +659,7 @@ impl Shared {
                 skip_flow_active: false,
                 skip_enter_streak: 0,
                 skip_exit_streak: 0,
+                last_skip_for_refresh: false,
             }),
         })
     }
@@ -1065,6 +1094,7 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
             entry.bypass_post,
         );
         let active_flow_scale = effective_flow_scale(config.flow_scale, entry.flow_clamp_level);
+        entry.last_skip_for_refresh = skip_for_refresh;
         let skip_flow = skip_for_refresh || (entry.capture_valid && entry.overload_max_k <= 1);
         if skip_flow {
             entry.backend.clear_flow_timings();
@@ -1106,16 +1136,17 @@ fn render_loop(handle: i64, shared: Arc<Shared>) {
                     }
                 }
                 let refresh = refresh_ns.max(1) as i64;
+                let delta = arrival_ns - entry.capture_prev_ns;
+                let min_interval = min_capture_interval_ns(refresh).max(4_000_000);
+                let is_burst = entry.capture_valid && delta > 0 && delta < min_interval;
                 let prev_valid = entry.capture_valid
                     && arrival_ns > entry.capture_prev_ns
-                    && (arrival_ns - entry.capture_prev_ns) >= 4_000_000
-                    && (arrival_ns - entry.capture_prev_ns) <= 100_000_000;
-                if !prev_valid {
+                    && is_valid_capture_interval(delta, refresh);
+                if !prev_valid && !is_burst {
                     entry.intervals.clear();
                     entry.frac_residual = 0.0;
                 }
                 if prev_valid {
-                    let delta = arrival_ns - entry.capture_prev_ns;
                     entry.intervals.push_back(delta);
                     while entry.intervals.len() > 8 {
                         entry.intervals.pop_front();
@@ -1681,6 +1712,7 @@ pub fn update(handle: i64, config: LiveConfig) {
         entry.skip_flow_active = false;
         entry.skip_enter_streak = 0;
         entry.skip_exit_streak = 0;
+        entry.last_skip_for_refresh = false;
     }
 }
 
@@ -1692,14 +1724,16 @@ pub fn telemetry(handle: i64) -> [f32; 32] {
     let mut entry = shared.entry.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     entry.backend.sample_presentations();
     unsafe { entry.backend.poll_readback() };
-    let measured = entry.backend.measured_out_fps();
-    if measured > 0.0 {
-        entry.output_fps = measured;
-    }
     let now_ns = shared.epoch.elapsed().as_nanos() as i64;
     decay(&shared, &mut entry, now_ns);
     let capture_fresh = shared.last_capture_at_ns.load(Ordering::Relaxed) > 0
         && now_ns - shared.last_capture_at_ns.load(Ordering::Relaxed) <= 500_000_000;
+    let measured = entry.backend.measured_out_fps();
+    if measured > 0.0 {
+        entry.output_fps = measured;
+    } else if entry.submit_fps > 0.5 && capture_fresh {
+        entry.output_fps = entry.submit_fps;
+    }
     let base_fps = if capture_fresh && entry.capture_times.len() >= 3 {
         let latest = *entry.capture_times.back().unwrap_or(&0);
         let floor = latest - 500_000_000;
@@ -1761,7 +1795,12 @@ pub fn telemetry(handle: i64) -> [f32; 32] {
         output_width as f32,
         output_height as f32,
         if entry.backend.luma_valid() { 1.0 } else { 0.0 },
-        0.0,
+        scheduler_state_code(
+            entry.capture_valid,
+            entry.overload_max_k,
+            entry.last_skip_for_refresh,
+            requested,
+        ),
         entry.backend.frame_signature(),
         flow_ms,
         gen_ms,
@@ -1990,5 +2029,21 @@ mod tests {
         let (c1_30, c2_30) = flow_clamp_thresholds_ms(33_333_333);
         assert!((c1_30 - 14.0).abs() < 0.01);
         assert!((c2_30 - 16.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn burst_interval_filter_and_scheduler_state_code() {
+        assert!(!is_valid_capture_interval(5_000_000, 8_333_333));
+        assert!(is_valid_capture_interval(8_333_333, 8_333_333));
+        assert!(is_valid_capture_interval(16_666_667, 8_333_333));
+        assert!(!is_valid_capture_interval(10_000_000, 16_666_667));
+        assert!(is_valid_capture_interval(16_666_667, 16_666_667));
+        assert!(!is_valid_capture_interval(120_000_000, 16_666_667));
+        assert_eq!(scheduler_state_code(false, 1, true, 2.0), 0.0);
+        assert_eq!(scheduler_state_code(true, 1, true, 1.0), 0.0);
+        assert_eq!(scheduler_state_code(true, 1, false, 2.0), 2.0);
+        assert_eq!(scheduler_state_code(true, 1, true, 2.0), 2.0);
+        assert_eq!(scheduler_state_code(true, 2, true, 2.0), 1.0);
+        assert_eq!(scheduler_state_code(true, 3, false, 2.0), 0.0);
     }
 }

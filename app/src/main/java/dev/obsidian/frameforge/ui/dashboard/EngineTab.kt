@@ -540,6 +540,7 @@ private fun BeaconOpacityControl(
 
 private fun formatStopReason(reason: String): String = when (reason) {
     "consent-capture-required" -> "Tap Arm again to allow screen capture consent"
+    "consent-capture-revoked" -> "Screen capture consent stopped — tap Arm again to retry"
     "screen-recording-active" -> "Screen recording or screen sharing is active"
     else -> reason
 }

@@ -3,8 +3,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const SHADERS: [&str; 10] = [
+const SHADERS: [&str; 11] = [
     "fullscreen.vert",
+    "present.vert",
     "copy.frag",
     "rcas_present.frag",
     "lsfg_mip_tail.comp",

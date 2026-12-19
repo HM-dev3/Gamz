@@ -2,6 +2,27 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.16 (Open Beta) — 2026-12-19
+
+Native-orientation Vulkan presentation, overlay reveal and FPS readout fixes, overload and 60 Hz auto-bypass, wider OEM refresh-rate support, automatic daemon replacement, and a safer draggable HUD (#13, #36, #60, #74, #84, #85, #86, #87, #88, #89, #90).
+
+### Fixed
+- **Blurry, blocky or flickering output on rotated panels (#85, #86, #88, #90):**
+  - Added a dedicated `present.vert` pre-rotation vertex stage so the swapchain is created in the panel's native orientation with the matching `preTransform`. The compositor no longer relies on the system to rotate and scale every frame, and `sharpenMs` dropped from about 1.8 ms to about 1.5 ms on Adreno 725.
+  - Reported the logical (un-rotated) output size to the scheduler so the overlay reveal gate matches the capture orientation.
+  - Used a linear sampler for generated frames and a bilinear passthrough copy when Sharpness is off.
+- **HDR Vibrance crushing shadows (#86):** added a toe-protected curve so dark areas are never darkened.
+- **FPS readout showing `outFps=4` in direct passthrough (#87):** the scheduler now falls back to the submit rate when no presented-frame measurement exists.
+- **Lag when the GPU is saturated or the panel is capped at 60 Hz (#85, #88, #90, #84):**
+  - Added a burst filter for sub-VSYNC capture bursts and a scheduler state code, with automatic bypass after sustained overload or a sustained 60 Hz cap, and automatic re-attach once the panel runs at 85 Hz or higher.
+  - Added a guard so an unstable session never records a snapshot below 10 FPS.
+- **Capture robustness on Android 14 to 17 (#36, #60):** swap the `VirtualDisplay` surface safely instead of creating a second display, and stop cleanly with a clear reason when screen capture consent is revoked.
+- **60 Hz clamping on more vendors (#13, #36, #74, #84):** added ColorOS, OriginOS, MagicOS and Transsion refresh-rate keys to enforcement, snapshot and restore.
+- **Outdated daemon after an update (#85):** the app now asks an older UID 2000 daemon to shut down and starts the new one, retrying on a cooldown, with an honest PC ADB note when only Local ADB is available.
+- **HUD jumping to the middle of the screen (#90):** the HUD now needs a 350 ms long press before it can be dragged.
+
+### Tests
+- Added Rust tests for pre-rotation extent selection, logical extent reporting and the burst filter, and Kotlin tests for the new OEM profiles and the consent-revoked stop action.
 ## v1.0.0-beta.15 (Open Beta) — 2026-12-19
 
 Fixes the `beta.14` slow UID 2000 daemon startup timeout regression (`ERR_DAEMON_START_BLOCKED`), raises daemon registration timeout headroom, and fixes the stray blue Edge Beacon accent (#74, #75, #76, #77, #78, #79, #80, #81, #82, #83, #84).

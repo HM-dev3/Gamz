@@ -301,6 +301,7 @@ pub fn log_frame_cost(
 }
 
 const VERTEX_SHADER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/fullscreen.vert.spv"));
+const PRESENT_VERTEX_SHADER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/present.vert.spv"));
 const COPY_SHADER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/copy.frag.spv"));
 const RCAS_SHADER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/rcas_present.frag.spv"));
 
@@ -446,7 +447,9 @@ pub struct VulkanCompositor {
     last_delta_log: Instant,
     next_present_id: u32,
     measured_out_fps: f32,
+    last_timing_sample: Option<Instant>,
     nearest_sampler: vk::Sampler,
+    linear_sampler: vk::Sampler,
     draw_seq: [u64; DRAW_SLOTS],
     draw_seq_counter: u64,
     timing_seq_read: u64,
@@ -752,8 +755,8 @@ impl VulkanCompositor {
                 .get_physical_device_surface_present_modes(physical_device, surface)
                 .unwrap_or_default();
             let present_mode = choose_present_mode(&present_modes);
-            let pre_transform = choose_pre_transform();
-            let extent = choose_extent(&caps, width, height);
+            let pre_transform = choose_pre_transform(&caps);
+            let extent = choose_extent(&caps, width, height, pre_transform);
             let image_count = choose_image_count(&caps);
             let composite_alpha = choose_composite_alpha(&caps);
             let swapchain_info = vk::SwapchainCreateInfoKHR::default()
@@ -794,7 +797,7 @@ impl VulkanCompositor {
             let attachment = vk::AttachmentDescription::default()
                 .format(format.format)
                 .samples(vk::SampleCountFlags::TYPE_1)
-                .load_op(vk::AttachmentLoadOp::CLEAR)
+                .load_op(vk::AttachmentLoadOp::DONT_CARE)
                 .store_op(vk::AttachmentStoreOp::STORE)
                 .stencil_load_op(vk::AttachmentLoadOp::DONT_CARE)
                 .stencil_store_op(vk::AttachmentStoreOp::DONT_CARE)
@@ -890,7 +893,7 @@ impl VulkanCompositor {
                 framebuffers.push(device.create_framebuffer(&framebuffer_info, None).map_err(|_| ())?);
             }
             let push_ranges = [vk::PushConstantRange::default()
-                .stage_flags(vk::ShaderStageFlags::FRAGMENT)
+                .stage_flags(vk::ShaderStageFlags::VERTEX | vk::ShaderStageFlags::FRAGMENT)
                 .offset(0)
                 .size(std::mem::size_of::<PushConstants>() as u32)];
             let image_binding = |binding: u32| {
@@ -932,6 +935,9 @@ impl VulkanCompositor {
                 .map_err(|_| ())?;
             let vertex_spirv = ash::util::read_spv(&mut Cursor::new(VERTEX_SHADER)).map_err(|_| ())?;
             let vertex_module = create_shader_module(&device, &vertex_spirv)?;
+            let present_vertex_spirv =
+                ash::util::read_spv(&mut Cursor::new(PRESENT_VERTEX_SHADER)).map_err(|_| ())?;
+            let present_vertex_module = create_shader_module(&device, &present_vertex_spirv)?;
             let vertex_input = vk::PipelineVertexInputStateCreateInfo::default();
             let input_assembly = vk::PipelineInputAssemblyStateCreateInfo::default()
                 .topology(vk::PrimitiveTopology::TRIANGLE_LIST)
@@ -958,7 +964,8 @@ impl VulkanCompositor {
             let dynamic_states = [vk::DynamicState::VIEWPORT, vk::DynamicState::SCISSOR];
             let dynamic_state =
                 vk::PipelineDynamicStateCreateInfo::default().dynamic_states(&dynamic_states);
-            let create_graphics_pipeline = |frag_spirv: &[u32],
+            let create_graphics_pipeline = |vert_module: vk::ShaderModule,
+                                            frag_spirv: &[u32],
                                             layout: vk::PipelineLayout,
                                             pass: vk::RenderPass|
              -> Result<vk::Pipeline, ()> {
@@ -966,7 +973,7 @@ impl VulkanCompositor {
                 let stages = [
                     vk::PipelineShaderStageCreateInfo::default()
                         .stage(vk::ShaderStageFlags::VERTEX)
-                        .module(vertex_module)
+                        .module(vert_module)
                         .name(c"main"),
                     vk::PipelineShaderStageCreateInfo::default()
                         .stage(vk::ShaderStageFlags::FRAGMENT)
@@ -993,12 +1000,25 @@ impl VulkanCompositor {
             };
             let rcas_spirv = ash::util::read_spv(&mut Cursor::new(RCAS_SHADER)).map_err(|_| ())?;
             let copy_spirv = ash::util::read_spv(&mut Cursor::new(COPY_SHADER)).map_err(|_| ())?;
-            let rcas_pipeline =
-                create_graphics_pipeline(&rcas_spirv, rcas_pipeline_layout, render_pass)?;
-            let present_copy_pipeline =
-                create_graphics_pipeline(&copy_spirv, rcas_pipeline_layout, render_pass)?;
-            let copy_pipeline =
-                create_graphics_pipeline(&copy_spirv, copy_pipeline_layout, copy_render_pass)?;
+            let rcas_pipeline = create_graphics_pipeline(
+                present_vertex_module,
+                &rcas_spirv,
+                rcas_pipeline_layout,
+                render_pass,
+            )?;
+            let present_copy_pipeline = create_graphics_pipeline(
+                present_vertex_module,
+                &copy_spirv,
+                rcas_pipeline_layout,
+                render_pass,
+            )?;
+            let copy_pipeline = create_graphics_pipeline(
+                vertex_module,
+                &copy_spirv,
+                copy_pipeline_layout,
+                copy_render_pass,
+            )?;
+            device.destroy_shader_module(present_vertex_module, None);
             device.destroy_shader_module(vertex_module, None);
             let pool_sizes = [vk::DescriptorPoolSize::default()
                 .ty(vk::DescriptorType::COMBINED_IMAGE_SAMPLER)
@@ -1038,6 +1058,18 @@ impl VulkanCompositor {
                     &vk::SamplerCreateInfo::default()
                         .mag_filter(vk::Filter::NEAREST)
                         .min_filter(vk::Filter::NEAREST)
+                        .mipmap_mode(vk::SamplerMipmapMode::NEAREST)
+                        .address_mode_u(vk::SamplerAddressMode::CLAMP_TO_EDGE)
+                        .address_mode_v(vk::SamplerAddressMode::CLAMP_TO_EDGE)
+                        .address_mode_w(vk::SamplerAddressMode::CLAMP_TO_EDGE),
+                    None,
+                )
+                .map_err(|_| ())?;
+            let linear_sampler = device
+                .create_sampler(
+                    &vk::SamplerCreateInfo::default()
+                        .mag_filter(vk::Filter::LINEAR)
+                        .min_filter(vk::Filter::LINEAR)
                         .mipmap_mode(vk::SamplerMipmapMode::NEAREST)
                         .address_mode_u(vk::SamplerAddressMode::CLAMP_TO_EDGE)
                         .address_mode_v(vk::SamplerAddressMode::CLAMP_TO_EDGE)
@@ -1406,7 +1438,9 @@ impl VulkanCompositor {
                 last_delta_log: Instant::now(),
                 next_present_id: 1,
                 measured_out_fps: 0.0,
+                last_timing_sample: None,
                 nearest_sampler,
+                linear_sampler,
                 draw_seq: [0; DRAW_SLOTS],
                 draw_seq_counter: 0,
                 timing_seq_read: 0,
@@ -1508,7 +1542,7 @@ impl VulkanCompositor {
             let info = vk::DescriptorImageInfo::default()
                 .image_layout(vk::ImageLayout::GENERAL)
                 .image_view(view)
-                .sampler(self.nearest_sampler);
+                .sampler(self.linear_sampler);
             let write = vk::WriteDescriptorSet::default()
                 .dst_set(self.rcas_generated_sets[pass])
                 .dst_binding(0)
@@ -1665,7 +1699,7 @@ impl VulkanCompositor {
             };
             if timestamp_ns > 0
                 && self.last_capture_timestamp_ns > 0
-                && timestamp_ns == self.last_capture_timestamp_ns
+                && timestamp_ns <= self.last_capture_timestamp_ns
             {
                 self.duplicate_frames = self.duplicate_frames.wrapping_add(1);
                 self.duplicate_log_seq = self.duplicate_log_seq.wrapping_add(1);
@@ -2387,12 +2421,39 @@ impl VulkanCompositor {
         let srgb_target = is_srgb_format(self.swapchain_format);
         let use_fast_copy =
             !srgb_target && config.sharpness <= 0.001 && config.hdr_intensity <= 0.001;
+        let (logical_src_w, logical_src_h) = if is_quarter_turn(self.pre_transform) {
+            (curr_height, curr_width)
+        } else {
+            (curr_width, curr_height)
+        };
         let (viewport_x, viewport_y, viewport_width, viewport_height) = fit_viewport(
-            curr_width,
-            curr_height,
+            logical_src_w,
+            logical_src_h,
             self.extent.width,
             self.extent.height,
         );
+        if viewport_x != 0
+            || viewport_y != 0
+            || viewport_width as u32 != self.extent.width
+            || viewport_height as u32 != self.extent.height
+        {
+            let clear_attachment = vk::ClearAttachment {
+                aspect_mask: vk::ImageAspectFlags::COLOR,
+                color_attachment: 0,
+                clear_value: vk::ClearValue {
+                    color: vk::ClearColorValue {
+                        float32: [0.0, 0.0, 0.0, 1.0],
+                    },
+                },
+            };
+            let clear_rect = vk::ClearRect {
+                rect: render_area,
+                base_array_layer: 0,
+                layer_count: 1,
+            };
+            self.device
+                .cmd_clear_attachments(command, &[clear_attachment], &[clear_rect]);
+        }
         let viewport = vk::Viewport {
             x: viewport_x as f32,
             y: viewport_y as f32,
@@ -2411,6 +2472,20 @@ impl VulkanCompositor {
                 height: viewport_height.max(1) as u32,
             },
         };
+        let constants = PushConstants {
+            src_texel_size: [1.0 / curr_width as f32, 1.0 / curr_height as f32],
+            src_dimensions: [curr_width as f32, curr_height as f32],
+            interpolation: transform_mode_code(self.pre_transform),
+            sharpness: config.sharpness.clamp(0.0, 1.0),
+            reserved: [
+                config.hdr_intensity.clamp(0.0, 1.0),
+                if srgb_target { 1.0 } else { 0.0 },
+            ],
+        };
+        let constant_bytes = std::slice::from_raw_parts(
+            &constants as *const PushConstants as *const u8,
+            std::mem::size_of::<PushConstants>(),
+        );
         if use_fast_copy {
             self.device.cmd_bind_pipeline(
                 command,
@@ -2419,6 +2494,13 @@ impl VulkanCompositor {
             );
             self.device.cmd_set_viewport(command, 0, &[viewport]);
             self.device.cmd_set_scissor(command, 0, &[scissor]);
+            self.device.cmd_push_constants(
+                command,
+                self.rcas_pipeline_layout,
+                vk::ShaderStageFlags::VERTEX | vk::ShaderStageFlags::FRAGMENT,
+                0,
+                constant_bytes,
+            );
         } else {
             self.device.cmd_bind_pipeline(
                 command,
@@ -2427,24 +2509,10 @@ impl VulkanCompositor {
             );
             self.device.cmd_set_viewport(command, 0, &[viewport]);
             self.device.cmd_set_scissor(command, 0, &[scissor]);
-            let constants = PushConstants {
-                src_texel_size: [1.0 / curr_width as f32, 1.0 / curr_height as f32],
-                src_dimensions: [curr_width as f32, curr_height as f32],
-                interpolation: 0.0,
-                sharpness: config.sharpness.clamp(0.0, 1.0),
-                reserved: [
-                    config.hdr_intensity.clamp(0.0, 1.0),
-                    if srgb_target { 1.0 } else { 0.0 },
-                ],
-            };
-            let constant_bytes = std::slice::from_raw_parts(
-                &constants as *const PushConstants as *const u8,
-                std::mem::size_of::<PushConstants>(),
-            );
             self.device.cmd_push_constants(
                 command,
                 self.rcas_pipeline_layout,
-                vk::ShaderStageFlags::FRAGMENT,
+                vk::ShaderStageFlags::VERTEX | vk::ShaderStageFlags::FRAGMENT,
                 0,
                 constant_bytes,
             );
@@ -2526,7 +2594,7 @@ impl VulkanCompositor {
             .wait_semaphores(&signal_semaphores)
             .swapchains(&swapchains)
             .image_indices(&image_indices);
-        if self.display_timing.is_some() && desired_present_ns > 0 {
+        if self.display_timing.is_some() {
             present = present.push_next(&mut times_info);
         }
         let present_result = self.swapchain_loader.queue_present(self.queue, &present);
@@ -2551,8 +2619,20 @@ impl VulkanCompositor {
                         self.surface_current_transform.as_raw(),
                         self.suboptimal_count
                     ));
-                    if should_recreate_on_suboptimal(self.extent, caps.current_extent) {
-                        log_warn("swapchain suboptimal extent changed");
+                    let desired_pre = choose_pre_transform(&caps);
+                    let desired_extent = choose_extent(
+                        &caps,
+                        self.surface_width,
+                        self.surface_height,
+                        desired_pre,
+                    );
+                    if should_recreate_on_suboptimal_transform(
+                        self.extent,
+                        desired_extent,
+                        self.pre_transform,
+                        desired_pre,
+                    ) {
+                        log_warn("swapchain suboptimal extent or transform changed");
                         let _ = self.recreate_swapchain();
                     } else if self.suboptimal_count == 1 {
                         log_warn(&format!(
@@ -3343,6 +3423,7 @@ impl VulkanCompositor {
         };
         for record in records {
             if record.actual_present_time != 0 {
+                self.last_timing_sample = Some(Instant::now());
                 if record.present_id != 0 {
                     if let Some(index) = self
                         .present_meta
@@ -3493,7 +3574,10 @@ impl VulkanCompositor {
     }
 
     pub fn measured_out_fps(&self) -> f32 {
-        self.measured_out_fps
+        match self.last_timing_sample {
+            Some(stamp) if stamp.elapsed().as_millis() <= 1500 => self.measured_out_fps,
+            _ => 0.0,
+        }
     }
 
     fn window_fps(&self, floor_ns: u64) -> f32 {
@@ -3583,11 +3667,12 @@ impl VulkanCompositor {
     }
 
     pub fn dimensions(&self) -> (u32, u32, u32, u32) {
+        let (output_width, output_height) = logical_extent(self.extent, self.pre_transform);
         (
             self.last_input_width,
             self.last_input_height,
-            self.extent.width,
-            self.extent.height,
+            output_width,
+            output_height,
         )
     }
 
@@ -3693,6 +3778,7 @@ impl VulkanCompositor {
             self.present_deltas.clear();
             self.latest_actual_present_ns = 0;
             self.measured_out_fps = 0.0;
+            self.last_timing_sample = None;
             self.history_prev = 0;
             self.history_curr = 1;
             self.history_next = 2;
@@ -3790,13 +3876,13 @@ impl VulkanCompositor {
                 release_window(window);
                 return Err(());
             }
-            let extent = choose_extent(&caps, width.max(1), height.max(1));
+            let pre_transform = choose_pre_transform(&caps);
+            let extent = choose_extent(&caps, width.max(1), height.max(1), pre_transform);
             if extent.width == 0 || extent.height == 0 {
                 self.surface_loader.destroy_surface(surface, None);
                 release_window(window);
                 return Err(());
             }
-            let pre_transform = choose_pre_transform();
             let image_count = choose_image_count(&caps);
             let composite_alpha = choose_composite_alpha(&caps);
             let info = vk::SwapchainCreateInfoKHR::default()
@@ -3928,6 +4014,13 @@ impl VulkanCompositor {
                     .map(|duration| duration.refresh_duration)
                     .unwrap_or(self.refresh_duration_ns);
             }
+            self.present_meta.clear();
+            self.present_times.clear();
+            self.present_history.clear();
+            self.present_deltas.clear();
+            self.latest_actual_present_ns = 0;
+            self.measured_out_fps = 0.0;
+            self.last_timing_sample = None;
             self.last_present = Instant::now();
             self.last_delta_log = Instant::now();
             log_warn(&format!(
@@ -4012,11 +4105,11 @@ impl VulkanCompositor {
             .surface_loader
             .get_physical_device_surface_capabilities(self.physical_device, self.surface)
             .map_err(|_| ())?;
-        let extent = choose_extent(&caps, width, height);
+        let pre_transform = choose_pre_transform(&caps);
+        let extent = choose_extent(&caps, width, height, pre_transform);
         if extent.width == 0 || extent.height == 0 {
             return Err(());
         }
-        let pre_transform = choose_pre_transform();
         let image_count = choose_image_count(&caps);
         let composite_alpha = choose_composite_alpha(&caps);
         let info = vk::SwapchainCreateInfoKHR::default()
@@ -4122,6 +4215,9 @@ impl VulkanCompositor {
         self.present_times.clear();
         self.present_history.clear();
         self.present_deltas.clear();
+        self.latest_actual_present_ns = 0;
+        self.measured_out_fps = 0.0;
+        self.last_timing_sample = None;
         Ok(())
     }
 
@@ -4333,6 +4429,15 @@ fn should_recreate_on_suboptimal(current_extent: vk::Extent2D, surface_extent: v
         && surface_extent.height > 0
         && (surface_extent.width != current_extent.width
             || surface_extent.height != current_extent.height)
+}
+
+fn should_recreate_on_suboptimal_transform(
+    current_extent: vk::Extent2D,
+    surface_extent: vk::Extent2D,
+    current_pre: vk::SurfaceTransformFlagsKHR,
+    desired_pre: vk::SurfaceTransformFlagsKHR,
+) -> bool {
+    should_recreate_on_suboptimal(current_extent, surface_extent) || current_pre != desired_pre
 }
 
 unsafe fn create_history(
@@ -4857,31 +4962,87 @@ fn choose_format(formats: &[vk::SurfaceFormatKHR]) -> vk::SurfaceFormatKHR {
     formats[0]
 }
 
-fn choose_pre_transform() -> vk::SurfaceTransformFlagsKHR {
-    vk::SurfaceTransformFlagsKHR::IDENTITY
+fn is_quarter_turn(transform: vk::SurfaceTransformFlagsKHR) -> bool {
+    transform == vk::SurfaceTransformFlagsKHR::ROTATE_90
+        || transform == vk::SurfaceTransformFlagsKHR::ROTATE_270
+}
+
+fn logical_extent(extent: vk::Extent2D, transform: vk::SurfaceTransformFlagsKHR) -> (u32, u32) {
+    if is_quarter_turn(transform) {
+        (extent.height, extent.width)
+    } else {
+        (extent.width, extent.height)
+    }
+}
+
+fn transform_mode_code(transform: vk::SurfaceTransformFlagsKHR) -> f32 {
+    if transform == vk::SurfaceTransformFlagsKHR::ROTATE_90 {
+        1.0
+    } else if transform == vk::SurfaceTransformFlagsKHR::ROTATE_180 {
+        2.0
+    } else if transform == vk::SurfaceTransformFlagsKHR::ROTATE_270 {
+        3.0
+    } else {
+        0.0
+    }
+}
+
+fn choose_pre_transform(caps: &vk::SurfaceCapabilitiesKHR) -> vk::SurfaceTransformFlagsKHR {
+    let current = caps.current_transform;
+    let supported_cardinal = current == vk::SurfaceTransformFlagsKHR::IDENTITY
+        || current == vk::SurfaceTransformFlagsKHR::ROTATE_90
+        || current == vk::SurfaceTransformFlagsKHR::ROTATE_180
+        || current == vk::SurfaceTransformFlagsKHR::ROTATE_270;
+    if supported_cardinal && caps.supported_transforms.contains(current) {
+        current
+    } else {
+        vk::SurfaceTransformFlagsKHR::IDENTITY
+    }
 }
 
 fn choose_present_mode(_modes: &[vk::PresentModeKHR]) -> vk::PresentModeKHR {
     vk::PresentModeKHR::FIFO
 }
 
-fn choose_extent(caps: &vk::SurfaceCapabilitiesKHR, width: u32, height: u32) -> vk::Extent2D {
-    let fallback = if caps.current_extent.width != u32::MAX
+fn choose_extent(
+    caps: &vk::SurfaceCapabilitiesKHR,
+    width: u32,
+    height: u32,
+    pre_transform: vk::SurfaceTransformFlagsKHR,
+) -> vk::Extent2D {
+    let has_current = caps.current_extent.width != u32::MAX
         && caps.current_extent.height != u32::MAX
         && caps.current_extent.width > 0
-        && caps.current_extent.height > 0
-    {
-        caps.current_extent
-    } else {
-        vk::Extent2D {
-            width: caps.min_image_extent.width.max(1),
-            height: caps.min_image_extent.height.max(1),
-        }
-    };
+        && caps.current_extent.height > 0;
     let min_width = caps.min_image_extent.width.max(1);
     let min_height = caps.min_image_extent.height.max(1);
     let max_width = caps.max_image_extent.width.max(min_width);
     let max_height = caps.max_image_extent.height.max(min_height);
+    if is_quarter_turn(pre_transform) {
+        let logical_is_landscape = width >= height;
+        let (base_width, base_height) = if has_current {
+            let current_is_landscape = caps.current_extent.width >= caps.current_extent.height;
+            if current_is_landscape == logical_is_landscape {
+                (caps.current_extent.height, caps.current_extent.width)
+            } else {
+                (caps.current_extent.width, caps.current_extent.height)
+            }
+        } else {
+            (height.max(1), width.max(1))
+        };
+        return vk::Extent2D {
+            width: base_width.clamp(min_width, max_width),
+            height: base_height.clamp(min_height, max_height),
+        };
+    }
+    let fallback = if has_current {
+        caps.current_extent
+    } else {
+        vk::Extent2D {
+            width: min_width,
+            height: min_height,
+        }
+    };
     let requested_width = if width == 0 { fallback.width } else { width };
     let requested_height = if height == 0 { fallback.height } else { height };
     vk::Extent2D {
@@ -4927,6 +5088,7 @@ impl Drop for VulkanCompositor {
             self.device.destroy_descriptor_set_layout(self.rcas_layout, None);
             self.device.destroy_descriptor_pool(self.descriptor_pool, None);
             self.device.destroy_sampler(self.nearest_sampler, None);
+            self.device.destroy_sampler(self.linear_sampler, None);
             self.device.destroy_render_pass(self.copy_render_pass, None);
             self.device.destroy_render_pass(self.render_pass, None);
             for fence in self.compute_fences.drain(..) {
@@ -4980,6 +5142,65 @@ mod tests {
         assert!(!should_recreate_on_suboptimal(current, vk::Extent2D { width: u32::MAX, height: u32::MAX }));
         assert!(!should_recreate_on_suboptimal(current, vk::Extent2D { width: 0, height: 1220 }));
         assert!(should_recreate_on_suboptimal(current, vk::Extent2D { width: 1220, height: 2712 }));
+        assert!(should_recreate_on_suboptimal_transform(
+            current,
+            current,
+            vk::SurfaceTransformFlagsKHR::IDENTITY,
+            vk::SurfaceTransformFlagsKHR::ROTATE_90,
+        ));
+        assert!(!should_recreate_on_suboptimal_transform(
+            current,
+            current,
+            vk::SurfaceTransformFlagsKHR::ROTATE_90,
+            vk::SurfaceTransformFlagsKHR::ROTATE_90,
+        ));
+    }
+
+    #[test]
+    fn pre_transform_and_extent_follow_supported_cardinal_rotation() {
+        let supported = vk::SurfaceTransformFlagsKHR::IDENTITY
+            | vk::SurfaceTransformFlagsKHR::ROTATE_90
+            | vk::SurfaceTransformFlagsKHR::ROTATE_180
+            | vk::SurfaceTransformFlagsKHR::ROTATE_270;
+        let caps = vk::SurfaceCapabilitiesKHR {
+            current_transform: vk::SurfaceTransformFlagsKHR::ROTATE_90,
+            supported_transforms: supported,
+            current_extent: vk::Extent2D { width: 1080, height: 2400 },
+            min_image_extent: vk::Extent2D { width: 1, height: 1 },
+            max_image_extent: vk::Extent2D { width: 4096, height: 4096 },
+            ..Default::default()
+        };
+        assert_eq!(choose_pre_transform(&caps).as_raw(), vk::SurfaceTransformFlagsKHR::ROTATE_90.as_raw());
+        assert_eq!(transform_mode_code(vk::SurfaceTransformFlagsKHR::IDENTITY), 0.0);
+        assert_eq!(transform_mode_code(vk::SurfaceTransformFlagsKHR::ROTATE_90), 1.0);
+        assert_eq!(transform_mode_code(vk::SurfaceTransformFlagsKHR::ROTATE_180), 2.0);
+        assert_eq!(transform_mode_code(vk::SurfaceTransformFlagsKHR::ROTATE_270), 3.0);
+        let e1 = choose_extent(&caps, 2400, 1080, vk::SurfaceTransformFlagsKHR::ROTATE_90);
+        assert_eq!((e1.width, e1.height), (1080, 2400));
+        let logical_caps = vk::SurfaceCapabilitiesKHR {
+            current_extent: vk::Extent2D { width: 2400, height: 1080 },
+            ..caps
+        };
+        let e_logical = choose_extent(&logical_caps, 2400, 1080, vk::SurfaceTransformFlagsKHR::ROTATE_90);
+        assert_eq!((e_logical.width, e_logical.height), (1080, 2400));
+        let e_logical_270 = choose_extent(&logical_caps, 2400, 1080, vk::SurfaceTransformFlagsKHR::ROTATE_270);
+        assert_eq!((e_logical_270.width, e_logical_270.height), (1080, 2400));
+        let unbounded_caps = vk::SurfaceCapabilitiesKHR {
+            current_extent: vk::Extent2D { width: u32::MAX, height: u32::MAX },
+            ..caps
+        };
+        let e2 = choose_extent(&unbounded_caps, 2400, 1080, vk::SurfaceTransformFlagsKHR::ROTATE_270);
+        assert_eq!((e2.width, e2.height), (1080, 2400));
+        let unsupported_caps = vk::SurfaceCapabilitiesKHR {
+            supported_transforms: vk::SurfaceTransformFlagsKHR::IDENTITY,
+            ..caps
+        };
+        assert_eq!(choose_pre_transform(&unsupported_caps).as_raw(), vk::SurfaceTransformFlagsKHR::IDENTITY.as_raw());
+        let physical = vk::Extent2D { width: 1080, height: 2400 };
+        assert_eq!(logical_extent(physical, vk::SurfaceTransformFlagsKHR::ROTATE_90), (2400, 1080));
+        assert_eq!(logical_extent(physical, vk::SurfaceTransformFlagsKHR::ROTATE_270), (2400, 1080));
+        assert_eq!(logical_extent(physical, vk::SurfaceTransformFlagsKHR::ROTATE_180), (1080, 2400));
+        assert_eq!(logical_extent(physical, vk::SurfaceTransformFlagsKHR::IDENTITY), (1080, 2400));
     }
 
     #[test]

@@ -106,7 +106,9 @@ class PrivilegedBridge(
     @Volatile
     private var pairingSuppressAuto = false
     @Volatile
-    private var staleUpgradeAttemptedKey: String? = null
+    private var staleUpgradeLastAttemptAtMs = 0L
+    @Volatile
+    private var localStaleUpgradeAttempted = false
 
     var armed: Boolean
         get() = statePreferences.getBoolean(KEY_ARMED, false)
@@ -223,6 +225,19 @@ class PrivilegedBridge(
                     continue
                 }
                 val current = mutableState.value
+                if (current.connected && current.daemonOutdated && keyManager.isPaired && !autoConnectGuard.get()) {
+                    val endpoint = discovery.state.value.connectEndpoint ?: current.connectEndpoint
+                    if (endpoint == null) {
+                        val now = SystemClock.elapsedRealtime()
+                        if (now - lastDiscoveryRestartAt >= DISCOVERY_RESTART_MILLIS) {
+                            lastDiscoveryRestartAt = now
+                            runCatching { discovery.restart() }
+                        }
+                    } else {
+                        tryUpgradeStaleDaemon(endpoint)
+                    }
+                    continue
+                }
                 if (current.connected || current.busy || !keyManager.isPaired) {
                     continue
                 }
@@ -665,14 +680,15 @@ class PrivilegedBridge(
     }
 
     private fun tryUpgradeStaleDaemon(endpoint: AdbEndpoint) {
-        val key = endpoint.host + ":" + endpoint.port
-        if (staleUpgradeAttemptedKey == key) {
+        val now = SystemClock.elapsedRealtime()
+        if (staleUpgradeLastAttemptAtMs > 0L && now - staleUpgradeLastAttemptAtMs < STALE_UPGRADE_COOLDOWN_MILLIS) {
             return
         }
         if (!autoConnectGuard.compareAndSet(false, true)) {
             return
         }
-        staleUpgradeAttemptedKey = key
+        staleUpgradeLastAttemptAtMs = now
+        val key = endpoint.host + ":" + endpoint.port
         Log.i("ForgeEngine", "upgrading outdated daemon via $key")
         scope.launch {
             try {
@@ -706,7 +722,8 @@ class PrivilegedBridge(
         pairingSuppressAuto = false
         val outdated = daemonVersion < BuildConfig.VERSION_CODE
         if (!outdated) {
-            staleUpgradeAttemptedKey = null
+            staleUpgradeLastAttemptAtMs = 0L
+            localStaleUpgradeAttempted = false
         }
         val transport = when {
             pendingTransport != PrivilegedTransport.NONE -> pendingTransport
@@ -725,10 +742,36 @@ class PrivilegedBridge(
                 daemonOutdated = outdated
             )
         }
-        if (outdated && keyManager.isPaired) {
-            val endpoint = discovery.state.value.connectEndpoint ?: mutableState.value.connectEndpoint
-            if (endpoint != null) {
-                tryUpgradeStaleDaemon(endpoint)
+        if (outdated) {
+            if (keyManager.isPaired) {
+                val endpoint = discovery.state.value.connectEndpoint ?: mutableState.value.connectEndpoint
+                if (endpoint != null) {
+                    tryUpgradeStaleDaemon(endpoint)
+                }
+            } else if (!localStaleUpgradeAttempted) {
+                localStaleUpgradeAttempted = true
+                scope.launch {
+                    val outcome = runCatching {
+                        shellClient.startDaemon(listOf("127.0.0.1"), 5555, false, keyManager)
+                    }.getOrNull()
+                    if (outcome == null || !outcome.success) {
+                        mutableState.update { current ->
+                            if (current.daemonOutdated && !keyManager.isPaired) {
+                                current.copy(
+                                    message = "Engine updated — re-run PC ADB command (or pair Wireless Debugging) to update daemon"
+                                )
+                            } else {
+                                current
+                            }
+                        }
+                    }
+                }
+            } else {
+                mutableState.update { current ->
+                    current.copy(
+                        message = "Engine updated — re-run PC ADB command (or pair Wireless Debugging) to update daemon"
+                    )
+                }
             }
         }
         if (notificationHelper.isShown()) {
@@ -915,6 +958,7 @@ class PrivilegedBridge(
         }
 
         private const val DAEMON_REGISTRATION_TIMEOUT_MILLIS = 12000L
+        private const val STALE_UPGRADE_COOLDOWN_MILLIS = 8000L
         private const val RECONNECT_WATCHDOG_MILLIS = 3000L
         private const val DISCOVERY_RESTART_MILLIS = 12000L
         private const val DISCOVERY_REFRESH_DELAY_MILLIS = 1500L
