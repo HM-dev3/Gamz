@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/ABI-arm64--v8a-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="arm64-v8a" />
   <img src="https://img.shields.io/badge/Core-Rust%20%2B%20Vulkan-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Rust + Vulkan" />
   <img src="https://img.shields.io/badge/Root-Not%20Required-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Zero Root" />
-  <img src="https://img.shields.io/badge/License-MIT%20%C2%B7%20Open%20Source-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="MIT · Open Source" />
+  <img src="https://img.shields.io/badge/Access-Free%20Open%20Beta-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Free Open Beta" />
   <img src="https://img.shields.io/badge/Channel-Beta%20Release-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Beta Release" />
   <img src="https://img.shields.io/badge/Processors-Snapdragon%20%C2%B7%20Dimensity%20%C2%B7%20Exynos-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Processors: Snapdragon · Dimensity · Exynos" />
 </p>
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.16 update</b> — Native-orientation Vulkan presentation (no more blocky or flickering output), overlay reveal and FPS readout fixes, automatic bypass when the GPU is overloaded or the panel is stuck at 60 Hz, wider OEM refresh-rate support, automatic daemon replacement after updates, and a long-press draggable HUD.</sub><br />
+  <sub><b>v1.0.0-beta.16 update</b> — Zero-flicker Vulkan sync (fixed pre-rotation resize loop, AHB queue-ownership barriers, WAR/WAW compute barriers, NaN/Inf shader guards &amp; runtime FP16→FP32 fallback), 1-VSYNC lower-latency pacing, overload cooldown backoff, narrow non-dimming Control Dock, oriented HUD bounds with 450 ms drag lock + RESET POS, Honor MagicOS &amp; 144→120 Hz refresh handling, Free Fire detection, and hardened Wireless Debugging pairing.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
   <b>VULKAN 1.1 FLOW BACKEND · 25%–35% FLOW SCALE</b> — Adreno 710 / 619 / 610 · Mali-G77 MC9 · Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
   <b>NOT SUPPORTED YET</b> — Android 12 or older · 32-bit · entry-level Helio / legacy Mali · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
@@ -44,7 +44,7 @@
 
 ## What is GameZ?
 
-**GameZ** is an independent, **open-source (MIT)** Android gaming suite that generates real intermediate frames on the GPU, sharpens the picture, and gives you full live control over performance — with **zero root** and **zero game-file modification**. Everything runs as a clean external overlay powered by a native Rust + Vulkan engine and a UID 2000 companion daemon activated through Android's own Wireless Debugging.
+**GameZ** is an independent, **closed-source, free open beta** Android gaming suite that generates real intermediate frames on the GPU, sharpens the picture, and gives you full live control over performance — with **zero root** and **zero game-file modification**. Everything runs as a clean external overlay powered by a native Rust + Vulkan engine and a UID 2000 companion daemon activated through Android's own Wireless Debugging.
 
 - **Completely free open beta** — no activation keys, no license locks, no subscriptions.
 - **Zero game patches** — GameZ never edits game files or triggers anti-cheat modification checks.
@@ -123,7 +123,7 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 
 ### Z Frame Generator — Native Rust + Vulkan
 - **2×, 3×, and Custom 1.0×–3.0× multipliers** with real GPU optical-flow interpolation: 30 → 90 and 60 → 120 FPS paths.
-- **Adjustable 25%–100% Flow Scale**, FP16 pipelines with automatic per-GPU FP32 fallback, a built-in MIT open-source **Vulkan 1.1 optical-flow compute fallback** for Adreno 710 / 619 / 610 & Mali-G77 MC9, and hardware-keyed pipeline cache.
+- **Adjustable 25%–100% Flow Scale**, FP16 pipelines with automatic per-GPU FP32 fallback (including runtime fallback on corrupt FP16 output), a built-in **Vulkan 1.1 optical-flow compute fallback** for Adreno 710 / 619 / 610 & Mali-G77 MC9, and hardware-keyed pipeline cache.
 - **Zero game-file modification** — the generator reads the live captured picture and presents generated frames through its own Vulkan surface.
 - **~3.7–5.3 ms GPU frame budget** for the full flow + generate + sharpen pipeline on Adreno 725.
 - **Automatic zero-window pause / resume** — 0% GPU on Home, app switches, and the Notification Shade; instant resume on return to the game.
@@ -148,12 +148,12 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 
 ## Device & Processor Compatibility (v1)
 
-**Minimum Requirements:** Android 13 or higher (64-bit) · Vulkan 1.1+ GPU (Vulkan 1.3 recommended for primary FP16 path; built-in open-source Vulkan 1.1 flow fallback activates automatically) · Zero Root needed
+**Minimum Requirements:** Android 13 or higher (64-bit) · Vulkan 1.1+ GPU (Vulkan 1.3 recommended for primary FP16 path; built-in Vulkan 1.1 flow fallback activates automatically) · Zero Root needed
 
 | Tier | Devices | Notes |
 | :--- | :--- | :--- |
 | **Fully Supported & Recommended Now** | **Snapdragon (Adreno 7xx / 8xx):** e.g., Snapdragon 7+ Gen 2 / 7 Gen 3 / 7+ Gen 3, 8 Gen 1 / 2 / 3, 8s Gen 3 / 4, 8 Elite series<br>**MediaTek Dimensity (8000 & 9000 Series):** modern Mali / Immortalis GPUs (e.g., Dimensity 8100, 8200, 8300, 8400, 9000, 9200, 9300, 9400)<br>**Samsung Exynos (Xclipse GPU):** newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+) | Full FP16 pipeline, 2× / 3× / Custom, ~4–5.3 ms GPU budget |
-| **Experimental (Vulkan 1.1 Flow Backend · 25%–35% Flow Scale)** | Vulkan 1.1 GPUs (Adreno 710, Adreno 619, Adreno 610, Mali-G77 MC9), older 64-bit Snapdragon (778G, 865, 870, 888), older Dimensity (700 / 7050 / 7200), and Google Tensor | Automatic built-in open-source Vulkan 1.1 compute fallback; start at 2× with 25%–35% Flow Scale and 0% Sharpness (60 Hz displays cap at 30 → 60) |
+| **Experimental (Vulkan 1.1 Flow Backend · 25%–35% Flow Scale)** | Vulkan 1.1 GPUs (Adreno 710, Adreno 619, Adreno 610, Mali-G77 MC9), older 64-bit Snapdragon (778G, 865, 870, 888), older Dimensity (700 / 7050 / 7200), and Google Tensor | Automatic built-in Vulkan 1.1 compute fallback; start at 2× with 25%–35% Flow Scale and 0% Sharpness (60 Hz displays cap at 30 → 60) |
 | **Skip for Now (Coming in Future Updates)** | Phones on Android 12 or older, 32-bit devices, and entry-level Helio / legacy Mali chips | Requires Android 13+ and arm64-v8a |
 
 If your phone is in the **Recommended** list, you're good to install right away. If you're on an older chip, sit tight — wider optimization is coming in upcoming updates!
@@ -407,24 +407,8 @@ Created by **Hasib (`@HM-dev3`)**.
 
 ---
 
-## Building from Source
+## Releases &amp; Distribution
 
-Prerequisites:
-- JDK 17
-- Android SDK (API 35, Build Tools 35.0.0) & Android NDK 27 (`27.0.12077973`)
-- Rust toolchain with `aarch64-linux-android` target and `cargo-ndk`
+GameZ is distributed as a **closed-source, free open beta**. Official signed APKs and SHA-256 checksums are published exclusively on [GitHub Releases](https://github.com/HM-dev3/Gamz/releases). No accounts, activation keys, or subscriptions are required.
 
-```bash
-./gradlew :app:testDebugUnitTest
-./gradlew :app:assembleDebug
-```
-
-GameZ includes a built-in MIT open-source Vulkan 1.1 optical-flow + frame-interpolation compute backend (`rust/shaders/vk11_*.comp`), so building straight from this repository produces a complete self-contained frame generator with HUD, Booster, Crosshair, Metrics Studio, and Vulkan compositor. Private release signing keys and optional external shader assets remain excluded via `.gitignore` (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Official signed APKs continue shipping on [GitHub Releases](https://github.com/HM-dev3/Gamz/releases).
-
----
-
-## License
-
-GameZ is open source and licensed under the **MIT License**. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full details.
-
-<sub>© 2026 Hasib (HM-dev3).</sub>
+<sub>© 2026 Hasib (HM-dev3). All rights reserved. See [PRIVACY.md](PRIVACY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).</sub>
