@@ -2,6 +2,18 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.17 (Open Beta) — 2026-12-20
+
+Always-visible right-edge overlay beacon, cleaner Control Dock layout, and vertical beacon drag fix.
+
+### Fixed
+- **Right-edge overlay button (Edge Beacon) hidden behind compositor:** Enforced WindowManager Z-order via `bringToFront()` across surface attach, resume, and retry so the Edge Beacon, Metrics HUD, Crosshair, and Control Dock always stay strictly above the fullscreen frame-generation surface (verified in SurfaceFlinger on POCO F5: compositor `z=5`, beacon `z=6`, HUD `z=7`).
+- **Edge Beacon contrast & dragging:** Widened touch target to `34×92 dp`, removed software `saveLayerAlpha()`, drew a high-contrast Matte Obsidian pill with outer border, unclipped Deep Burgundy (`#9E1B3B`) accent strip, and inward-pointing Pearl White chevron, cleaned up lifecycle redraws, and fixed the vertical drag `lastRawY` overwrite bug.
+- **Control Dock & Engine tab clutter:** Removed the middle high-FPS hint box between `FRAME GENERATION` and `FLOW SCALE` so all controls sit cleanly in view without clipping.
+
+### Includes
+- All `v1.0.0-beta.16` improvements: zero-flicker Vulkan synchronization (pre-rotation resize fix, AHB queue-ownership barriers, WAR/WAW compute barriers, NaN/Inf shader guards, runtime FP16→FP32 fallback), 1-VSYNC lower-latency pacing, overload cooldown backoff, narrow non-dimming Control Dock, oriented HUD bounds with 450 ms drag lock + `RESET POS`, and cross-OEM refresh/pairing hardening.
+
 ## v1.0.0-beta.16 (Open Beta) — 2026-12-20
 
 Major cross-device stability, zero-flicker Vulkan synchronization, low-latency pacing, overlay ergonomics, and OEM compatibility release (#13, #16, #17, #30, #32–#34, #36, #44, #45, #48, #50, #51, #53–#55, #60–#62, #65–#67, #70–#95, #98–#106, #108–#116).

@@ -1,16 +1,14 @@
 {
-  "versionName": "1.0.0-beta.16",
-  "versionCode": 17,
-  "tag": "v1.0.0-beta.16",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.16",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.16/GameZ-v1.0.0-beta.16.apk",
+  "versionName": "1.0.0-beta.17",
+  "versionCode": 18,
+  "tag": "v1.0.0-beta.17",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.17",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.17/GameZ-v1.0.0-beta.17.apk",
   "changelog": [
-    "Eliminated flicker, black frames, and swapchain resize thrashing on rotated panels (native pre-rotation with IDENTITY fallback, AHB GENERAL queue-ownership acquire/release barriers, full compute WAR/WAW barriers, NaN/Inf shader guards, and automatic runtime FP16->FP32 fallback).",
-    "Fixed Control Dock window dimming on OriginOS/Android 15-17 by switching to a narrow edge-docked WRAP_CONTENT window with outside-touch dismissal, and fixed HUD mid-screen jumping with oriented screen bounds, 450 ms stationary-hold multi-touch drag lock, and a 1-tap RESET POS button.",
-    "Lowered input latency and stopped overload oscillation with 1-VSYNC presentation lead when draw time fits under 75% of refresh, race-free AHardwareBuffer token tracking, zero-alloc frame-loop hot paths, overload cooldown backoff, HDR-preserving sharpness bypass hysteresis, and 25% low-end GPU defaults.",
-    "Hardened cross-OEM compatibility: Honor MagicOS 0/1/2 refresh enum handling, 144->120 Hz fallback, SurfaceControl setFrameRate hints, Free Fire and major game auto-detection, VirtualDisplay plain-usage retry, 2-tick transient game-booster debounce, and single-fork foreground detection.",
-    "Improved Wireless Debugging and onboarding: strict A_OKAY stream validation, Conscrypt SSL cert revocation detection, NSD loopback fallback, NotificationCompat inline reply + Open in app action, Restricted Settings guidance, mobile-data troubleshooting, and stale daemon shutdownForUpgrade retry.",
-    "Verified on POCO F5 (Adreno 725, 2400x1080 120 Hz): 3x PUBG MOBILE at gdPerCapture=1.00, 90+ presents/s, 11.65 ms instant pause/resume, zero crashes, and passed cross-vendor Vulkan 1.1 + forced FP32 GPU self-tests (2.63 ms flow / 1.36 ms synth)."
+    "Fixed the right-edge overlay button (Edge Beacon) being visually buried behind the fullscreen frame-generation compositor: enforced strict WindowManager Z-order so Edge Beacon, Metrics HUD, Crosshair, and Control Dock always remain on top across all attach, resume, and retry paths.",
+    "Upgraded Edge Beacon visibility and ergonomics: crisp matte obsidian pill with contrasting border, unclipped Deep Burgundy accent bar, inward Pearl White chevron, removed software saveLayerAlpha overhead, and fixed vertical drag tracking.",
+    "Removed the intrusive middle high-FPS hint banner from both the in-game Control Dock and the Engine tab so all controls fit cleanly without clutter or clipping.",
+    "Includes all v1.0.0-beta.16 fixes: zero-flicker Vulkan sync (pre-rotation fix, AHB queue-ownership barriers, WAR/WAW compute barriers, NaN/Inf shader guards, runtime FP16->FP32 fallback), 1-VSYNC lower-latency pacing, overload cooldown backoff, narrow non-dimming Control Dock, oriented HUD bounds with 450 ms drag lock + RESET POS, and cross-OEM refresh/pairing hardening."
   ],
   "prerelease": true
 }
