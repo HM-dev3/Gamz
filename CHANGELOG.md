@@ -2,6 +2,27 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.11 (Open Beta) — 2026-12-19
+
+Open-source release under the MIT License, Android 16 overlay layout fix, `MATCH_CONTENT_FRAMERATE_NEVER` 120 Hz lock, Wireless Debugging error visibility & shell rejection fix, and mid-range post-process bypass + Flow Scale overload clamp (#25, #42, #56, #57, #58, #59).
+
+### Changed
+- **Open-sourced under the MIT License:** Full Kotlin + Jetpack Compose + Rust + Vulkan source code is now published on GitHub (`HM-dev3/Gamz`) with contributor-friendly Gradle defaults (private signing keys and third-party shader binaries remain excluded via `.gitignore`; official signed APKs continue shipping on GitHub Releases).
+
+### Fixed
+- **Android 16 corner-crop / small-screen black overlay (#25, #42):**
+  - Removed fixed `SurfaceHolder.setFixedSize()` on the `MATCH_PARENT` overlay `SurfaceView` in favor of `setSizeFromLayout()` and used laid-out view dimensions on surface create/resize.
+  - Detached the `VirtualDisplay` surface before calling `resize()` on orientation changes so Android 16 recalculates the landscape mirror transform cleanly.
+  - Added `view=<W>x<H> cap=<W>x<H>` to `overlay=` in **Copy Device Report**.
+- **Android 17 / One UI 9 / MagicOS / HyperOS mid-game 60 Hz clamping (#13, #48, #52):**
+  - Applied `cmd display set-match-content-frame-rate-pref 0` (`MATCH_CONTENT_FRAMERATE_NEVER`) while locking high refresh rates, saving and restoring the original preference cleanly on session exit.
+  - Tightened the in-game refresh watchdog cooldown (`12s -> 6s`, max attempts `4 -> 8`).
+- **Wireless Debugging stuck `DISCOVERING` & silent `A_CLSE` rejections (#58):**
+  - Preserved `ERROR` state during discovery restarts, cleared `pairingSuppressAuto` immediately after pairing succeeds, recorded `lastError=` in **Copy Device Report**, retried remaining candidate hosts after failed shell sessions, flagged rejected shells lacking `A_OKAY`, and hardened `pm path` with `head -n 1` for split APKs.
+- **Mid-range Mali / Adreno 710 overload protection (#56, #57, #25):**
+  - Extended automatic post-process bypass to also engage at `overloadK <= 2` when sharpness is heavy (`>5 ms` and `perGenMs > 85%` of frame budget) or anytime `sharpenMs > 7.5 ms`.
+  - Added sustained optical-flow overload clamping that temporarily drops Flow Scale down to `35%` when analysis exceeds `14 ms` for 4 consecutive cycles, releasing cleanly once load recovers.
+
 ## v1.0.0-beta.10 (Open Beta) — 2026-12-19
 
 Android 17 / flagship 60 Hz display-lock overhaul, screen-recording coexistence, Vivo/iQOO OriginOS consent fallback, honest Vulkan 1.1 capability reporting with zero idle overhead, and prominent Manual Connect Port UX (#13, #36, #45, #46, #48, #49, #50, #51, #52).

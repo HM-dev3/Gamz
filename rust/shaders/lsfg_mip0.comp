@@ -1,0 +1,28 @@
+#version 450
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(set = 0, binding = 0, std140) uniform Params {
+    uvec2 inputOffset;
+    uint firstIter;
+    uint firstIterS;
+    uint advancedColorKind;
+    uint hdrSupport;
+    float resolutionInvScale;
+    float timestamp;
+    float uiThreshold;
+} params;
+layout(set = 0, binding = 1) uniform sampler srcSamp;
+layout(set = 0, binding = 2) uniform texture2D srcTex;
+layout(set = 0, binding = 3, r8) uniform image2D dstImg;
+
+void main() {
+    ivec2 dstSize = imageSize(dstImg);
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (p.x >= dstSize.x || p.y >= dstSize.y) {
+        return;
+    }
+    ivec2 srcSize = textureSize(sampler2D(srcTex, srcSamp), 0);
+    vec2 uv = (vec2(p) + vec2(0.5)) * params.resolutionInvScale / vec2(srcSize);
+    vec3 c = texture(sampler2D(srcTex, srcSamp), uv).rgb;
+    float l = dot(c, vec3(0.298999995, 0.587000012, 0.114));
+    imageStore(dstImg, p, vec4(l));
+}

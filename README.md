@@ -13,14 +13,14 @@
   <img src="https://img.shields.io/badge/ABI-arm64--v8a-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="arm64-v8a" />
   <img src="https://img.shields.io/badge/Core-Rust%20%2B%20Vulkan-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Rust + Vulkan" />
   <img src="https://img.shields.io/badge/Root-Not%20Required-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Zero Root" />
-  <img src="https://img.shields.io/badge/License-Closed%20Source%20%C2%B7%20Free-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Closed Source · Free" />
+  <img src="https://img.shields.io/badge/License-MIT%20%C2%B7%20Open%20Source-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="MIT · Open Source" />
   <img src="https://img.shields.io/badge/Channel-Beta%20Release-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Beta Release" />
   <img src="https://img.shields.io/badge/Processors-Snapdragon%20%C2%B7%20Dimensity%20%C2%B7%20Exynos-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Processors: Snapdragon · Dimensity · Exynos" />
 </p>
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.10-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.11-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.10 update</b> — overhauls 120 Hz locking on Android 17 / Honor / One UI 9 / HyperOS 4.0, stops stealing MediaProjection from screen recorders &amp; Discord, adds OriginOS consent fallback, reports Vulkan 1.1 GPUs honestly with 0 ms overhead, and promotes Manual Connect Port when already paired.</sub><br />
+  <sub><b>v1.0.0-beta.11 update</b> — GameZ is now <b>open source under the MIT License</b>! Also fixes Android 16 corner-crop/black overlay resizing, adds <code>MATCH_CONTENT_FRAMERATE_NEVER</code> 120 Hz locking, improves Wireless Debugging error reporting &amp; shell checks, and adds mid-range post-process bypass + Flow Scale overload clamping.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
   <b>EXPERIMENTAL · 35% FLOW SCALE</b> — Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
   <b>NOT SUPPORTED YET</b> — Android 12 or older · 32-bit · entry-level Helio / legacy Mali · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
@@ -44,7 +44,7 @@
 
 ## What is GameZ?
 
-**GameZ** is an independent, closed-source Android gaming suite that generates real intermediate frames on the GPU, sharpens the picture, and gives you full live control over performance — with **zero root** and **zero game-file modification**. Everything runs as a clean external overlay powered by a native Rust + Vulkan engine and a UID 2000 companion daemon activated through Android's own Wireless Debugging.
+**GameZ** is an independent, **open-source (MIT)** Android gaming suite that generates real intermediate frames on the GPU, sharpens the picture, and gives you full live control over performance — with **zero root** and **zero game-file modification**. Everything runs as a clean external overlay powered by a native Rust + Vulkan engine and a UID 2000 companion daemon activated through Android's own Wireless Debugging.
 
 - **Completely free open beta** — no activation keys, no license locks, no subscriptions.
 - **Zero game patches** — GameZ never edits game files or triggers anti-cheat modification checks.
@@ -407,8 +407,24 @@ Created by **Hasib (`@HM-dev3`)**.
 
 ---
 
+## Building from Source
+
+Prerequisites:
+- JDK 17
+- Android SDK (API 35, Build Tools 35.0.0) & Android NDK 27 (`27.0.12077973`)
+- Rust toolchain with `aarch64-linux-android` target and `cargo-ndk`
+
+```bash
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+```
+
+Private release signing keys and third-party shader binaries are excluded via `.gitignore` (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Without those optional assets, Gradle still builds the full app, HUD, Booster, Crosshair, Metrics Studio, and Vulkan compositor cleanly. Official signed APKs continue shipping on [GitHub Releases](https://github.com/HM-dev3/Gamz/releases).
+
+---
+
 ## License
 
-GameZ is **proprietary freeware** — closed source, all rights reserved. You may download the official unmodified Beta APK and use it free of charge for personal, non-commercial purposes. Redistribution, modification, or re-uploading modified APKs without permission is prohibited. See [LICENSE](LICENSE) for the full terms.
+GameZ is open source and licensed under the **MIT License**. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full details.
 
-<sub>© 2026 Hasib (HM-dev3). GameZ and the GameZ logo are proprietary assets.</sub>
+<sub>© 2026 Hasib (HM-dev3).</sub>

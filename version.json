@@ -1,15 +1,15 @@
 {
-  "versionName": "1.0.0-beta.10",
-  "versionCode": 11,
-  "tag": "v1.0.0-beta.10",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.10",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.10/GameZ-v1.0.0-beta.10.apk",
+  "versionName": "1.0.0-beta.11",
+  "versionCode": 12,
+  "tag": "v1.0.0-beta.11",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.11",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.11/GameZ-v1.0.0-beta.11.apk",
   "changelog": [
-    "Fixed mid-game 60 Hz display clamping on Android 17 / Honor MagicOS / Samsung One UI 9 / HyperOS 4.0 using user-preferred display-mode locking, SurfaceControl frame-rate voting, renderFrameRate detection, unconditional OEM key writes, and an in-game refresh watchdog",
-    "Fixed screen recording and Discord screen share stopping after ~2 seconds by detecting active external MediaProjection sessions, deferring reacquire while paused, and yielding instead of stealing capture",
-    "Added automatic one-time user-consent capture fallback for Vivo / iQOO OriginOS devices that reject silent capture binders with 0 frames",
-    "Fixed Vulkan 1.1 GPUs falsely showing Frame Generation READY and wasting 4-5 ms/frame in post-processing; displays a clear Vulkan 1.3 requirement card and defaults unsupported GPUs to 0 ms overhead",
-    "Moved Auto-Connect and Manual Connect Port (Skip mDNS) to the top of the Wireless Debugging sheet when already paired"
+    "Open-sourced GameZ under the MIT License (excluding private signing keys and third-party shader binaries per THIRD_PARTY_NOTICES.md)",
+    "Fixed Android 16 corner-crop and small-screen black overlay on Motorola devices by switching the overlay SurfaceView to setSizeFromLayout() and detaching VirtualDisplay surface before resize",
+    "Added MATCH_CONTENT_FRAMERATE_NEVER (cmd display set-match-content-frame-rate-pref 0) locking with crash-safe restore and faster 6s refresh watchdog to stop Android 17 / One UI 9 / MagicOS / HyperOS 60 Hz clamping",
+    "Fixed Wireless Debugging error visibility and silent ADB shell A_CLSE rejections with split-APK-safe pm path lookup and lastError diagnostics",
+    "Tightened mid-range Mali and Adreno 710 post-processing bypass and added automatic overload Flow Scale clamping to 35%"
   ],
   "prerelease": true
 }
