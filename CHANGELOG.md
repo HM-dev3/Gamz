@@ -2,6 +2,21 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.20 (Open Beta) — 2026-12-20
+
+Root-cause fix for "Display over other apps: Not allowed" on OnePlus 15 (OxygenOS 17 / Android 17) and Android 14–17 sideloaded installs via `IEnhancedConfirmationManager`, plus above-the-fold Setup polish and clean post-unlock redirect.
+
+### Fixed & Improved
+- **Root-cause Enhanced Confirmation Mode (ECM) unlock on Android 14–17 & OnePlus 15 / OxygenOS 17:** Upgraded `FrameForgeUserService.clearEnhancedConfirmationRestriction` to inspect `IEnhancedConfirmationManager.isRestricted("android:system_alert_window")` and `isClearRestrictionAllowed`, call `setClearRestrictionAllowed(packageName, 0)` on fresh sideloaded installs where direct clearing would throw, then call `clearRestriction(packageName, 0)` and re-verify. Because OxygenOS does not revoke `MANAGE_ENHANCED_CONFIRMATION_STATES`, `ACCESS_RESTRICTED_SETTINGS` flips from restricted to `allow` even with `persist.sys.permission.enable=true` (Developer Options "Disable permission monitoring" left OFF).
+- **Above-the-fold Setup card & instant post-unlock flow:** Shortened Battery & Overlay card descriptions and OEM guidance so both **Auto-Unlock via Engine** and **Open App Info** sit cleanly above the fold without scrolling, hid redundant reassurance text while ungranted, switched to a green **`"Not allowed" lock cleared!`** card when the ECM lock lifts, and automatically opened `ACTION_MANAGE_OVERLAY_PERMISSION` after **Auto-Unlock via Engine** completes.
+- **Dashboard & shell hardening:** Updated the Dashboard overlay fallback prompt to guide directly to the unlocked toggle (or optional `Disable permission monitoring` toggle for zero-tap auto-grant), and hardened `PID` parsing (`head -n 1 ... | tr -d '\r\n '`) in `DAEMON_COMMAND` and `PC_ADB_COMMAND` to remove shell `[` warnings.
+
+### Verified on OnePlus 15 (CPH2747, Android 17 / OxygenOS V17.0.0)
+- **Android Gradle unit tests:** 40/40 passed (including `ecmActionHandlesFreshAcknowledgedAndUnrestrictedStates`).
+- **Live ECM unlock with `persist.sys.permission.enable=true`:** `ecm clearRestriction package=dev.obsidian.frameforge ok=true`, `ACCESS_RESTRICTED_SETTINGS: allow`, zero `/system/bin/sh` warnings, daemon registered UID 2000 cleanly.
+- **Unlocked toggle & Setup UI:** Both **Auto-Unlock via Engine** and **Open App Info** rendered cleanly above the fold; green **`"Not allowed" lock cleared!`** state confirmed; tapping **Grant** opened the bright, unlocked `Display over other apps` switch for `GameZ Beta 1.0.0-beta.20` (re-enabled cleanly, `3 / 3 GRANTED`).
+- **Engine Arm on Android 17:** Clean fallback to user consent when firmware blocks silent `PROJECT_MEDIA`, `capture 1272x2772 vd=true` started cleanly with zero crash, and clean disarm left zero lingering services.
+
 ## v1.0.0-beta.19 (Open Beta) — 2026-12-20
 
 OnePlus 15 / Android 14–16 restricted overlay auto-unlock, unstoppable 4-tier update alerts, Mali / Dimensity / Adreno 6xx Vulkan 1.1 flow defaults + runtime fallback (protecting POCO X7 Pro), 120 Hz auto-align & ColorOS/One UI refresh-lock fixes, stale-daemon auto-upgrade, screen-recorder auto-pause/resume, and launch debounce (#117–#124).
