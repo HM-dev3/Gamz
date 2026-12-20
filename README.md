@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.24-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.25-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,8 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.24 update</b> — Fixed an overload loop on high-refresh 90–165 Hz devices (including POCO X7 Pro / Dimensity 8400) that could cut native FPS below baseline, added automatic native-FPS passthrough when a game already runs near your screen's max refresh rate, and improved high-resolution Mali stability (SHA-256: <code>7ae53dddbd9b0ccf8820663e5298b79aea593ffe81544a101797a355a9984f39</code>).</sub><br />
+  <sub><b>v1.0.0-beta.25 update</b> — Improved high-refresh &amp; Mali GPU frame-delivery efficiency with lower overlay overhead, faster automatic fallback to lightweight frame-generation mode, and smarter overload bypass &amp; background pause handling (SHA-256: <code>769f6b2e9400bf037256ac0a1bcb66a3f4a44d51866f6d2e9fb08eb6c3d29925</code>).</sub><br />
+  <sub><b>IMPORTANT — POCO / Xiaomi / Redmi users:</b> Please turn <b>OFF Game Turbo</b> (in <i>Security → Game Turbo → Settings</i>, or remove your games from Game Turbo) before using GameZ so Game Turbo does not interfere with the overlay or cut your FPS below native.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
   <b>ECONOMY 20%–35% MODE</b> — Adreno 710 / 619 / 610 · Mali-G57 / G68 / G77 / G78 / G610 / G615 · Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Helio G85 / G99 · Google Tensor<br />
   <b>LIGHTWEIGHT PERFORMANCE MODE</b> — Unlocks Deep Booster, Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Vault on ultra-low-end devices · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
@@ -173,7 +174,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the full compatibility sheet.
 5. **Pick a game, arm the engine, and play.** The Edge Beacon appears on the screen edge; tap it to open the Floating Command Dock.
 
 ### OEM Tips
-- **Xiaomi / HyperOS**: enable *USB debugging (Security settings)* and *Install via USB* if pairing is blocked; allow GameZ autostart and disable battery saver for the app.
+- **POCO / Xiaomi / Redmi (HyperOS / MIUI)**: **Turn OFF Game Turbo to use GameZ** — disable Game Turbo in *Security → Game Turbo → Settings*, or remove your games from Game Turbo. Game Turbo interferes with GameZ's external overlay, frame pacing, and refresh-rate control and can cause FPS drops below native. Also enable *USB debugging (Security settings)* and *Install via USB* if pairing is blocked, allow GameZ autostart, and disable battery saver for the app.
 - **OnePlus / ColorOS (OxygenOS 15–17)**: if *Display over other apps* says **Not allowed**, tap **Auto-Unlock via Engine** inside Setup after pairing, or open **App Info → ⋮ → Allow restricted settings**. Keep *Disable permission monitoring* off and allow background activity for GameZ.
 - **Samsung One UI**: disable *Auto optimization → Remove unused apps permissions* for GameZ so permissions stay active.
 

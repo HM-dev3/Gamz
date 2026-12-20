@@ -2,22 +2,25 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.24 (Open Beta) — 2026-12-20
+## v1.0.0-beta.25 (Open Beta) — 2026-12-21
 
-High-refresh overload stability fix, automatic native-FPS passthrough bypass, and smoother high-resolution Mali performance.
+Higher Mali & high-refresh efficiency, faster automatic lightweight-mode fallback, and smarter overload bypass handling.
 
 ### Highlights
-- **Fixed an overload loop on high-refresh 90–165 Hz devices** (including POCO X7 Pro / Dimensity 8400) that could cut native FPS below baseline.
-- **Added automatic native-FPS passthrough bypass** when a game is already running close to your display's maximum refresh rate (with clear in-dock guidance).
-- **Improved high-resolution Mali stability** and prevented repeated overload ping-ponging under heavy manual Flow Scale settings.
-- Includes all `beta.23` and `beta.22` Android 10+, mid-range auto-selection, high-refresh **`3×`**, OnePlus / OxygenOS 17, Metrics HUD drag, and crash fixes.
+- **Improved high-refresh & Mali GPU frame-delivery efficiency** with lower overlay overhead and smoother frame pacing.
+- **Faster automatic fallback to lightweight frame-generation mode** on mid-range & high-resolution GPUs before FPS drops occur.
+- **Smarter overload bypass detection** and cleaner capture-surface detachment when paused or bypassed.
+- **Important for POCO / Xiaomi / Redmi users:** Turn **OFF Game Turbo** (in *Security → Game Turbo → Settings*, or remove your game from Game Turbo) to use GameZ smoothly without Game Turbo cutting FPS.
 
 ### Release File
-- `GameZ-v1.0.0-beta.24.apk` (SHA-256: `7ae53dddbd9b0ccf8820663e5298b79aea593ffe81544a101797a355a9984f39`)
+- `GameZ-v1.0.0-beta.25.apk` (SHA-256: `769f6b2e9400bf037256ac0a1bcb66a3f4a44d51866f6d2e9fb08eb6c3d29925`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.24 — 2026-12-20
+- Fixed an overload loop on high-refresh 90–165 Hz devices (including POCO X7 Pro / Dimensity 8400) that could cut native FPS below baseline, added automatic native-FPS passthrough when a game already runs near max refresh rate, and improved high-resolution Mali stability.
 
 ### v1.0.0-beta.23 — 2026-12-20
 - Faster automatic mode selection for mid-range Mali & Adreno GPUs, smoother mid-range defaults & overload handling, fixed recurring screen-capture prompts after crashes, and improved background engine upgrades.
