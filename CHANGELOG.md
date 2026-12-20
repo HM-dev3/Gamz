@@ -2,6 +2,26 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.19 (Open Beta) — 2026-12-20
+
+OnePlus 15 / Android 14–16 restricted overlay auto-unlock, unstoppable 4-tier update alerts, Mali / Dimensity / Adreno 6xx Vulkan 1.1 flow defaults + runtime fallback (protecting POCO X7 Pro), 120 Hz auto-align & ColorOS/One UI refresh-lock fixes, stale-daemon auto-upgrade, screen-recorder auto-pause/resume, and launch debounce (#117–#124).
+
+### Fixed & Improved
+- **OnePlus 15 / OxygenOS 15–16 "Display over other apps: Not allowed":** Upgraded the companion daemon to grant `ACCESS_RESTRICTED_SETTINGS` and `SYSTEM_ALERT_WINDOW` across `--uid`, package, and `--user 0`; added **Auto-Unlock via Engine** directly inside the Setup overlay card (plus automatic retry when starting the overlay while connected) and OEM-specific manual unlock steps.
+- **Update notifications delivered to every user:** Replaced the single-endpoint silent checker with a 4-tier chain (`raw.githubusercontent.com` → `cdn.jsdelivr.net` → `releases/latest` redirect → `api.github.com`) with 10 s timeouts, UTF-8 BOM stripping, and cache-busting; added high-priority Android update notifications, a one-time-per-release Update dialog, a 4-hour background watcher inside the overlay service, and an in-game Control Dock update pill.
+- **Refresh-rate auto-align & OEM refresh lock (#117, #121, #122, #123):** Fixed `alignedRefreshHzFor` selecting `60 Hz` instead of `120 Hz` on 120 Hz panels during 30 FPS screens, updated ColorOS / OxygenOS `oplus_customize_screen_refresh_rate` to write High Refresh (`"1"`) instead of Auto (`"3"`), and formatted `min_refresh_rate` / `peak_refresh_rate` as floats (`120.0`) on One UI and ColorOS.
+- **Mali / Dimensity / Adreno 6xx smoothness & POCO X7 Pro protection (#92, #118, #119, #120, #121, #122, #123):** Defaulted PowerVR, Mali-G52/G57/G68/G76/G77/G78/G610(≤MC4)/G615(≤MC4), and Adreno ≤ 619 to the lean 5-pass Vulkan 1.1 flow engine; added automatic runtime fallback from the 28-pass path to the 5-pass Vulkan 1.1 flow engine when low-scale GPU times stay elevated; added sustained `<22 FPS` overload auto-bypass; and added `com.xiaomi.migameservice` to transient booster exclusions.
+- **Governor budget clamp, VSync guard & manual overload safety (#117, #120):** Clamped GPU governor target output FPS to active panel refresh rate, ignored mutex-stalled `on_frame` callbacks when sampling display refresh, tightened refresh demotion to require ≥87.5% agreement, and fixed manual-mode catastrophic overload stepping down directly from requested multiplier (e.g., `2× → 1×`) with clean recovery.
+- **Stale daemon auto-upgrade, screen-recorder auto-resume & launch debounce (#117, #120, #123, #124):** Moved outdated-daemon auto-upgrade ahead of the disarmed guard so upgrading users never stay stuck on `daemonVersion=0`, paused gracefully and auto-resumed after external screen recordings finish (when using silent capture), and added a 3.5-second game launch debounce guard.
+
+### Verified on POCO F5 (Snapdragon 7+ Gen 2, 2400×1080)
+- **Host Rust tests:** 21/21 passed. **Android Gradle unit tests:** 38/38 passed. **On-device Rust GPU & cross-vendor fallback self-tests:** 30/30 passed (`vk11` `analysis_flow_ms=1.631`, `synth_ms=0.585`).
+- **UID 2000 restricted overlay grants:** 6/6 `cmd appops` grants (`ACCESS_RESTRICTED_SETTINGS` & `SYSTEM_ALERT_WINDOW`) exited with code `0`.
+- **30 × 3× (90 Hz):** `mActiveModeId=3` (`90.2 Hz`), `base=30 out=90` (`fps500=90.19`), `presentDtMs=11.09/11.10/11.12` (spread `0.01 ms`), `skippedGen=0`, `missedVsyncPct=0.0%`, `tgtSlipMs=-0.01 ms`, `luma=1.00`, `0` errors.
+- **30 × 2× (120 Hz preserved):** `mActiveModeId=2` (`119.7 Hz`, never down-locked to `60 Hz`), `base=30 out=60` (`fps500=59.86`), `presentDtMs=16.71/16.73/16.74` (spread `0.02 ms`, median `0.04 ms`), `skippedGen=0`, `missedVsyncPct=0.0%`, `scale=0.50` (`1200×528`), `luma=1.00`, `0` errors.
+- **Zero-window pause/resume (`ty=APPLICATION_OVERLAY`):** `in_game=3 → shade=0 → resumed=3 → home=0 → resumed2=3`.
+- **Update checker live probe:** Resolved `v1.0.0-beta.18` via `raw` tier cleanly (`newer=false` on `beta.19`).
+
 ## v1.0.0-beta.18 (Open Beta) — 2026-12-20
 
 Major real-time frame-pacing stability, Auto Flow Scale GPU Budget Governor, dynamic per-device Hz alignment, and zero-flicker 16-px Flow Scale overhaul.

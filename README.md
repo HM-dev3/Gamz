@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.18-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.19-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.18 update</b> — Phase-locked VSync frame pacing (POCO F5 verified: 30→90 FPS at 0.01 ms p95−p50 jitter / 88.8–89.6 FPS 1% low, and 60→120 FPS at 3.70 ms GPU time / 117.9–118.8 FPS 1% low), dynamic per-device Hz alignment (60–240 Hz), Auto Flow Scale GPU Budget Governor with hysteresis &amp; 25% ultra-fast tier, strict 16-px zero-flicker Flow Scale rebuilds, and Watchdog/Auto-Align mode-switch fix.</sub><br />
+  <sub><b>v1.0.0-beta.19 update</b> — OnePlus 15 / Android 14–16 restricted overlay Auto-Unlock via Engine, 4-tier reliable update notifications &amp; modal alerts, 120 Hz auto-align &amp; ColorOS/One UI refresh-lock fixes, Mali/Dimensity/Adreno 6xx 5-pass Vulkan 1.1 flow defaults + runtime fallback (protecting POCO X7 Pro), stale-daemon auto-upgrade, screen-recorder auto-pause/resume, and 3.5 s launch debounce (SHA-256: <code>f5a96aecd41d5778afa0ff66e7914db58d1c63801e9af138600513edc8333e2b</code>).</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
   <b>VULKAN 1.1 FLOW BACKEND · 25%–35% FLOW SCALE</b> — Adreno 710 / 619 / 610 · Mali-G77 MC9 · Snapdragon 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Google Tensor<br />
   <b>NOT SUPPORTED YET</b> — Android 12 or older · 32-bit · entry-level Helio / legacy Mali · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
@@ -174,7 +174,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the full compatibility sheet.
 
 ### OEM Tips
 - **Xiaomi / HyperOS**: enable *USB debugging (Security settings)* and *Install via USB* if pairing is blocked; allow GameZ autostart and disable battery saver for the app.
-- **OnePlus / ColorOS**: keep *Disable permission monitoring* off; allow background activity for GameZ.
+- **OnePlus / ColorOS (OxygenOS 15–16)**: if *Display over other apps* says **Not allowed**, tap **Grant** once first and then open **App Info → ⋮ → Allow restricted settings**, or tap **Auto-Unlock via Engine** directly inside Setup to grant automatically after pairing Wireless Debugging. Keep *Disable permission monitoring* off and allow background activity for GameZ.
 - **Samsung One UI**: disable *Auto optimization → Remove unused apps permissions* for GameZ so permissions stay active.
 
 ### Privacy & Safety

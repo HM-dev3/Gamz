@@ -1,15 +1,15 @@
 {
-  "versionName": "1.0.0-beta.18",
-  "versionCode": 19,
-  "tag": "v1.0.0-beta.18",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.18",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.18/GameZ-v1.0.0-beta.18.apk",
+  "versionName": "1.0.0-beta.19",
+  "versionCode": 20,
+  "tag": "v1.0.0-beta.19",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.19",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.19/GameZ-v1.0.0-beta.19.apk",
   "changelog": [
-    "Phase-locked base-cadence pacing & zero-hole VSync scheduling: eliminated 22.2/11.1 ms VSync-hole stutter, reset stale SurfaceFlinger lead across refresh changes, and locked generated + real frames tightly to exact display VSync boundaries (POCO F5 verified: 30->90 FPS at 0.01 ms p95-p50 jitter / 88.8-89.6 FPS 1% low / 0 skipped frames; 60->120 FPS at 3.70 ms GPU time / 117.9-118.8 FPS 1% low).",
-    "Automatic display refresh-rate alignment + per-device Hz cap: automatically aligns panel refresh (60 / 90 / 120 / 144 / 165 / 180 / 240 Hz) to match target FPS and limits Refresh Rate Lock options strictly to each device's real hardware panel limits.",
-    "Fixed Refresh Watchdog fighting Auto-Align during mode switches (eliminating 90->120->90 refresh bounces with a refresh-only fast path and holdoff guard).",
-    "Closed-loop GPU Budget Governor & Auto Flow Scale (default ON, plus 25% ultra-fast tier): smoothly steps Flow Scale across 16-pixel aligned tiers (25% / 35% / 50% / 65% / 75% / 100%) with hysteresis, hard safety floor, and non-blocking 1-in-flight protection so base game FPS never collapses on low-end or hot GPUs.",
-    "Fixed Auto Flow Scale refusing to engage frame generation due to earliest-present VSync miss misattribution and transient menu-burst base-FPS ratcheting."
+    "OnePlus 15 / OxygenOS 15-16 & Android 14-16 restricted overlay fix: added Auto-Unlock via Engine right on Setup (granting ACCESS_RESTRICTED_SETTINGS + SYSTEM_ALERT_WINDOW across uid/package/user 0) plus OEM-specific manual unlock guidance.",
+    "Reliable update notifications for everyone: 4-tier fetch (raw GitHub, jsDelivr CDN, releases/latest redirect, GitHub API), high-priority Android update notification, one-time-per-release Update modal dialog, 4-hour background watcher, and Control Dock update pill.",
+    "120 Hz auto-align & ColorOS/One UI refresh-lock fixes: stopped down-locking 120 Hz panels to 60 Hz during 30 FPS screens, switched ColorOS/OxygenOS to High Refresh mode, and formatted One UI/ColorOS refresh keys as floats.",
+    "Mali, Dimensity & Adreno 6xx smoothness + POCO X7 Pro protection: Mali-G52/G57/G68/G76/G77/G78/G610(<=MC4) and Adreno <= 619 default to the lean 5-pass Vulkan 1.1 flow engine, with automatic runtime fallback from the 28-pass path whenever low-scale frame time exceeds budget, plus sustained overload auto-bypass.",
+    "Clamped GPU governor budget to panel refresh rate, hardened manual-mode catastrophic overload recovery, guarded VSync ring against mutex stalls, fixed outdated daemon auto-upgrade when disarmed, added external screen-recorder auto-pause/resume, and added 3.5 s game-launch debounce."
   ],
-  "prerelease": true
+  "prerelease": false
 }
