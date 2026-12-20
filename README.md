@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.28-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.29-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,8 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.28 update</b> — Fixes mid-match permanent Frame Generation shutoff after transient overload or thermal 60 Hz dips (automatic escalating recovery + high-Hz recovery probing), fixes swapchain acquire-timeout stutter on devices without display-timing extensions, and updates the in-app guide for all phone gaming overlays (SHA-256: <code>124b51a183900d0d6616052a19c78943611c695c587adec643fd69b4510284de</code>).</sub><br />
+  <sub><b>v1.0.0-beta.29 update</b> — Adds automatic chip &amp; phone OS compatibility detection with an animated Open Beta notice for devices not supported yet, daily (24 h) online update &amp; access verification via GitHub with signed anti-tamper protection and update grace deadlines, and preserves all Frame Generation stability, cooler, and overlay fixes (SHA-256: <code>a0126d402af0c77a9280228654489299ef10432dea9f5f755b0b06b774fb3d83</code>).</sub><br />
+  <sub><b>DAILY ONLINE CHECK-IN REQUIRED:</b> GameZ verifies access and checks for updates against GitHub every 24 hours (and after a phone reboot). An active internet connection and an official unmodified APK from this repo are required.</sub><br />
   <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Game Genie</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
@@ -298,7 +299,7 @@ Only what is strictly required, and the app walks you through each one on first 
 <details>
 <summary><b>13. What data does it collect — and is there any malware or hidden info-stealing code inside?</b></summary>
 
-Zero malware, zero spyware, and zero personal data collection. GameZ runs 100% locally on your device — it does not read messages, passwords, or private files, and never sends your personal information to any server. GameZ has no accounts, no activation keys, and no license locks: every feature is unlocked for everyone in the beta. Read the full [Privacy Policy](PRIVACY.md).
+Zero malware, zero spyware, and zero personal data collection. GameZ runs locally on your device — it does not read messages, passwords, or private files, and never sends personal information to any server. It checks GitHub once every 24 hours (and on reboot) solely to verify official app integrity and check for required updates. No accounts, no paid subscriptions, and no activation keys. Read the full [Privacy Policy](PRIVACY.md).
 
 </details>
 

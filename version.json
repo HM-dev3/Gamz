@@ -1,15 +1,15 @@
 {
-  "versionName": "1.0.0-beta.28",
-  "versionCode": 29,
-  "tag": "v1.0.0-beta.28",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.28",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.28/GameZ-v1.0.0-beta.28.apk",
+  "versionName": "1.0.0-beta.29",
+  "versionCode": 30,
+  "tag": "v1.0.0-beta.29",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.29",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.29/GameZ-v1.0.0-beta.29.apk",
   "changelog": [
-    "Fixed mid-match permanent Frame Generation shutoff with escalating auto-recovery and high-Hz recovery probing after thermal 60 Hz dips.",
-    "Fixed swapchain acquire-timeout stutter on devices without display-timing extensions (better backpressure and real-frame retry).",
-    "Updated in-app guide: turn OFF your phone gaming overlay (Game Turbo, Game Booster, Games Toolkit, Ultra Game Mode, Game Genie) and use a cooler for 2x/3x."
+    "Added automatic chip & phone OS compatibility detection with an animated Open Beta notice for devices not supported yet.",
+    "Added daily (24 h) GitHub online verification with remote update grace deadlines and countdown banners.",
+    "Added hardened Ed25519 signed policy verification, system-CA-only HTTPS, and native official-APK signature checks."
   ],
   "prerelease": false,
-  "policy": "v1|seq=1|enabled=1|leaseH=24|minCode=29|latestCode=29|deadline=0|issued=1797801253|msg=",
-  "policySig": "3f76643503a6a34003697c80f6fff2da437bdde98d25c2d1f1b28495c0a592269779b976b628fb57c1f07710d42e40c558baccf7d01a0df6876964e8325b1a05"
+  "policy": "v1|seq=2|enabled=1|leaseH=24|minCode=30|latestCode=30|deadline=0|issued=1797801464|msg=",
+  "policySig": "8a5c16117dbf7c82e5ceeb9febd281cd01c28f790ea830058f94c4e4c8c26a6d6bec1f02b946eb09c7ab39df5c99eb940ccf2ac81a035cde11f3383398ee990c"
 }

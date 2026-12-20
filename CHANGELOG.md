@@ -2,21 +2,24 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.28 (Open Beta) — 2026-12-21
+## v1.0.0-beta.29 (Open Beta) — 2026-12-21
 
-Automatic recovery from mid-match Frame Generation shutoffs, smoother fallback-timing swapchain pacing, and expanded phone gaming overlay guidance.
+Automatic chip & phone OS compatibility detection with an animated Open Beta notice, plus daily GitHub-verified access control, update deadlines, and hardened integrity protection.
 
 ### Highlights
-- **Fixed mid-match permanent Frame Generation shutoff (`#157`):** Transient overload bypass now auto-recovers with safe escalating backoff (`15 s → 45 s`, keeping `AUTO` safe and never thrashing), sustained healthy high-Hz operation resets refresh-watchdog counters, and thermal `60 Hz` dips periodically probe high-Hz recovery once temperatures cool.
-- **Fixed swapchain acquire-timeout stutter on fallback-timing devices (`#152`):** Devices without display-timing extensions now report backpressure accurately to the GPU budget governor, give real game frames extra acquire headroom, avoid stalling on uncalibrated timestamps, and retry a real frame once after a transient timeout instead of dropping it.
-- **Expanded in-app phone gaming overlay guidance:** Updated both the animated Cooler & Overlay guide and the Field Guide to cover **Game Turbo, Game Booster, Games Toolkit, Ultra Game Mode, Game Genie**, and floating widgets across all brands.
+- **Automatic Chip & Phone OS Compatibility Notice:** GameZ now automatically evaluates your SoC, GPU, Vulkan 1.1+ capabilities, architecture, and Android OS version. Devices that aren't compatible yet receive a clear, animated Open Beta notice showing detected chip/OS details, Check for Updates, Copy Device Report, and Lightweight Mode access while support expands in future updates.
+- **Daily Online Verification & Update Control:** GameZ verifies against GitHub every 24 hours (and after device reboot) to check for updates and support remote update grace deadlines with an in-app countdown.
+- **Hardened Official Release Integrity:** Added signed policy verification, system-CA-only HTTPS enforcement, anti-rollback clock anchoring, and native official-APK signature checks to protect users from tampered re-uploads.
 
 ### Release File
-- `GameZ-v1.0.0-beta.28.apk` (SHA-256: `124b51a183900d0d6616052a19c78943611c695c587adec643fd69b4510284de`)
+- `GameZ-v1.0.0-beta.29.apk` (SHA-256: `a0126d402af0c77a9280228654489299ef10432dea9f5f755b0b06b774fb3d83`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.28 — 2026-12-21
+- Fixed mid-match permanent Frame Generation shutoff (`#157`) with escalating auto-recovery and high-Hz recovery probing after thermal 60 Hz dips, fixed swapchain acquire-timeout stutter on fallback-timing devices (`#152`), and expanded in-app phone gaming overlay guidance.
 
 ### v1.0.0-beta.27 — 2026-12-21
 - Battery drain & thermal efficiency improvements (zero screen-off/background polling, faster static-frame GPU sleep, proactive warm-temperature `AUTO` Flow Scale capping), heavy AAA Vulkan pacing fixes, and interactive motion-graphic Cooler & Overlay Performance Guide.
