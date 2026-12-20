@@ -2,21 +2,27 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.30 (Open Beta) — 2026-12-21
+## v1.0.0-beta.31 (Open Beta) — 2026-12-21
 
-Major cross-vendor compatibility and smoothness update covering budget/mid-range Adreno, Mali, Exynos, Dimensity, and Infinix / Tecno (XOS / HiOS) devices.
+Major stability, compatibility, visual-quality, and black-screen fix release across flagship, mid-range, and budget Android 10–17 devices.
+
+> **Important:** All earlier beta versions have **24 hours (1 day)** to update to **v1.0.0-beta.31**. After the deadline, older versions will stop working until updated.
 
 ### Highlights
-- **Lighter Vulkan 1.1 Economy Mode:** Significantly lowers GPU workload on budget and mid-range devices (including Redmi Note 8 / Note 12 / Adreno 610, Galaxy M33 / Exynos 1280, Adreno 710, and Dimensity 7300) and automatically re-runs the first-launch hardware check.
-- **Display-Sync & Visual Quality Fixes:** Fixes black-screen blinking on Adreno 618/619/640 with a safety anti-blink guard, removes bright glow artifacts on Mali-G610, improves native capture fallback on more Android 16/17 devices, and improves 120 Hz overload recovery.
-- **Infinix / Tecno (XOS / HiOS) Reliability:** Improves engine persistence when switching from Wi-Fi to mobile data, adds XOS/HiOS refresh-rate locking support, and improves coexistence with XArena / Game Mode and Smart Panel.
+- **Flagship Stability & Smoothness (incl. POCO F7):** Fixed unnecessary mid-match quality rebuilds and thermal hitching on high-refresh devices so `2×` and `3×` pacing stays locked and cool.
+- **OnePlus 9R & Adreno 6xx / OxygenOS Black-Screen Fixes:** Added safer synchronization on Adreno 6xx and Vulkan 1.1 devices, improved translucent overlay handling on OxygenOS / ColorOS, and added automatic 4-stage capture fallback for zero-frame or dark-frame recovery.
+- **Motorola, Helio G99 Ultra & Redmi Note 13 / Note 12 Support:** Added Motorola (`Hello UI` / `MyUX` / `Moto Gametime`) refresh-rate and overlay coexistence support, unlocked lighter Economy Mode for Helio G99 Ultra and Adreno 610 (Redmi Note 13 4G / Note 12), and improved passthrough recovery on mid-range 120 Hz phones.
+- **Faster Engine & Refreshed Dialogs:** Faster, cooler frame generation with sharper edges, lower power draw, and redesigned minimalist Obsidian/Pearl/Burgundy checklist and notice dialogs with a pinned bottom confirmation button.
 
 ### Release File
-- `GameZ-v1.0.0-beta.30.apk` (SHA-256: `4322661493c35df51ac2f724ebfbb029d296fe67f6e37e847a73fc05196edccc`)
+- `GameZ-v1.0.0-beta.31.apk` (SHA-256: `5bb209b6a622fb67ff2402f68c152f48a7637752ce44bdddd7d9698804b0470f`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.30 (Open Beta) — 2026-12-21
+- Lighter Vulkan 1.1 Economy Mode for budget and mid-range Adreno, Mali, Exynos, and Dimensity chips, Adreno 618/619/640 anti-blink & Mali-G610 fixes, improved Android 16/17 capture fallback, and Infinix / Tecno (XOS / HiOS) stability & XArena coexistence fixes.
 
 ### v1.0.0-beta.29 (Open Beta) — 2026-12-21
 - Added automatic chip & phone OS compatibility detection with an animated Open Beta notice, daily (24 h) GitHub online verification with remote update grace deadlines, and hardened Ed25519 signed policy & official-APK integrity checks.

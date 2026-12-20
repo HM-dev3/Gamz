@@ -28,12 +28,12 @@ On first launch, GameZ checks your device's real-world graphics performance and 
 
 ## Mid-Range & Economy Mode
 
-- Supported mid-range and budget GPUs — including **Adreno 710, Adreno 619, Adreno 610, Mali-G57 / G68 / G77 / G78 / G610 / G615**, and chips such as **Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888**, **Exynos 1280**, **Dimensity 700 / 7050 / 7200 / 7300**, **Helio G85 / G99**, and **Google Tensor** — automatically switch into GameZ's lighter Economy Mode when needed.
+- Supported mid-range and budget GPUs — including **Adreno 710, Adreno 619, Adreno 610, Mali-G57 / G68 / G77 / G78 / G610 / G615**, and chips such as **Snapdragon 680 / 685 / 695 / 720G / 778G / 865 / 870 / 888**, **Exynos 1280**, **Dimensity 700 / 7050 / 7200 / 7300**, **Helio G85 / G99 / G99 Ultra**, and **Google Tensor** — automatically switch into GameZ's lighter Economy Mode when needed.
 - **Recommended settings:** leave **Flow Scale on `AUTO`** (or `20%–35%` Economy Mode), `2×` multiplier (`30 → 60` on 60 Hz panels), and `0%` Sharpness.
 
 ## Recommended Setup for Best Thermals & Smoothness
 
-- **Turn OFF your phone's built-in gaming overlay:** Disable **Game Turbo** (POCO / Xiaomi / Redmi), **Game Booster** (Samsung), **Games Toolkit** (OnePlus / realme / OPPO), **Ultra Game Mode** (vivo / iQOO), **Game Genie** (ASUS), **XArena / Game Mode** (Infinix / Tecno), built-in FPS counters, chat bubbles, and other floating boosters before playing. Competing overlays fight GameZ while it generates frames and can cause stutter, flicker, or FPS drops.
+- **Turn OFF your phone's built-in gaming overlay:** Disable **Game Turbo** (POCO / Xiaomi / Redmi), **Game Booster** (Samsung), **Games Toolkit** (OnePlus / realme / OPPO), **Ultra Game Mode** (vivo / iQOO), **Moto Gametime** (Motorola), **Game Genie** (ASUS), **XArena / Game Mode** (Infinix / Tecno), built-in FPS counters, chat bubbles, and other floating boosters before playing. Competing overlays fight GameZ while it generates frames and can cause stutter, flicker, or FPS drops.
 - **Use a phone cooler during Frame Generation:** Higher FPS (`2×` / `3×`) drives extra GPU and display throughput, which naturally increases battery drain and heat. Pairing GameZ with an active phone cooler prevents thermal throttling, protects battery health, and holds boosted FPS steady.
 - **Keep Flow Scale on `AUTO`:** GameZ automatically eases Flow Scale down when your phone warms up and steps back up once temperatures cool.
 

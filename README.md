@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.30-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.31-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,12 +28,12 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.30 update</b> — Lighter Vulkan 1.1 Economy Mode for budget &amp; mid-range Adreno / Mali / Exynos / Dimensity chips with automatic hardware re-check, Adreno 618/619/640 anti-blink &amp; Mali-G610 visual fixes, improved Android 16/17 capture fallback, 120 Hz recovery improvements, and Infinix / Tecno (XOS / HiOS) stability &amp; XArena coexistence fixes (SHA-256: <code>4322661493c35df51ac2f724ebfbb029d296fe67f6e37e847a73fc05196edccc</code>).</sub><br />
+  <sub><b>v1.0.0-beta.31 update</b> — Flagship stability &amp; pacing fixes (incl. POCO F7), OnePlus 9R &amp; Adreno 6xx / OxygenOS black-screen fixes with 4-stage capture fallback, Motorola (Hello UI / Moto Gametime), Helio G99 Ultra &amp; Redmi Note 13 / Note 12 (Adreno 610) Economy Mode support, faster/cooler engine, and redesigned checklist dialogs (SHA-256: <code>5bb209b6a622fb67ff2402f68c152f48a7637752ce44bdddd7d9698804b0470f</code>). <b>Mandatory update within 24 hours:</b> older beta builds stop working after the 1-day grace period.</sub><br />
   <sub><b>DAILY ONLINE CHECK-IN REQUIRED:</b> GameZ verifies access and checks for updates against GitHub every 24 hours (and after a phone reboot). An active internet connection and an official unmodified APK from this repo are required.</sub><br />
-  <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Game Genie</b>, <b>XArena / Game Mode</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
+  <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Moto Gametime</b>, <b>Game Genie</b>, <b>XArena / Game Mode</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
-  <b>ECONOMY 20%–35% MODE</b> — Adreno 710 / 619 / 610 · Mali-G57 / G68 / G77 / G78 / G610 / G615 · Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888 · Exynos 1280 · Dimensity 700 / 7050 / 7200 / 7300 · Helio G85 / G99 · Google Tensor<br />
+  <b>ECONOMY 20%–35% MODE</b> — Adreno 710 / 619 / 610 · Mali-G57 / G68 / G77 / G78 / G610 / G615 · Snapdragon 680 / 685 / 695 / 720G / 778G / 865 / 870 / 888 · Exynos 1280 · Dimensity 700 / 7050 / 7200 / 7300 · Helio G85 / G99 / G99 Ultra · Google Tensor<br />
   <b>LIGHTWEIGHT PERFORMANCE MODE</b> — Unlocks Deep Booster, Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Vault on ultra-low-end devices · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
 </p>
 
