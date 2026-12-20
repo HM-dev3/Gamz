@@ -2,6 +2,23 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.18 (Open Beta) — 2026-12-20
+
+Major real-time frame-pacing stability, Auto Flow Scale GPU Budget Governor, dynamic per-device Hz alignment, and zero-flicker 16-px Flow Scale overhaul.
+
+### Fixed & Improved
+- **Zero-hole VSync scheduling & phase-locked cadence:** Replaced single-frame dt pacing with a median-filtered PLL base-cadence estimator, added `compute_next_cycle_anchors` to eliminate self-sustaining `22.2/11.1 ms` VSync holes and frame collisions, tracked per-tick arrival timestamps for accurate latency reporting, and reset SurfaceFlinger presentation lead on refresh-rate switches.
+- **Auto-Align vs Refresh Watchdog conflict:** Ordered auto-align ahead of watchdog checks, added a holdoff guard during pending alignment transitions, and added a `refreshOnly` override fast path so switching `2× ↔ 3×` smoothly aligns refresh without a `90 → 120 → 90` bounce.
+- **Dynamic per-device Refresh Rate Lock (60–240 Hz):** Automatically detects panel modes (`60 / 90 / 120 / 144 / 165 / 180 / 240 Hz`), displays only rates your screen supports, and auto-aligns panel Hz to `targetOutputFps` (`90 Hz` for `30×3×`, `120 Hz` for `60×2×`).
+- **Auto Flow Scale & GPU Budget Governor (`AUTO / 25%–100%`):** Fixed two bugs that disabled Frame Gen in `AUTO` mode (`earliest_present_time` VSync miss misattribution and transient high-Hz menu FPS ratcheting), added ultra-fast `25%` tier with strict 16-pixel aligned pyramid dimensions across all 6 tiers (`592×256` to `2400×1072` at 2400×1080), monotonic hysteresis step-down / 4 s clean recovery, hard `capK` safety floor, and strict 1-in-flight non-blocking intermediate drops (`GPU CAP`).
+- **Closed-loop presentation timing:** Added `VK_EXT_present_timing` + `VK_KHR_present_id2` support with `VK_GOOGLE_display_timing` and `AChoreographer` fallbacks, plus live `VkQueryPool` GPU timestamp feedback and `mediump` RCAS tuning.
+
+### Verified on POCO F5 (Snapdragon 7+ Gen 2, 2400×1080)
+- **30 × 3× (90 FPS, 60 s active pan):** `base` 29.90 / 30.0 med, `out` 89.66 / 90.0 med (`fps500` 90.19), `1% low` 88.78 med / 89.59 max, `presentDt p95−p50` 0.01 ms med / 0.13 ms max, `0` skipped frames, `0.0%` missed VSyncs, `gdPerCapture == 1.00`, `90 Hz` locked.
+- **60 × 2× (120 FPS, 60 s active pan):** `base` 60.02 / 60.0 med, `out` 119.61 / 120.0 med (`fps500` 119.71), `1% low` 117.89 med / 118.81 max, `gpuTimeMs` 3.70 ms med, `presentDt p95−p50` 0.03 ms med / 0.09 ms max, `0` skipped frames, `120 Hz` locked.
+- **Flow Scale sweep (`25%→35%→50%→65%→75%→100%→50%`):** 6 atomic rebuilds, all 16-px aligned, `luma == 1.0`, `inFlight <= 1`, `0` Vulkan errors.
+- **Overload Governor & Zero-Window pause/resume:** Smooth step-down (`0.35→0.25`, `capK 3→2→1`) and clean recovery; manual `100%` overload dropped 137 intermediate frames with `inFlight <= 1` while holding `30 FPS` base; `0` overlay windows on Notification Shade & Home with instant resume (`3` windows); `26/26` on-device Rust GPU & cross-vendor fallback self-tests passed.
+
 ## v1.0.0-beta.17 (Open Beta) — 2026-12-20
 
 Always-visible right-edge overlay beacon, cleaner Control Dock layout, and vertical beacon drag fix.

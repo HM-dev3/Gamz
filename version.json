@@ -1,14 +1,15 @@
 {
-  "versionName": "1.0.0-beta.17",
-  "versionCode": 18,
-  "tag": "v1.0.0-beta.17",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.17",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.17/GameZ-v1.0.0-beta.17.apk",
+  "versionName": "1.0.0-beta.18",
+  "versionCode": 19,
+  "tag": "v1.0.0-beta.18",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.18",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.18/GameZ-v1.0.0-beta.18.apk",
   "changelog": [
-    "Fixed the right-edge overlay button (Edge Beacon) being visually buried behind the fullscreen frame-generation compositor: enforced strict WindowManager Z-order so Edge Beacon, Metrics HUD, Crosshair, and Control Dock always remain on top across all attach, resume, and retry paths.",
-    "Upgraded Edge Beacon visibility and ergonomics: crisp matte obsidian pill with contrasting border, unclipped Deep Burgundy accent bar, inward Pearl White chevron, removed software saveLayerAlpha overhead, and fixed vertical drag tracking.",
-    "Removed the intrusive middle high-FPS hint banner from both the in-game Control Dock and the Engine tab so all controls fit cleanly without clutter or clipping.",
-    "Includes all v1.0.0-beta.16 fixes: zero-flicker Vulkan sync (pre-rotation fix, AHB queue-ownership barriers, WAR/WAW compute barriers, NaN/Inf shader guards, runtime FP16->FP32 fallback), 1-VSYNC lower-latency pacing, overload cooldown backoff, narrow non-dimming Control Dock, oriented HUD bounds with 450 ms drag lock + RESET POS, and cross-OEM refresh/pairing hardening."
+    "Phase-locked base-cadence pacing & zero-hole VSync scheduling: eliminated 22.2/11.1 ms VSync-hole stutter, reset stale SurfaceFlinger lead across refresh changes, and locked generated + real frames tightly to exact display VSync boundaries (POCO F5 verified: 30->90 FPS at 0.01 ms p95-p50 jitter / 88.8-89.6 FPS 1% low / 0 skipped frames; 60->120 FPS at 3.70 ms GPU time / 117.9-118.8 FPS 1% low).",
+    "Automatic display refresh-rate alignment + per-device Hz cap: automatically aligns panel refresh (60 / 90 / 120 / 144 / 165 / 180 / 240 Hz) to match target FPS and limits Refresh Rate Lock options strictly to each device's real hardware panel limits.",
+    "Fixed Refresh Watchdog fighting Auto-Align during mode switches (eliminating 90->120->90 refresh bounces with a refresh-only fast path and holdoff guard).",
+    "Closed-loop GPU Budget Governor & Auto Flow Scale (default ON, plus 25% ultra-fast tier): smoothly steps Flow Scale across 16-pixel aligned tiers (25% / 35% / 50% / 65% / 75% / 100%) with hysteresis, hard safety floor, and non-blocking 1-in-flight protection so base game FPS never collapses on low-end or hot GPUs.",
+    "Fixed Auto Flow Scale refusing to engage frame generation due to earliest-present VSync miss misattribution and transient menu-burst base-FPS ratcheting."
   ],
   "prerelease": true
 }
