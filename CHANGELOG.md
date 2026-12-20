@@ -2,25 +2,26 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.22 (Open Beta) — 2026-12-20
+## v1.0.0-beta.23 (Open Beta) — 2026-12-20
 
-Major high-refresh `3×` Frame Generation reliability upgrade, critical stability fixes, OnePlus / OxygenOS 17 fixes, and smoother Metrics HUD interaction.
+Automatic mid-range performance tuning upgrade, safer low-end defaults, smoother background engine upgrades, and fewer capture prompts.
 
 ### Highlights
-- **Smoother, faster, more consistent `3×` Frame Generation** on high-refresh 120 / 144 / 165 Hz displays.
-- **Fixed a major stability crash** affecting newer Android versions and flagship devices.
-- **Fixed flagship GPU auto-detection** so top-tier devices always run at full native performance.
-- **Fixed OnePlus / OxygenOS 17** 60 Hz game lock, overlay transparency, and clean refresh-rate restoration on exit.
-- **Smoother Metrics HUD dragging** with responsive touch control and no accidental drift or jump-back.
-- **Improved slow-pan consistency and thermal stability** across long gaming sessions.
-- Includes full **Android 10+** support, **Economy Mode (`20%–35%`)**, and **Lightweight Performance Mode**.
+- **Faster automatic mode selection** for mid-range Mali and Adreno GPUs (including Dimensity 7000-series and Adreno 710 phones), automatically picking the lightest smooth path on first run.
+- **Smoother mid-range & economy defaults** — default Sharpness now starts at `0%` on mid-range and entry-level tiers and eases off automatically under heavy load to keep frame pacing steady.
+- **Fixed recurring screen-capture prompts** that could stick after an earlier crash.
+- **More reliable in-place background engine upgrades** and cleaner capture handoff during resume/pause.
+- Includes all `beta.22` high-refresh **`3×`** stability, OnePlus / OxygenOS 17, Metrics HUD drag, Android 10+, and crash fixes.
 
 ### Release File
-- `GameZ-v1.0.0-beta.22.apk` (SHA-256: `76eb1299161bcbe7503d154e8a577c7fd96803a96f67fa269890f627465e9fa2`)
+- `GameZ-v1.0.0-beta.23.apk` (SHA-256: `69870020651d0330f79663203115087d0ec2a0ac05b8fae9300a9cb157ae394c`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.22 — 2026-12-20
+- Major high-refresh **`3×` Frame Generation** reliability upgrade for 120 / 144 / 165 Hz displays, critical stability crash fixes on modern Android & flagship devices, flagship GPU auto-detection fix, **OnePlus / OxygenOS 17** 60 Hz lock & overlay opacity fixes, smoother **Metrics HUD dragging**, and improved slow-pan & thermal stability.
 
 ### v1.0.0-beta.21 — 2026-12-20
 - Expanded support down to **Android 10+** with a dedicated Android 10 activation path (Shizuku, one-line PC USB ADB, or optional Root).

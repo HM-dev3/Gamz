@@ -1,13 +1,13 @@
 {
-  "versionName": "1.0.0-beta.22",
-  "versionCode": 23,
-  "tag": "v1.0.0-beta.22",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.22",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.22/GameZ-v1.0.0-beta.22.apk",
+  "versionName": "1.0.0-beta.23",
+  "versionCode": 24,
+  "tag": "v1.0.0-beta.23",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.23",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.23/GameZ-v1.0.0-beta.23.apk",
   "changelog": [
-    "Major 3x Frame Generation reliability & speed upgrade for 120/144/165 Hz displays with smoother, more consistent pacing.",
-    "Fixed a critical stability crash on modern Android builds, flagship GPU auto-detection, and OnePlus / OxygenOS 17 refresh-rate & overlay issues.",
-    "Smoother Metrics HUD dragging, improved thermal stability & slow-pan consistency, plus full Android 10+ support."
+    "Faster automatic mode selection for mid-range Mali & Adreno GPUs with smoother default settings and overload handling.",
+    "Fixed recurring screen-capture prompts after crashes, improved background engine upgrades, and safer capture resume handling.",
+    "Includes all high-refresh 3x stability (120/144/165 Hz), OnePlus / OxygenOS 17, Metrics HUD drag, Android 10+, and crash fixes."
   ],
   "prerelease": false
 }
