@@ -2,21 +2,24 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.29 (Open Beta) — 2026-12-21
+## v1.0.0-beta.30 (Open Beta) — 2026-12-21
 
-Automatic chip & phone OS compatibility detection with an animated Open Beta notice, plus daily GitHub-verified access control, update deadlines, and hardened integrity protection.
+Major cross-vendor compatibility and smoothness update covering budget/mid-range Adreno, Mali, Exynos, Dimensity, and Infinix / Tecno (XOS / HiOS) devices.
 
 ### Highlights
-- **Automatic Chip & Phone OS Compatibility Notice:** GameZ now automatically evaluates your SoC, GPU, Vulkan 1.1+ capabilities, architecture, and Android OS version. Devices that aren't compatible yet receive a clear, animated Open Beta notice showing detected chip/OS details, Check for Updates, Copy Device Report, and Lightweight Mode access while support expands in future updates.
-- **Daily Online Verification & Update Control:** GameZ verifies against GitHub every 24 hours (and after device reboot) to check for updates and support remote update grace deadlines with an in-app countdown.
-- **Hardened Official Release Integrity:** Added signed policy verification, system-CA-only HTTPS enforcement, anti-rollback clock anchoring, and native official-APK signature checks to protect users from tampered re-uploads.
+- **Lighter Vulkan 1.1 Economy Mode:** Significantly lowers GPU workload on budget and mid-range devices (including Redmi Note 8 / Note 12 / Adreno 610, Galaxy M33 / Exynos 1280, Adreno 710, and Dimensity 7300) and automatically re-runs the first-launch hardware check.
+- **Display-Sync & Visual Quality Fixes:** Fixes black-screen blinking on Adreno 618/619/640 with a safety anti-blink guard, removes bright glow artifacts on Mali-G610, improves native capture fallback on more Android 16/17 devices, and improves 120 Hz overload recovery.
+- **Infinix / Tecno (XOS / HiOS) Reliability:** Improves engine persistence when switching from Wi-Fi to mobile data, adds XOS/HiOS refresh-rate locking support, and improves coexistence with XArena / Game Mode and Smart Panel.
 
 ### Release File
-- `GameZ-v1.0.0-beta.29.apk` (SHA-256: `a0126d402af0c77a9280228654489299ef10432dea9f5f755b0b06b774fb3d83`)
+- `GameZ-v1.0.0-beta.30.apk` (SHA-256: `4322661493c35df51ac2f724ebfbb029d296fe67f6e37e847a73fc05196edccc`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.29 (Open Beta) — 2026-12-21
+- Added automatic chip & phone OS compatibility detection with an animated Open Beta notice, daily (24 h) GitHub online verification with remote update grace deadlines, and hardened Ed25519 signed policy & official-APK integrity checks.
 
 ### v1.0.0-beta.28 — 2026-12-21
 - Fixed mid-match permanent Frame Generation shutoff (`#157`) with escalating auto-recovery and high-Hz recovery probing after thermal 60 Hz dips, fixed swapchain acquire-timeout stutter on fallback-timing devices (`#152`), and expanded in-app phone gaming overlay guidance.
