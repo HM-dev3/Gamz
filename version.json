@@ -1,13 +1,13 @@
 {
-  "versionName": "1.0.0-beta.23",
-  "versionCode": 24,
-  "tag": "v1.0.0-beta.23",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.23",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.23/GameZ-v1.0.0-beta.23.apk",
+  "versionName": "1.0.0-beta.24",
+  "versionCode": 25,
+  "tag": "v1.0.0-beta.24",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.24",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.24/GameZ-v1.0.0-beta.24.apk",
   "changelog": [
-    "Faster automatic mode selection for mid-range Mali & Adreno GPUs with smoother default settings and overload handling.",
-    "Fixed recurring screen-capture prompts after crashes, improved background engine upgrades, and safer capture resume handling.",
-    "Includes all high-refresh 3x stability (120/144/165 Hz), OnePlus / OxygenOS 17, Metrics HUD drag, Android 10+, and crash fixes."
+    "Fixed an overload loop on high-refresh 90-165 Hz devices (including POCO X7 Pro / Dimensity 8400) that could cut native FPS below baseline.",
+    "Added automatic native-FPS passthrough bypass when a game already runs close to your display's max refresh rate.",
+    "Improved high-resolution Mali stability and stopped repeated overload ping-ponging under heavy manual Flow Scale settings."
   ],
   "prerelease": false
 }

@@ -2,23 +2,25 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.23 (Open Beta) — 2026-12-20
+## v1.0.0-beta.24 (Open Beta) — 2026-12-20
 
-Automatic mid-range performance tuning upgrade, safer low-end defaults, smoother background engine upgrades, and fewer capture prompts.
+High-refresh overload stability fix, automatic native-FPS passthrough bypass, and smoother high-resolution Mali performance.
 
 ### Highlights
-- **Faster automatic mode selection** for mid-range Mali and Adreno GPUs (including Dimensity 7000-series and Adreno 710 phones), automatically picking the lightest smooth path on first run.
-- **Smoother mid-range & economy defaults** — default Sharpness now starts at `0%` on mid-range and entry-level tiers and eases off automatically under heavy load to keep frame pacing steady.
-- **Fixed recurring screen-capture prompts** that could stick after an earlier crash.
-- **More reliable in-place background engine upgrades** and cleaner capture handoff during resume/pause.
-- Includes all `beta.22` high-refresh **`3×`** stability, OnePlus / OxygenOS 17, Metrics HUD drag, Android 10+, and crash fixes.
+- **Fixed an overload loop on high-refresh 90–165 Hz devices** (including POCO X7 Pro / Dimensity 8400) that could cut native FPS below baseline.
+- **Added automatic native-FPS passthrough bypass** when a game is already running close to your display's maximum refresh rate (with clear in-dock guidance).
+- **Improved high-resolution Mali stability** and prevented repeated overload ping-ponging under heavy manual Flow Scale settings.
+- Includes all `beta.23` and `beta.22` Android 10+, mid-range auto-selection, high-refresh **`3×`**, OnePlus / OxygenOS 17, Metrics HUD drag, and crash fixes.
 
 ### Release File
-- `GameZ-v1.0.0-beta.23.apk` (SHA-256: `69870020651d0330f79663203115087d0ec2a0ac05b8fae9300a9cb157ae394c`)
+- `GameZ-v1.0.0-beta.24.apk` (SHA-256: `7ae53dddbd9b0ccf8820663e5298b79aea593ffe81544a101797a355a9984f39`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.23 — 2026-12-20
+- Faster automatic mode selection for mid-range Mali & Adreno GPUs, smoother mid-range defaults & overload handling, fixed recurring screen-capture prompts after crashes, and improved background engine upgrades.
 
 ### v1.0.0-beta.22 — 2026-12-20
 - Major high-refresh **`3×` Frame Generation** reliability upgrade for 120 / 144 / 165 Hz displays, critical stability crash fixes on modern Android & flagship devices, flagship GPU auto-detection fix, **OnePlus / OxygenOS 17** 60 Hz lock & overlay opacity fixes, smoother **Metrics HUD dragging**, and improved slow-pan & thermal stability.
