@@ -44,7 +44,11 @@ Like PC frame generation, interpolating between two real frames introduces a sma
 
 ### 10. Will it cause battery drain or overheating?
 
-GameZ is lightweight and auto-pauses to **0% GPU usage** the instant you swipe home or pull down notifications. In many games, running 30/60 FPS + Z-FG keeps your phone cooler than brute-forcing unlocked max FPS, and lowering Flow Scale (`20%–50%`) keeps thermals and battery life tightly under control.
+Generating higher FPS (`2×` / `3×`) makes your GPU and display do more work, so it naturally uses **more battery and produces more heat** than running at a lower frame rate. Starting in `v1.0.0-beta.27`, GameZ eliminates background and screen-off polling, sleeps static screens faster, auto-pauses to **0% GPU usage** when you leave a game or open notifications, and proactively eases `AUTO` Flow Scale down when your phone warms up. For long `2×` / `3×` sessions, **use a phone cooler** to prevent thermal throttling, protect battery health, and hold peak FPS steady.
+
+### 10b. Should I turn off Game Turbo or other floating overlays?
+
+Yes! Disable **Game Turbo** (POCO / Xiaomi / Redmi), built-in FPS counters, chat bubbles, and any other floating overlays before launching a game with GameZ. Competing overlays interfere while GameZ generates frames and can cause stutter, flicker, or FPS drops below native.
 
 ### 11. Can GameZ get you banned in BGMI, PUBG, or other competitive games?
 

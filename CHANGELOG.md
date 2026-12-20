@@ -2,22 +2,26 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.25 (Open Beta) — 2026-12-21
+## v1.0.0-beta.27 (Open Beta) — 2026-12-21
 
-Higher Mali & high-refresh efficiency, faster automatic lightweight-mode fallback, and smarter overload bypass handling.
+Major battery drain & thermal efficiency improvements, heavy AAA game pacing fixes, and an interactive motion-graphic Cooler & Overlay performance guide.
 
 ### Highlights
-- **Improved high-refresh & Mali GPU frame-delivery efficiency** with lower overlay overhead and smoother frame pacing.
-- **Faster automatic fallback to lightweight frame-generation mode** on mid-range & high-resolution GPUs before FPS drops occur.
-- **Smarter overload bypass detection** and cleaner capture-surface detachment when paused or bypassed.
-- **Important for POCO / Xiaomi / Redmi users:** Turn **OFF Game Turbo** (in *Security → Game Turbo → Settings*, or remove your game from Game Turbo) to use GameZ smoothly without Game Turbo cutting FPS.
+- **Lower battery drain & heat without losing stability:** Eliminated background app polling, stopped screen-off wakeups/polling, throttled idle overlay loops when paused, cut unnecessary high-refresh callbacks when Frame Generation is off, and sped up static-frame GPU sleep on lobbies, pause screens, and menus.
+- **Proactive warm-temperature `AUTO` tuning:** When a device warms up, `AUTO` Flow Scale smoothly steps down with clean hysteresis to reduce sustained wattage and heat while protecting base FPS and recovering automatically once cool.
+- **Heavy AAA Vulkan game pacing fixes:** Smoother frame scheduling and GPU queue prioritization (plus verified support for heavy titles such as *Hitman: Absolution*), cleaner `below-native` FPS protection, and improved mid-range defaults.
+- **Interactive Motion-Graphic Performance Guide:** Animated visual walkthrough shown on setup and whenever launching or arming Frame Generation, explaining **why** a phone cooler helps and reminding players to disable competing overlays.
+- **Important player tips:** Turn **OFF other screen overlays** (Game Turbo, built-in FPS counters, chat bubbles, floating widgets) so they don't conflict while GameZ generates frames. Use a **phone cooler** during Frame Generation because higher FPS means more GPU/display work, battery drain, and heat.
 
 ### Release File
-- `GameZ-v1.0.0-beta.25.apk` (SHA-256: `769f6b2e9400bf037256ac0a1bcb66a3f4a44d51866f6d2e9fb08eb6c3d29925`)
+- `GameZ-v1.0.0-beta.27.apk` (SHA-256: `080fd6c0521b648a35e9fbc36467b127cbefdddfc5c21964fdd98099f61649e9`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.25 — 2026-12-21
+- Improved high-refresh & Mali GPU frame-delivery efficiency, faster automatic fallback to lightweight mode, smarter overload bypass handling, and POCO/Xiaomi/Redmi Game Turbo OFF guidance.
 
 ### v1.0.0-beta.24 — 2026-12-20
 - Fixed an overload loop on high-refresh 90–165 Hz devices (including POCO X7 Pro / Dimensity 8400) that could cut native FPS below baseline, added automatic native-FPS passthrough when a game already runs near max refresh rate, and improved high-resolution Mali stability.

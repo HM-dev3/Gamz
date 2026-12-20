@@ -1,13 +1,14 @@
 {
-  "versionName": "1.0.0-beta.25",
-  "versionCode": 26,
-  "tag": "v1.0.0-beta.25",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.25",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.25/GameZ-v1.0.0-beta.25.apk",
+  "versionName": "1.0.0-beta.27",
+  "versionCode": 28,
+  "tag": "v1.0.0-beta.27",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.27",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.27/GameZ-v1.0.0-beta.27.apk",
   "changelog": [
-    "Improved Mali and high-refresh GPU efficiency with lower overlay overhead and smoother frame pacing.",
-    "Faster automatic fallback to lightweight frame generation mode and smarter overload bypass on high-resolution devices.",
-    "IMPORTANT for POCO / Xiaomi / Redmi users: turn OFF Game Turbo to use GameZ without FPS drops."
+    "Major battery & thermal optimizations: zero screen-off/background polling, faster static-frame GPU sleep, and proactive warm-temp AUTO Flow Scale tuning.",
+    "Heavy AAA Vulkan game pacing fixes (including Hitman: Absolution) and a new animated Cooler & Overlay Performance Guide.",
+    "Tip: turn OFF Game Turbo & other floating overlays before playing so they do not conflict during frame generation.",
+    "Tip: use a phone cooler with Frame Generation — higher FPS increases GPU/display load, battery drain, and heat."
   ],
   "prerelease": false
 }
