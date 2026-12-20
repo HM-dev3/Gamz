@@ -1,13 +1,13 @@
 {
-  "versionName": "1.0.0-beta.20",
-  "versionCode": 21,
-  "tag": "v1.0.0-beta.20",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.20",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.20/GameZ-v1.0.0-beta.20.apk",
+  "versionName": "1.0.0-beta.21",
+  "versionCode": 22,
+  "tag": "v1.0.0-beta.21",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.21",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.21/GameZ-v1.0.0-beta.21.apk",
   "changelog": [
-    "Root-cause fix for \"Display over other apps: Not allowed\" on OnePlus 15 (OxygenOS 17 / Android 17) and Android 14–17 sideloaded installs: the companion daemon now calls IEnhancedConfirmationManager (setClearRestrictionAllowed + clearRestriction) to clear ACCESS_RESTRICTED_SETTINGS directly via system_server — works even when OnePlus/OPPO/realme Permission Monitoring blocks cmd appops.",
-    "Above-the-fold Setup card polish: tightened Display Over Other Apps card copy so both Auto-Unlock via Engine and Open App Info sit cleanly above the fold on all screen sizes, with automatic jump to Android's unlocked toggle and a green '\"Not allowed\" lock cleared!' status confirmation.",
-    "Updated dashboard overlay fallback guidance to match the unlocked single-tap toggle flow and hardened PID parsing in the daemon launch command to eliminate shell warnings."
+    "Android 10+ (minSdk 29) universal engine upgrade with native NDK AImageReader capture, VK_KHR_external_semaphore_fd sync-fence import + safe poll() fallback, and a dedicated Android 10 activation path (Shizuku / 1-line PC USB ADB / optional Root).",
+    "Fence-ready capture timing + imminent-frame yield eliminates dropped intermediate frames: verified 30x3x at 90 FPS (1% low 88.83, skippedGen=0, 0.02 ms jitter) and 60x2x at 120 FPS (1% low 117.23, skippedGen=0, 0.03 ms jitter) on POCO F5.",
+    "New 20% Economy Flow Scale (20%-100% + AUTO in a 2x4 grid), first-run 4-tier native GPU probe, Zero-FG Performance Mode for ultra-low-end devices, scene-cut & 18-frame debounced static-frame guard, RCAS NaN/Inf clamping, and One UI fixed-high refresh-rate locking."
   ],
   "prerelease": false
 }

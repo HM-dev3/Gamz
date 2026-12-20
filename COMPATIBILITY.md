@@ -2,7 +2,18 @@
 
 ## Minimum Requirements
 
-- **Android 13 or higher (64-bit)** · **Zero Root needed**
+- **Android 10 or higher (API 29, 64-bit arm64-v8a)** · **Vulkan 1.1+ GPU** · **Zero Root needed**
+- **Android 11–17 activation:** Built-in Wireless Debugging, Shizuku, or PC ADB.
+- **Android 10 (API 29) activation:** One-tap Shizuku detection, copyable 1-line PC USB ADB / `adb tcpip 5555` command, or optional Root (`su`) if present.
+
+## Automatic First-Run 4-Tier GPU Probe
+
+On first launch, GameZ benchmarks your actual GPU execution time (`VkQueryPool` timestamps) and automatically selects the optimal engine tier:
+
+1. **Flagship** — High-headroom FP16 pipeline, full `2×` / `3×` / Custom multipliers, `50%–100%` Flow Scale.
+2. **Upper-Mid** — FP16 pipeline with `AUTO` Flow Scale governor (`35%–50%` typical, scaling dynamically under thermal load).
+3. **Mid-Low (Vulkan 1.1 Flow Backend · Economy 20%–35%)** — Lean 5-pass Vulkan 1.1 optical-flow compute backend targeting smooth `30 → 60` (`2×`) within a 16.67 ms GPU budget.
+4. **Ultra-Low (Zero-FG Performance Mode)** — Honest hardware notice with zero crashes or lag; unlocks the full lightweight gaming suite (**Deep Booster, &lt;1 ms single-pass Spatial Sharpness + HDR Vibrance, Refresh-Rate Lock, Metrics HUD, Tactical Crosshair, Focus Shield, and Private Game Vault**).
 
 ## Fully Supported & Recommended Now
 
@@ -15,22 +26,17 @@
 ### Samsung Exynos (Xclipse GPU)
 - Newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+)
 
-## Experimental (Built-In Open-Source Vulkan 1.1 Flow Backend)
+## Vulkan 1.1 Flow Backend · Economy 20%–35% Mode
 
-- Vulkan 1.1 GPUs such as **Adreno 710, Adreno 619, Adreno 610, and Mali-G77 MC9** now run GameZ's built-in MIT open-source Vulkan 1.1 optical-flow compute backend automatically.
-- **Recommended settings on Vulkan 1.1 GPUs:** start at `2×` multiplier, `25%–35%` Flow Scale (`Adreno 610` defaults to `25%`), and `0%` Sharpness. On `60 Hz` displays, max output is `60 FPS` (`30 → 60`).
-- Mid-range / older 64-bit Snapdragon (e.g., 778G, 865, 870, 888)
-- Older Dimensity (e.g., 700 / 7050 / 7200)
-- Google Tensor
+- Vulkan 1.1 GPUs such as **Adreno 710, Adreno 619, Adreno 610, Mali-G57 / G68 / G77 / G78 / G610 / G615**, and mid-range chips (**Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888**, **Dimensity 700 / 7050 / 7200**, **Helio G85 / G99**, **Google Tensor**) automatically run the lean Vulkan 1.1 optical-flow compute backend with automatic FP16 → FP32 fallback when needed.
+- **Recommended settings:** leave **Flow Scale on `AUTO`** (or `20%–35%` Economy Mode), `2×` multiplier (`30 → 60` on 60 Hz panels), and `0%` Sharpness.
 
-Frame generation performance varies by GPU driver and thermal headroom; **Deep Booster, Sharpness, HDR Vibrance, Crosshair, and Metrics HUD** also work independently.
+## Not Supported
 
-## Skip for Now (Coming in Future Updates)
-
-- Phones on Android 12 or older
-- 32-bit devices
-- Entry-level Helio / legacy Mali chips
+- 32-bit-only (`armeabi-v7a`) devices
+- Android 9 (API 28) or older
+- Devices without Vulkan 1.1 drivers
 
 ---
 
-If your phone is in the **Recommended** list, you're good to install right away. If you're on an older chip, sit tight — wider optimization is coming in upcoming updates!
+If your phone is Android 10+ (64-bit arm64-v8a) with Vulkan 1.1+, GameZ will automatically probe your hardware and pick the fastest safe tier on first launch.
