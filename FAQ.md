@@ -48,7 +48,7 @@ Generating higher FPS (`2×` / `3×`) makes your GPU and display do more work, s
 
 ### 10b. Should I turn off Game Turbo or other floating overlays?
 
-Yes! Disable **Game Turbo** (POCO / Xiaomi / Redmi), built-in FPS counters, chat bubbles, and any other floating overlays before launching a game with GameZ. Competing overlays interfere while GameZ generates frames and can cause stutter, flicker, or FPS drops below native.
+Yes! Disable your phone's built-in gaming overlay — **Game Turbo** (POCO / Xiaomi / Redmi), **Game Booster** (Samsung), **Games Toolkit** (OnePlus / realme / OPPO), **Ultra Game Mode** (vivo / iQOO), **Game Genie** (ASUS) — plus built-in FPS counters, chat bubbles, and any other floating overlays before launching a game with GameZ. Competing overlays interfere while GameZ generates frames and can cause stutter, flicker, or FPS drops below native.
 
 ### 11. Can GameZ get you banned in BGMI, PUBG, or other competitive games?
 

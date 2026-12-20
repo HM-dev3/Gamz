@@ -1,14 +1,13 @@
 {
-  "versionName": "1.0.0-beta.27",
-  "versionCode": 28,
-  "tag": "v1.0.0-beta.27",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.27",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.27/GameZ-v1.0.0-beta.27.apk",
+  "versionName": "1.0.0-beta.28",
+  "versionCode": 29,
+  "tag": "v1.0.0-beta.28",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.28",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.28/GameZ-v1.0.0-beta.28.apk",
   "changelog": [
-    "Major battery & thermal optimizations: zero screen-off/background polling, faster static-frame GPU sleep, and proactive warm-temp AUTO Flow Scale tuning.",
-    "Heavy AAA Vulkan game pacing fixes (including Hitman: Absolution) and a new animated Cooler & Overlay Performance Guide.",
-    "Tip: turn OFF Game Turbo & other floating overlays before playing so they do not conflict during frame generation.",
-    "Tip: use a phone cooler with Frame Generation — higher FPS increases GPU/display load, battery drain, and heat."
+    "Fixed mid-match permanent Frame Generation shutoff with escalating auto-recovery and high-Hz recovery probing after thermal 60 Hz dips.",
+    "Fixed swapchain acquire-timeout stutter on devices without display-timing extensions (better backpressure and real-frame retry).",
+    "Updated in-app guide: turn OFF your phone gaming overlay (Game Turbo, Game Booster, Games Toolkit, Ultra Game Mode, Game Genie) and use a cooler for 2x/3x."
   ],
   "prerelease": false
 }

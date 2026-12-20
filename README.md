@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.27-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.28-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,8 +28,8 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.27 update</b> — Major battery &amp; thermal efficiency optimizations (zero screen-off &amp; background polling, faster static-frame GPU sleep, proactive warm-temperature AUTO Flow Scale capping), heavy AAA Vulkan game pacing fixes, and an interactive motion-graphic Cooler &amp; Overlay guide (SHA-256: <code>080fd6c0521b648a35e9fbc36467b127cbefdddfc5c21964fdd98099f61649e9</code>).</sub><br />
-  <sub><b>IMPORTANT — Turn OFF Other Overlays:</b> Disable <b>Game Turbo</b> (POCO / Xiaomi / Redmi), built-in FPS counters, chat bubbles, and other floating overlays before using GameZ — competing overlays interfere while GameZ generates frames and can cause stutter, flicker, or FPS drops below native.</sub><br />
+  <sub><b>v1.0.0-beta.28 update</b> — Fixes mid-match permanent Frame Generation shutoff after transient overload or thermal 60 Hz dips (automatic escalating recovery + high-Hz recovery probing), fixes swapchain acquire-timeout stutter on devices without display-timing extensions, and updates the in-app guide for all phone gaming overlays (SHA-256: <code>124b51a183900d0d6616052a19c78943611c695c587adec643fd69b4510284de</code>).</sub><br />
+  <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Game Genie</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
   <b>ECONOMY 20%–35% MODE</b> — Adreno 710 / 619 / 610 · Mali-G57 / G68 / G77 / G78 / G610 / G615 · Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Helio G85 / G99 · Google Tensor<br />
@@ -149,7 +149,7 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 
 ## Before You Play — Important Tips
 
-- **Turn OFF other screen overlays:** Before launching a game with GameZ, disable **Game Turbo** (POCO / Xiaomi / Redmi), built-in FPS meters, floating chat heads/bubbles, screen dimmers, and third-party game boosters. Competing floating overlays conflict with GameZ's external overlay while it generates frames and can trigger flicker, stutter, or FPS drops below native.
+- **Turn OFF your phone's built-in gaming overlay:** Before launching a game with GameZ, disable **Game Turbo** (POCO / Xiaomi / Redmi), **Game Booster** (Samsung), **Games Toolkit** (OnePlus / realme / OPPO), **Ultra Game Mode** (vivo / iQOO), **Game Genie** (ASUS), built-in FPS meters, floating chat bubbles, and third-party boosters. Competing floating overlays conflict with GameZ's external overlay while it generates frames and can trigger flicker, stutter, or FPS drops below native.
 - **Use a phone cooler with Frame Generation:** Even with `beta.27`'s battery and thermal efficiency optimizations, generating extra frames (`2×` / `3×` / higher output FPS) naturally increases GPU and display throughput — which means **more battery drain and heat** than running at a lower FPS cap. Using an active clip-on / magnetic phone cooler keeps temperatures low, prevents thermal throttling, protects battery health, and keeps your boosted FPS locked during long sessions.
 - **Keep Flow Scale on `AUTO`:** `AUTO` dynamically adjusts motion-tracking resolution as your phone warms up so gameplay stays smooth and cool without sudden drops.
 

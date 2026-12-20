@@ -33,7 +33,7 @@ On first launch, GameZ checks your device's real-world graphics performance and 
 
 ## Recommended Setup for Best Thermals & Smoothness
 
-- **Turn OFF competing screen overlays:** Disable **Game Turbo** (POCO / Xiaomi / Redmi), built-in FPS counters, chat bubbles, screen dimmers, and other floating boosters before playing. Competing overlays fight GameZ while it generates frames and can cause stutter, flicker, or FPS drops.
+- **Turn OFF your phone's built-in gaming overlay:** Disable **Game Turbo** (POCO / Xiaomi / Redmi), **Game Booster** (Samsung), **Games Toolkit** (OnePlus / realme / OPPO), **Ultra Game Mode** (vivo / iQOO), **Game Genie** (ASUS), built-in FPS counters, chat bubbles, and other floating boosters before playing. Competing overlays fight GameZ while it generates frames and can cause stutter, flicker, or FPS drops.
 - **Use a phone cooler during Frame Generation:** Higher FPS (`2×` / `3×`) drives extra GPU and display throughput, which naturally increases battery drain and heat. Pairing GameZ with an active phone cooler prevents thermal throttling, protects battery health, and holds boosted FPS steady.
 - **Keep Flow Scale on `AUTO`:** GameZ automatically eases Flow Scale down when your phone warms up and steps back up once temperatures cool.
 

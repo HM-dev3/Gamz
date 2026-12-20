@@ -2,23 +2,24 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.27 (Open Beta) — 2026-12-21
+## v1.0.0-beta.28 (Open Beta) — 2026-12-21
 
-Major battery drain & thermal efficiency improvements, heavy AAA game pacing fixes, and an interactive motion-graphic Cooler & Overlay performance guide.
+Automatic recovery from mid-match Frame Generation shutoffs, smoother fallback-timing swapchain pacing, and expanded phone gaming overlay guidance.
 
 ### Highlights
-- **Lower battery drain & heat without losing stability:** Eliminated background app polling, stopped screen-off wakeups/polling, throttled idle overlay loops when paused, cut unnecessary high-refresh callbacks when Frame Generation is off, and sped up static-frame GPU sleep on lobbies, pause screens, and menus.
-- **Proactive warm-temperature `AUTO` tuning:** When a device warms up, `AUTO` Flow Scale smoothly steps down with clean hysteresis to reduce sustained wattage and heat while protecting base FPS and recovering automatically once cool.
-- **Heavy AAA Vulkan game pacing fixes:** Smoother frame scheduling and GPU queue prioritization (plus verified support for heavy titles such as *Hitman: Absolution*), cleaner `below-native` FPS protection, and improved mid-range defaults.
-- **Interactive Motion-Graphic Performance Guide:** Animated visual walkthrough shown on setup and whenever launching or arming Frame Generation, explaining **why** a phone cooler helps and reminding players to disable competing overlays.
-- **Important player tips:** Turn **OFF other screen overlays** (Game Turbo, built-in FPS counters, chat bubbles, floating widgets) so they don't conflict while GameZ generates frames. Use a **phone cooler** during Frame Generation because higher FPS means more GPU/display work, battery drain, and heat.
+- **Fixed mid-match permanent Frame Generation shutoff (`#157`):** Transient overload bypass now auto-recovers with safe escalating backoff (`15 s → 45 s`, keeping `AUTO` safe and never thrashing), sustained healthy high-Hz operation resets refresh-watchdog counters, and thermal `60 Hz` dips periodically probe high-Hz recovery once temperatures cool.
+- **Fixed swapchain acquire-timeout stutter on fallback-timing devices (`#152`):** Devices without display-timing extensions now report backpressure accurately to the GPU budget governor, give real game frames extra acquire headroom, avoid stalling on uncalibrated timestamps, and retry a real frame once after a transient timeout instead of dropping it.
+- **Expanded in-app phone gaming overlay guidance:** Updated both the animated Cooler & Overlay guide and the Field Guide to cover **Game Turbo, Game Booster, Games Toolkit, Ultra Game Mode, Game Genie**, and floating widgets across all brands.
 
 ### Release File
-- `GameZ-v1.0.0-beta.27.apk` (SHA-256: `080fd6c0521b648a35e9fbc36467b127cbefdddfc5c21964fdd98099f61649e9`)
+- `GameZ-v1.0.0-beta.28.apk` (SHA-256: `124b51a183900d0d6616052a19c78943611c695c587adec643fd69b4510284de`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.27 — 2026-12-21
+- Battery drain & thermal efficiency improvements (zero screen-off/background polling, faster static-frame GPU sleep, proactive warm-temperature `AUTO` Flow Scale capping), heavy AAA Vulkan pacing fixes, and interactive motion-graphic Cooler & Overlay Performance Guide.
 
 ### v1.0.0-beta.25 — 2026-12-21
 - Improved high-refresh & Mali GPU frame-delivery efficiency, faster automatic fallback to lightweight mode, smarter overload bypass handling, and POCO/Xiaomi/Redmi Game Turbo OFF guidance.
