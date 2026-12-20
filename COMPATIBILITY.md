@@ -2,18 +2,18 @@
 
 ## Minimum Requirements
 
-- **Android 10 or higher (API 29, 64-bit arm64-v8a)** · **Vulkan 1.1+ GPU** · **Zero Root needed**
+- **Android 10 or higher (64-bit arm64-v8a)** · **Modern GPU with graphics acceleration** · **Zero Root needed**
 - **Android 11–17 activation:** Built-in Wireless Debugging, Shizuku, or PC ADB.
-- **Android 10 (API 29) activation:** One-tap Shizuku detection, copyable 1-line PC USB ADB / `adb tcpip 5555` command, or optional Root (`su`) if present.
+- **Android 10 activation:** One-tap Shizuku detection, copyable 1-line PC USB ADB command, or optional Root if present.
 
-## Automatic First-Run 4-Tier GPU Probe
+## Automatic Hardware Optimization
 
-On first launch, GameZ benchmarks your actual GPU execution time (`VkQueryPool` timestamps) and automatically selects the optimal engine tier:
+On first launch, GameZ checks your device's real-world graphics performance and automatically chooses the best mode for smooth, cool gameplay:
 
-1. **Flagship** — High-headroom FP16 pipeline, full `2×` / `3×` / Custom multipliers, `50%–100%` Flow Scale.
-2. **Upper-Mid** — FP16 pipeline with `AUTO` Flow Scale governor (`35%–50%` typical, scaling dynamically under thermal load).
-3. **Mid-Low (Vulkan 1.1 Flow Backend · Economy 20%–35%)** — Lean 5-pass Vulkan 1.1 optical-flow compute backend targeting smooth `30 → 60` (`2×`) within a 16.67 ms GPU budget.
-4. **Ultra-Low (Zero-FG Performance Mode)** — Honest hardware notice with zero crashes or lag; unlocks the full lightweight gaming suite (**Deep Booster, &lt;1 ms single-pass Spatial Sharpness + HDR Vibrance, Refresh-Rate Lock, Metrics HUD, Tactical Crosshair, Focus Shield, and Private Game Vault**).
+1. **Flagship** — Full performance mode with `2×`, `3×`, and Custom multipliers, plus `50%–100%` Flow Scale headroom.
+2. **Upper-Mid** — Balanced mode with automatic `AUTO` Flow Scale tuning that adapts smoothly under load and heat.
+3. **Economy Mode (`20%–35%` Flow Scale)** — Lightweight frame generation tuned for mid-range and budget GPUs targeting smooth `30 → 60` (`2×`) gameplay.
+4. **Lightweight Performance Mode** — Clean fallback for ultra-low-end GPUs with an honest notice and no crashes or added lag; unlocks **Deep Booster, Spatial Sharpness + HDR Vibrance, Refresh-Rate Lock, Metrics HUD, Tactical Crosshair, Focus Shield, and Private Game Vault**.
 
 ## Fully Supported & Recommended Now
 
@@ -26,17 +26,17 @@ On first launch, GameZ benchmarks your actual GPU execution time (`VkQueryPool` 
 ### Samsung Exynos (Xclipse GPU)
 - Newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+)
 
-## Vulkan 1.1 Flow Backend · Economy 20%–35% Mode
+## Mid-Range & Economy Mode
 
-- Vulkan 1.1 GPUs such as **Adreno 710, Adreno 619, Adreno 610, Mali-G57 / G68 / G77 / G78 / G610 / G615**, and mid-range chips (**Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888**, **Dimensity 700 / 7050 / 7200**, **Helio G85 / G99**, **Google Tensor**) automatically run the lean Vulkan 1.1 optical-flow compute backend with automatic FP16 → FP32 fallback when needed.
+- Supported mid-range and budget GPUs — including **Adreno 710, Adreno 619, Adreno 610, Mali-G57 / G68 / G77 / G78 / G610 / G615**, and chips such as **Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888**, **Dimensity 700 / 7050 / 7200**, **Helio G85 / G99**, and **Google Tensor** — automatically switch into GameZ's lighter Economy Mode when needed.
 - **Recommended settings:** leave **Flow Scale on `AUTO`** (or `20%–35%` Economy Mode), `2×` multiplier (`30 → 60` on 60 Hz panels), and `0%` Sharpness.
 
 ## Not Supported
 
 - 32-bit-only (`armeabi-v7a`) devices
 - Android 9 (API 28) or older
-- Devices without Vulkan 1.1 drivers
+- Devices without modern hardware graphics drivers
 
 ---
 
-If your phone is Android 10+ (64-bit arm64-v8a) with Vulkan 1.1+, GameZ will automatically probe your hardware and pick the fastest safe tier on first launch.
+If your phone is Android 10+ (64-bit arm64-v8a), GameZ will automatically detect your hardware and pick the fastest safe mode on first launch.

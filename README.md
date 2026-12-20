@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.21-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.22-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,10 +28,10 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.21 update</b> — Android 10+ (<code>minSdk 29</code>) universal engine upgrade: native NDK <code>AImageReader</code> zero-copy capture with <code>VK_KHR_external_semaphore_fd</code> sync-fence import + <code>poll()</code> fallback, Android 10 activation path (Shizuku / 1-line PC ADB / optional Root), scene-cut &amp; debounced static-frame guard, fence-ready imminent-frame yield eliminating dropped intermediate frames, 20%–100% + AUTO Flow Scale (20%–35% Economy Mode for low-end 30 → 60), first-run 4-tier GPU probe, and Zero-FG Performance Mode (SHA-256: <code>801f41ce49c8260d6011fd7d7360911b025a9b2e43cbe66b44df5a503c9969a2</code>).</sub><br />
+  <sub><b>v1.0.0-beta.22 update</b> — Major <b>3×</b> Frame Generation reliability &amp; speed upgrade on high-refresh 120 / 144 / 165 Hz displays, critical stability crash fixes on modern Android &amp; flagship devices, OnePlus / OxygenOS 17 high-refresh &amp; overlay fixes, smoother Metrics HUD dragging, improved thermal stability, Android 10+ support, and Economy / Lightweight Performance Modes (SHA-256: <code>76eb1299161bcbe7503d154e8a577c7fd96803a96f67fa269890f627465e9fa2</code>).</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
-  <b>VULKAN 1.1 FLOW BACKEND · 20%–35% ECONOMY MODE</b> — Adreno 710 / 619 / 610 · Mali-G57 / G68 / G77 / G78 / G610 / G615 · Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Helio G85 / G99 · Google Tensor<br />
-  <b>ULTRA-LOW-END FALLBACK</b> — Zero-FG Performance Mode unlocks Deep Booster, &lt;1 ms Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Vault · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
+  <b>ECONOMY 20%–35% MODE</b> — Adreno 710 / 619 / 610 · Mali-G57 / G68 / G77 / G78 / G610 / G615 · Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888 · Dimensity 700 / 7050 / 7200 · Helio G85 / G99 · Google Tensor<br />
+  <b>LIGHTWEIGHT PERFORMANCE MODE</b> — Unlocks Deep Booster, Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Vault on ultra-low-end devices · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@
 
 ## What is GameZ?
 
-**GameZ** is an independent, **closed-source, free open beta** Android gaming suite that generates real intermediate frames on the GPU, sharpens the picture, and gives you full live control over performance — with **zero root** and **zero game-file modification**. Everything runs as a clean external overlay powered by a native Rust + Vulkan engine and a UID 2000 companion daemon activated through Android's own Wireless Debugging.
+**GameZ** is an independent, **closed-source, free open beta** Android gaming suite that generates real intermediate frames on the GPU, sharpens the picture, and gives you full live control over performance — with **zero root** and **zero game-file modification**. Everything runs as a clean external overlay powered by a lightweight native GPU engine activated through Android's built-in Wireless Debugging (or Shizuku / PC ADB on Android 10).
 
 - **Completely free open beta** — no activation keys, no license locks, no subscriptions.
 - **Zero game patches** — GameZ never edits game files or triggers anti-cheat modification checks.
@@ -54,13 +54,13 @@
 
 ## Real On-Device Screenshots
 
-Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) running the signed v1.0.0-beta.2 build.
+Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 
 <table>
   <tr>
     <td align="center" width="33%">
       <img src="assets/media/01-engine.png" alt="GameZ Engine screen" width="250" /><br />
-      <sub><b>Engine</b> — UID 2000 Active, Z Frame Generator ready, 3× selected</sub>
+      <sub><b>Engine</b> — Engine Active, Z Frame Generator ready, 3× selected</sub>
     </td>
     <td align="center" width="33%">
       <img src="assets/media/02-booster.png" alt="GameZ Deep Booster" width="250" /><br />
@@ -121,15 +121,14 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 
 ## Core Capabilities
 
-### Z Frame Generator — Native Rust + Vulkan
-- **2×, 3×, and Custom 1.0×–3.0× multipliers** with real GPU optical-flow interpolation: 30 → 90 and 60 → 120 FPS paths.
-- **Adjustable 20%–100% + AUTO Flow Scale**, first-run **4-tier native GPU probe** (Flagship / Upper-Mid / Mid-Low / Ultra-Low), FP16 pipelines with automatic per-GPU FP32 fallback (including runtime fallback on corrupt FP16 output), a built-in **Vulkan 1.1 optical-flow compute fallback** for Adreno 710 / 619 / 610 &amp; Mali GPUs, **Economy 20%–35% Mode** for smooth 30 → 60 on mid/low GPUs, **scene-cut &amp; debounced static-frame guards**, and hardware-keyed pipeline cache.
-- **Zero game-file modification** — the generator reads the live captured picture and presents generated frames through its own Vulkan surface.
-- **~3.6–3.9 ms GPU frame budget** (0% Sharpness, HDR off) or ~5.1 ms with Sharpness + HDR enabled on Adreno 725, running on a native NDK `AImageReader` + `VK_KHR_external_semaphore_fd` capture pipeline with **0 dropped intermediate frames** at both 30×3× (90 FPS) and 60×2× (120 FPS).
-- **Automatic zero-window pause / resume** — 0% GPU on Home, app switches, and the Notification Shade; instant resume on return to the game.
+### Z Frame Generator
+- **2×, 3×, and Custom (1.0×–3.0×) multipliers** supporting high-refresh displays up to **120 / 144 / 165 Hz**.
+- **Adjustable 20%–100% + AUTO Flow Scale** with automatic hardware tuning, **Economy Mode (20%–35%)** for mid-range and budget devices, and **Lightweight Performance Mode** for older GPUs.
+- **Zero game-file modification** with low latency and smooth motion across supported titles.
+- **Automatic zero-window pause / resume** — 0% GPU on Home, Recents, or the Notification Shade, with instant resume on return to the game.
 
 ### Live Visual Processing
-- **Spatial Sharpness and HDR Color Vibrance** fused into a single Vulkan pass at up to 120 Hz, tunable live from the in-game dock.
+- **Spatial Sharpness and HDR Color Vibrance** tunable live from the in-game Command Dock, even with Frame Generation turned off.
 
 ### In-Game Command Dock & Edge Beacon
 - **Movable edge trigger** with a matte Obsidian + Burgundy Floating Command Dock and **4 live tabs**: Z-FG, Metrics, Boost, Aim.
@@ -137,10 +136,10 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 - **Tactical Crosshair** with selectable shape, color, size, gap, thickness, opacity, outline, and offset — excluded from screen capture and frame generation.
 
 ### Deep Booster, Profiles & Focus Shield
-- **UID 2000 Deep Booster** — real background app force-stop, RAM reclamation, and cache trimming with verified results.
+- **Deep Booster** — real background app force-stop, RAM reclamation, and cache trimming.
 - **Per-game auto profiles** — per-title multiplier, flow scale, sharpness, HDR, refresh lock, crosshair, and booster behavior.
 - **Focus Shield** — Gaming DND, auto-brightness lock, and mistouch guard.
-- **Refresh-Rate Lock (Auto / 60 / 90 / 120 Hz)** with crash-safe restoration.
+- **Refresh-Rate Lock (Auto / 60–240 Hz, panel-dependent)** with clean restoration on exit.
 - **Private Game Vault** — GameZ-only launcher hiding with 1-tap Restore All.
 - **Post-match session reports** — average FPS, 1% low, peak temperature, average power, and duration.
 
@@ -148,13 +147,13 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz) r
 
 ## Device & Processor Compatibility (v1)
 
-**Minimum Requirements:** Android 10 or higher (API 29, 64-bit arm64-v8a) · Vulkan 1.1+ GPU (Vulkan 1.3 recommended for primary FP16 path; built-in Vulkan 1.1 flow fallback activates automatically) · Zero Root needed
+**Minimum Requirements:** Android 10 or higher (64-bit arm64-v8a) · Modern GPU with graphics acceleration · Zero Root needed
 
 | Tier | Devices | Notes |
 | :--- | :--- | :--- |
-| **Fully Supported & Recommended Now** | **Snapdragon (Adreno 7xx / 8xx):** e.g., Snapdragon 7+ Gen 2 / 7 Gen 3 / 7+ Gen 3, 8 Gen 1 / 2 / 3, 8s Gen 3 / 4, 8 Elite series<br>**MediaTek Dimensity (8000 & 9000 Series):** modern Mali / Immortalis GPUs (e.g., Dimensity 8100, 8200, 8300, 8400, 9000, 9200, 9300, 9400)<br>**Samsung Exynos (Xclipse GPU):** newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+) | Full FP16 pipeline, 2× / 3× / Custom, ~3.6–3.9 ms GPU budget |
-| **Vulkan 1.1 Flow Backend · Economy 20%–35% Mode** | Adreno 710 / 619 / 610, Mali-G57 / G68 / G77 / G78 / G610 / G615, Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888, Dimensity 700 / 7050 / 7200, Helio G85 / G99, and Google Tensor | Automatic built-in Vulkan 1.1 compute fallback; start at `2×` (`30 → 60`) with `AUTO` or `20%–35%` Flow Scale and `0%` Sharpness |
-| **Zero-FG Performance Mode (Ultra-Low-End Fallback)** | GPUs unable to meet optical-flow budget or Vulkan capability check | Honest hardware notice + unlocks Deep Booster, &lt;1 ms Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Private Vault |
+| **Fully Supported & Recommended Now** | **Snapdragon (Adreno 7xx / 8xx):** e.g., Snapdragon 7+ Gen 2 / 7 Gen 3 / 7+ Gen 3, 8 Gen 1 / 2 / 3, 8s Gen 3 / 4, 8 Elite series<br>**MediaTek Dimensity (8000 & 9000 Series):** modern Mali / Immortalis GPUs (e.g., Dimensity 8100, 8200, 8300, 8400, 9000, 9200, 9300, 9400)<br>**Samsung Exynos (Xclipse GPU):** newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+) | Full high-performance mode, `2×` / `3×` / Custom multipliers, `50%–100%` Flow Scale headroom |
+| **Economy 20%–35% Mode (Mid & Budget GPUs)** | Adreno 710 / 619 / 610, Mali-G57 / G68 / G77 / G78 / G610 / G615, Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888, Dimensity 700 / 7050 / 7200, Helio G85 / G99, and Google Tensor | Automatic lightweight mode; start at `2×` (`30 → 60`) with `AUTO` or `20%–35%` Flow Scale and `0%` Sharpness |
+| **Lightweight Performance Mode (Ultra-Low-End)** | Older or ultra-low-end GPUs unable to run frame generation smoothly | Honest hardware notice + unlocks Deep Booster, Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Private Vault |
 
 If your phone is in the **Recommended** list, you're good to install right away. If you're on an older chip, sit tight — wider optimization is coming in upcoming updates!
 
@@ -165,18 +164,17 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the full compatibility sheet.
 ## Zero-Root Setup & Permissions
 
 1. **Install** the latest Beta APK from [GitHub Releases](https://github.com/HM-dev3/Gamz/releases).
-   - **Upgrading from `beta.1`–`beta.5`?** Uninstall the old beta once before installing `v1.0.0-beta.6` because `beta.6` moves to a permanent private 4096-bit RSA release signing key. Future updates install directly over `beta.6`.
-   - **Google Play Protect prompt?** Because GameZ is distributed directly outside the Play Store, Play Protect may still show a first-time scan dialog — tap **More details → Install anyway**.
+   - **Google Play Protect prompt?** Because GameZ is distributed directly outside the Play Store, Play Protect may show a first-time scan dialog — tap **More details → Install anyway**.
 2. **Activate the engine:**
    - **Android 11–17:** Enable *Wireless debugging* (`Settings → Developer options → Wireless debugging`). Use the built-in **Start Pairing Notification** flow with the 6-digit code from *Pair device with pairing code* (or Shizuku / PC ADB).
-   - **Android 10 (API 29):** GameZ automatically detects Android 10 (which does not include Wireless Debugging) and displays the dedicated **Android 10 Activation Path**: one-tap **Shizuku** activation, a copyable 1-line **PC USB ADB / `adb tcpip 5555`** command, or optional **Root (`su`)** if detected.
-3. **Activate the engine** inside GameZ — the app pairs over TLS and starts its UID 2000 companion daemon through Android's own ADB pairing. No root, no PC required after activation.
+   - **Android 10:** GameZ automatically detects Android 10 (which does not include Wireless Debugging) and shows a dedicated **Android 10 Activation Path**: one-tap **Shizuku**, a copyable 1-line **PC USB ADB** command, or optional **Root** if detected.
+3. **Complete activation** inside GameZ — no root, and no PC required after activation.
 4. **Grant the three standard setup permissions** in GameZ's wizard: Notifications, Unrestricted Battery, and Display over other apps. **No Accessibility Service is required.**
 5. **Pick a game, arm the engine, and play.** The Edge Beacon appears on the screen edge; tap it to open the Floating Command Dock.
 
 ### OEM Tips
 - **Xiaomi / HyperOS**: enable *USB debugging (Security settings)* and *Install via USB* if pairing is blocked; allow GameZ autostart and disable battery saver for the app.
-- **OnePlus / ColorOS (OxygenOS 15–16)**: if *Display over other apps* says **Not allowed**, tap **Grant** once first and then open **App Info → ⋮ → Allow restricted settings**, or tap **Auto-Unlock via Engine** directly inside Setup to grant automatically after pairing Wireless Debugging. Keep *Disable permission monitoring* off and allow background activity for GameZ.
+- **OnePlus / ColorOS (OxygenOS 15–17)**: if *Display over other apps* says **Not allowed**, tap **Auto-Unlock via Engine** inside Setup after pairing, or open **App Info → ⋮ → Allow restricted settings**. Keep *Disable permission monitoring* off and allow background activity for GameZ.
 - **Samsung One UI**: disable *Auto optimization → Remove unused apps permissions* for GameZ so permissions stay active.
 
 ### Privacy & Safety
@@ -189,7 +187,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the full compatibility sheet.
 
 ## How to Report Beta Issues
 
-1. Open **GameZ → Settings** and tap **Copy Device Report** (copies GPU, driver, Vulkan, engine, and telemetry details).
+1. Open **GameZ → Settings** and tap **Copy Device Report**.
 2. Tap **Report Issue** to open the GitHub bug form.
 3. Paste the device report into the **GameZ Device Report** field, describe the game and steps, and submit.
 
@@ -206,7 +204,7 @@ Real questions from the GameZ community group — answered. Prefer a single page
 <details>
 <summary><b>1. How does GameZ increase FPS — does it force the phone to use more power?</b></summary>
 
-GameZ is powered by **Z Frame Generator**, a native Rust + Vulkan engine running directly on your GPU. Instead of forcing the game itself to render harder, it analyzes real motion between frames and synthesizes smooth intermediate frames in real time — turning 30 FPS into 60–90 FPS, and 60 FPS straight into 120 FPS without touching your game files.
+GameZ is powered by **Z Frame Generator**, a lightweight native engine running directly on your GPU. Instead of forcing the game itself to render harder, it analyzes real motion between frames and creates smooth intermediate frames in real time — turning 30 FPS into 60–90 FPS, and 60 FPS up to 120/144/165 FPS without touching your game files.
 
 </details>
 
@@ -220,28 +218,28 @@ It is **100% free for everyone**. The open beta APK is available right now on [G
 <details>
 <summary><b>3. What are the device requirements — does it work on any phone?</b></summary>
 
-GameZ is built for **Android 10+ (64-bit arm64-v8a)** phones with Vulkan 1.1+ support, and requires **zero root**. Older Android 10–12 phones use the dedicated NDK `AImageReader` capture path and Android 10 activation options, and ultra-low-end GPUs automatically unlock **Zero-FG Performance Mode** so you still get Deep Booster, &lt;1 ms Sharpness + HDR Vibrance, Refresh Lock, Crosshair, and Metrics HUD. See [COMPATIBILITY.md](COMPATIBILITY.md) for the full device list.
+GameZ is built for **Android 10+ (64-bit)** phones with **zero root**. Mid-range and older devices automatically use **Economy Mode**, and ultra-low-end devices unlock **Lightweight Performance Mode** so you still get Deep Booster, Sharpness + HDR Vibrance, Refresh-Rate Lock, Crosshair, and Metrics HUD without extra lag. See [COMPATIBILITY.md](COMPATIBILITY.md) for the full device list.
 
 </details>
 
 <details>
 <summary><b>4. I have a Snapdragon phone with a 120Hz display — can I get at least 90 FPS on games locked at 60?</b></summary>
 
-Even better — you can hit a full **120 FPS (60 → 120 at 2×)**, or set the **Custom Multiplier to 1.5×** for a super-efficient 90 FPS with extra GPU headroom.
+Even better — you can hit a full **120 FPS (60 → 120 at 2×)**, or set the **Custom Multiplier to 1.5×** for a super-efficient 90 FPS with extra headroom.
 
 </details>
 
 <details>
 <summary><b>5. Does it support Mali GPUs (MediaTek Dimensity / Exynos)?</b></summary>
 
-Yes! GameZ is built with cross-vendor Vulkan fallbacks (automatic FP16/FP32 switching and driver-safe rendering) specifically to support modern Snapdragon (Adreno), MediaTek Dimensity (Mali / Immortalis), and newer Exynos (Xclipse) GPUs. Because Mali drivers vary across brands, this beta is helping us dial in Mali performance even tighter.
+Yes! GameZ includes built-in cross-vendor compatibility modes specifically designed for Snapdragon (Adreno), MediaTek Dimensity (Mali / Immortalis), and newer Exynos (Xclipse) GPUs. Because drivers vary across brands, ongoing beta releases continue improving smoothness and efficiency across every chipset family.
 
 </details>
 
 <details>
 <summary><b>6. My phone has a 60Hz screen and a Dimensity 700 — will it help me get stable 60 FPS?</b></summary>
 
-Yes! You can cap your game at a steady 30 FPS and use 2× frame generation (paired with a lighter 35% Flow Scale) to output a smooth 60 FPS on your 60Hz screen, while Deep Booster clears background load to prevent drops. Mid-range Dimensity optimization is one of our biggest focuses moving forward.
+Yes! You can cap your game at a steady 30 FPS and use 2× frame generation (paired with Economy Mode `20%–35%` Flow Scale) to output a smooth 60 FPS on your 60Hz screen, while Deep Booster clears background load to prevent drops.
 
 </details>
 
@@ -255,35 +253,35 @@ Definitely. Deep Booster force-stops background apps and reclaims RAM so your ph
 <details>
 <summary><b>8. How can it work in multiplayer games like PUBG / BGMI if it doesn't know whether an enemy moves left or right?</b></summary>
 
-It never guesses the future. It looks at the last two real frames the game already rendered, calculates the exact path the enemy moved between them, and builds a crystal-clear intermediate frame right in the middle — giving you smoother camera panning and cleaner visual tracking of real movement.
+It never guesses the future. It looks at the last two real frames the game already rendered, understands the motion between them, and creates a smooth intermediate frame right in the middle — giving you cleaner camera panning and smoother visual tracking of real movement.
 
 </details>
 
 <details>
 <summary><b>9. What about input delay / latency?</b></summary>
 
-Like PC frame generation, interpolating between two real frames introduces a small technical delay, which we minimize with a native Rust + Vulkan pipeline (only ~3.7–5 ms of GPU time per frame). At 60 → 120 FPS, it feels snappy and fluid — and if you ever want zero frame-gen delay in a hyper-competitive fight, you can toggle Z-FG off in one tap while keeping Deep Booster, Sharpness, and HDR Vibrance active.
+Like PC frame generation, interpolating between two real frames introduces a small technical delay, which GameZ keeps low with a fast native GPU pipeline. At 60 → 120 FPS and high-refresh 144/165 Hz modes, it feels responsive and fluid — and if you ever want zero frame-gen delay in a hyper-competitive fight, you can toggle Z-FG off in one tap while keeping Deep Booster, Sharpness, and HDR Vibrance active.
 
 </details>
 
 <details>
 <summary><b>10. Will it cause battery drain or overheating?</b></summary>
 
-GameZ is lightweight and auto-pauses to **0% GPU usage** the instant you swipe home or pull down notifications. In many games, running 30/60 FPS + Z-FG actually keeps your phone cooler than brute-forcing unlocked max FPS, and lowering Flow Scale (35%–50%) keeps thermals and battery life tightly under control.
+GameZ is lightweight and auto-pauses to **0% GPU usage** the instant you swipe home or pull down notifications. In many games, running 30/60 FPS + Z-FG keeps your phone cooler than brute-forcing unlocked max FPS, and lowering Flow Scale (`20%–50%`) keeps thermals and battery life tightly under control.
 
 </details>
 
 <details>
 <summary><b>11. Can GameZ get you banned in BGMI, PUBG, or other competitive games?</b></summary>
 
-GameZ is built to stay safe: it never modifies, patches, or injects code into game files or memory. It runs strictly externally as a system-level graphics overlay using standard Android APIs — just like built-in gaming modes from phone manufacturers.
+GameZ is built to stay safe: it never modifies, patches, or injects code into game files or memory. It runs strictly externally as a system-level overlay using standard Android capabilities — just like built-in gaming modes from phone manufacturers.
 
 </details>
 
 <details>
 <summary><b>12. What permissions does it need?</b></summary>
 
-Only what is strictly required, and the app walks you through each one on first launch: **Wireless Debugging** (one-time setup for non-root engine activation, Deep Booster, and Refresh Rate Lock), **Display over other apps** (used solely for the external overlay and instant auto-pause — no Accessibility Service required), and **Notifications / Unrestricted Battery** so Android doesn't kill the engine mid-match.
+Only what is strictly required, and the app walks you through each one on first launch: **Wireless Debugging** (or Shizuku / PC ADB on Android 10 — one-time setup for non-root engine activation, Deep Booster, and Refresh-Rate Lock), **Display over other apps** (used solely for the external overlay and instant auto-pause — **no Accessibility Service required**), and **Notifications / Unrestricted Battery** so Android doesn't stop the engine mid-match.
 
 </details>
 
@@ -297,7 +295,7 @@ Zero malware, zero spyware, and zero personal data collection. GameZ runs 100% l
 <details>
 <summary><b>14. How does GameZ benefit flagship phones?</b></summary>
 
-Even top flagships get held back by game-side 60 FPS locks on 120Hz/144Hz screens. GameZ unlocks 60 → 120 FPS effortlessly, lets flagships push higher 65%–100% Flow Scale for razor-sharp motion, adds 120 Hz Spatial Sharpness + HDR Color Vibrance, locks refresh rates, and provides live 1% Low and frame-time graphs while running cooler.
+Even top flagships get held back by game-side 60 FPS locks on 120Hz / 144Hz / 165Hz screens. GameZ unlocks 60 → 120 FPS and smooth **3×** high-refresh modes effortlessly, lets flagships push higher `65%–100%` Flow Scale for crisp motion, adds high-refresh Spatial Sharpness + HDR Color Vibrance, locks refresh rates, and provides live 1% Low and frame-time graphs while running cooler.
 
 </details>
 
@@ -313,7 +311,7 @@ The open beta is live now — download the latest signed APK directly from [GitH
 <details>
 <summary><b>16. Do I need Root or a PC to use GameZ?</b></summary>
 
-No root and no PC required! Everything activates directly on your phone using Android's built-in Wireless Debugging with a built-in step-by-step visual guide inside the app.
+No root and no PC required on Android 11+! Everything activates directly on your phone using Android's built-in Wireless Debugging with a step-by-step guide inside the app. On Android 10, you can use Shizuku, a quick one-line PC USB ADB command, or optional Root.
 
 </details>
 
@@ -341,7 +339,7 @@ Never. The moment you pull down your notification shade, swipe to Recents, or go
 <details>
 <summary><b>20. What other features are included besides Frame Generation?</b></summary>
 
-GameZ is a complete gaming suite: **Deep Booster** (force-stops selected background apps + clears cache/RAM), **120 Hz Spatial Sharpness**, **HDR Color Vibrance**, a freely draggable **Metrics HUD** (FPS, AVG, 1% Low, Frame-Time Graph, CPU, RAM, GPU, Temp, Power), **Zero-Lag Tactical Crosshair**, **Focus Shield** (Gaming DND + Auto-Brightness Lock), **Refresh Rate Lock**, and a **Private Game Vault**.
+GameZ is a complete gaming suite: **Deep Booster** (force-stops selected background apps + clears cache/RAM), **Spatial Sharpness**, **HDR Color Vibrance**, a freely draggable **Metrics HUD** (FPS, AVG, 1% Low, Frame-Time Graph, CPU, RAM, GPU, Temp, Power), **Zero-Lag Tactical Crosshair**, **Focus Shield** (Gaming DND + Auto-Brightness Lock), **Refresh-Rate Lock**, and a **Private Game Vault**.
 
 </details>
 
@@ -362,7 +360,7 @@ Yes — just tap or swipe the sleek edge handle on the side of your screen to op
 <details>
 <summary><b>23. What is "Flow Scale" and which setting should I pick?</b></summary>
 
-Flow Scale controls the resolution of the motion-tracking engine: **20%–35% Economy Mode** targets smooth 30 → 60 on mid/low GPUs, **50%** balances speed and clarity, and **65%–100%** delivers maximum detail on upper-mid and flagship GPUs. **AUTO** (default) automatically adapts using live GPU timings with hysteresis protection.
+Flow Scale controls motion-tracking detail: **20%–35% Economy Mode** targets smooth 30 → 60 on mid/low GPUs, **50%** balances speed and clarity, and **65%–100%** delivers maximum detail on upper-mid and flagship GPUs. **AUTO** (default) automatically adapts to keep gameplay smooth and cool.
 
 </details>
 
