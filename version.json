@@ -1,16 +1,16 @@
 {
-  "versionName": "1.0.0-beta.37",
-  "versionCode": 38,
-  "tag": "v1.0.0-beta.37",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.37",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.37/GameZ-v1.0.0-beta.37.apk",
+  "versionName": "1.0.0-beta.38",
+  "versionCode": 39,
+  "tag": "v1.0.0-beta.38",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.38",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.38/GameZ-v1.0.0-beta.38.apk",
   "changelog": [
-    "Enabled the full Z Frame Generator backend on Vulkan 1.1 drivers that expose KHR memory-model, buffer-address, float16, and SPIR-V 1.4 extensions (including Android 17 HyperOS 4.0 ports on Adreno 7xx) via in-memory SPIR-V 1.4 compatibility patching.",
-    "Fixed broken motion synthesis in the Vulkan 1.1 compatibility backend where warped pixels were tested against unwarped positions, collapsing generated frames into repeated frames during camera movement.",
-    "Fixed Spatial Sharpness shifting brightness and contrast at higher strengths by correcting the bright-end anti-ringing formula, switching the sharpness pass to highp float, and tightening local contrast boost limits.",
-    "Fixed Android 17 HyperOS 4.0 overlay dimming by disabling ForceDark on all overlay windows and re-asserting full 1.0 SurfaceControl alpha across layout passes when SystemUI enforces the 0.80 touch-opacity cap."
+    "Rewrote the Vulkan 1.1 compatibility motion engine (branchless shaders with explicit image barriers and single in-flight generated draw pacing), cutting GPU cost by over 5x and eliminating scope FPS spikes and stutter on Snapdragon 6 Gen 3 (Adreno 710), Snapdragon 685 (Adreno 610), Snapdragon 778G (Adreno 642L), and Exynos 1280 (Mali-G68).",
+    "Fixed Exynos / Samsung One UI 8 Adaptive 120 Hz lock preservation, added legacy OxygenOS 11 OnePlus 90 Hz support (OnePlus 7T), and fixed Motorola 90/120/144 Hz float refresh keys plus live in-game Refresh Lock controls.",
+    "Fixed overload protection so GPU-bound mid-low devices automatically bypass Sharpness under overload and detach the compositor quickly when stuck in passthrough or crushed below 28 FPS, restoring full native FPS instead of stalling at 20 FPS.",
+    "Eliminated the 5-10 second UI freeze when launching games from GameZ, improved native SurfaceFlinger timestats FPS accuracy during heavy gunfights, and clarified in-game GPU limit and 60 Hz panel notices."
   ],
   "prerelease": false,
-  "policy": "v1|seq=10|enabled=1|leaseH=24|minCode=30|latestCode=38|deadline=1797962006|issued=1797875608|msg=Update to GameZ v1.0.0-beta.37 within 24 hours. Older versions stop working after the deadline.",
-  "policySig": "e293885093a1f368089dbdd38c2bbc9b7f9fa785d8d7543e5cd71405b9fbc5069c90a1b72fd86eacd97722b5f88959c2d2d28d50a69fd2a3edda017d75d3e40a"
+  "policy": "v1|seq=11|enabled=1|leaseH=24|minCode=30|latestCode=39|deadline=1797965660|issued=1797879263|msg=Update to GameZ v1.0.0-beta.38 within 24 hours. Older versions stop working after the deadline.",
+  "policySig": "3f7c392504c09f7672f96770d443568e2e936201c45678e92a00ac1a45ae1c1555e6541624c6178600a6f56231254ffedae497665c9730b1dbdc46239c536a0f"
 }
