@@ -2,23 +2,26 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.36 (Open Beta) — 2026-12-21
+## v1.0.0-beta.37 (Open Beta) — 2026-12-21
 
-Fixes for 120/144 Hz frame pacing and jitter, Arm Mali capture sync ordering, upper-mid GPU fallback lock-in and ghosting, overlay drawer opening, HyperOS refresh overrides, and false 60 Hz warnings.
+Fixes for Vulkan 1.1+KHR frame generation compatibility (including Android 17 HyperOS 4.0 ports), Vulkan 1.1 compatibility motion synthesis, Spatial Sharpness brightness/contrast shifting, and HyperOS 4.0 overlay dimming.
 
-> Earlier beta builds have 24 hours to update to **v1.0.0-beta.36** before they lock until updated.
+> Earlier beta builds have 24 hours to update to **v1.0.0-beta.37** before they lock until updated.
 
-- **120 Hz / 144 Hz pacing & Mali sync (`#197`, `#198`, `#199`):** Routed non-integer panel ratios (`43->120`, `45->120`, `60->144`, `66->120`) through fractional pacing instead of over-scheduling integer `k`, allowed two in-flight generated frames on Vulkan 1.3 at 120 Hz and above, and tightened Vulkan AHB acquire-semaphore sync ordering for Arm Mali GPUs (plus spec-compliant acquire barrier stages on Adreno 7xx/8xx).
-- **Upper-mid GPU fallback & ghosting (`#198`):** Stopped runtime overload from pinning `upper-mid` GPUs (including Adreno 735) to lightweight fallback mode, cleared stale fallback markers automatically on launch, and replaced double-exposure blending on moving pixels with crisp nearest-frame fallback output.
-- **Overlay drawer & Recents game switching (`#198`):** Allowed switching directly between games from Recents, guarded `addView` failures so the drawer never jams open, excluded the Edge Beacon strip from system back gestures, and kept inward swipes working immediately with Mistouch Guard on.
-- **HyperOS refresh overrides & false 60 Hz notices (`#196`, `#197`):** Sent PowerKeeper `OVERRIDE_GAME_FRESHRATE` for both the game and GameZ overlay package, requested peak same-resolution refresh on `MainActivity`, and stopped showing `Display at 60 Hz` during LTPO idle or low-FPS loading screens.
+- **Full engine on Vulkan 1.1 + KHR drivers:** Enabled the full Z Frame Generator backend on Vulkan 1.1 drivers that expose KHR memory-model, buffer-address, float16, and SPIR-V 1.4 extensions (including Android 17 HyperOS 4.0 ports on Adreno 7xx) via in-memory SPIR-V 1.4 compatibility patching.
+- **Vulkan 1.1 motion synthesis fix:** Fixed broken motion synthesis in the Vulkan 1.1 compatibility backend where warped pixels were tested against unwarped positions, collapsing generated frames into repeated frames during camera movement.
+- **Spatial Sharpness fix:** Fixed Spatial Sharpness shifting brightness and contrast at higher strengths by correcting the bright-end anti-ringing formula, switching the sharpness pass to `highp float`, and tightening local contrast boost limits.
+- **HyperOS 4.0 overlay dimming fix:** Fixed Android 17 HyperOS 4.0 overlay dimming by disabling `ForceDark` on all overlay windows and re-asserting full `1.0` `SurfaceControl` alpha across layout passes when SystemUI enforces the `0.80` touch-opacity cap.
 
 ### Release File
-- `GameZ-v1.0.0-beta.36.apk` (SHA-256: `0ff7a6ffaa1f4b212e66b8b96c2fe7c97f9f0e72b19f5992ec5aafb0b9f2fe73`)
+- `GameZ-v1.0.0-beta.37.apk` (SHA-256: `11fad3ffab275ece47eaf82dc25eadea716f696fe0830b19e4c2fd5520702adf`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.36 (Open Beta) — 2026-12-21
+- Fixed jitter and dropped generated frames on 120/144 Hz screens with fractional cadence and two in-flight generated frames on Vulkan 1.3, tightened Arm Mali capture acquire-semaphore sync ordering, cleared stale lightweight fallback markers and removed double-exposure ghost blending on upper-mid GPUs, fixed overlay drawer opening and Recents game switching, extended HyperOS PowerKeeper refresh overrides to the overlay package, and silenced false 60 Hz warnings during LTPO idle and loading screens.
 
 ### v1.0.0-beta.35 (Open Beta) — 2026-12-21
 - Fixed HyperOS and ColorOS screen-recorder collisions with virtual-display detection and auto-resume, added HyperOS `secure/user_refresh_rate` and PowerKeeper overrides, fixed 60 Hz ColorOS 12.1 overlay blinking and collapsed status-bar false pauses, reset stuck consent-capture flags, and restored the previous minimalist white boot splash animation.
