@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.33-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.34-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.33 update</b> — Native Vivo / iQOO (OriginOS &amp; FuntouchOS) RMS refresh-rate locking &amp; anti-dimming fixes, Dimensity 7200 / 7300+ (Mali-G610 / G615) stability &amp; anti-glow fixes, 5–7 year old flagship tier upgrades (Snapdragon 855 / 865 / 870 / 888, Exynos 2100, Dimensity 1200), Adreno 618 / Android 12 acquire-timeout recovery, OxygenOS 17 touch-swipe responsiveness fix, HyperOS 4.0 stale-daemon upgrade fix, clear <b>Compatible</b> device badges, instant <b>Frame Gen Guard</b> blocker explainer, and completely reworked intro &amp; Field Guide motion graphics (SHA-256: <code>1c07229e0becd49b13193fc6af7609c73fbbf806eb7337348dc329c9f0cb0756</code>). <b>Mandatory update within 24 hours:</b> older beta builds stop working after the 1-day grace period.</sub><br />
+  <sub><b>v1.0.0-beta.34 update</b> — Fixed the ~10-second fallback to native FPS on Mali-G68, Adreno 618, and Snapdragon 8 Gen 2, kept frame pacing locked across 100–350 ms game hitches (Minecraft), stopped healthy native capture from downgrading mid-startup, fixed Screen Sharing restarting after manual stop, fixed cold-clock Adreno 740 probe misclassification, sped up Sharpness/HDR shaders, removed false Game Booster warnings, and streamlined the Engine and Control Dock UI (SHA-256: <code>58205c8e01daeba3b92466a03dcedf6610acf808c61a1c64a678ac65d8d8d8ae</code>). Earlier beta builds have 24 hours to update.</sub><br />
   <sub><b>DAILY ONLINE CHECK-IN REQUIRED:</b> GameZ verifies access and checks for updates against GitHub every 24 hours (and after a phone reboot). An active internet connection and an official unmodified APK from this repo are required.</sub><br />
   <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Moto Gametime</b>, <b>Game Genie</b>, <b>XArena / Game Mode</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />

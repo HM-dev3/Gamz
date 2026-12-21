@@ -2,24 +2,28 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.33 (Open Beta) — 2026-12-21
+## v1.0.0-beta.34 (Open Beta) — 2026-12-21
 
-Major Vivo / iQOO (OriginOS & FuntouchOS), Dimensity, older flagship, OxygenOS 17 touch responsiveness, live Blocker Explainer, Compatible status, and reworked intro motion-graphics update.
+Stability fixes for the 10-second fallback bug, sharper shader performance, cleaner status UI, and proper screen-sharing stop handling.
 
-> **Important:** All earlier beta versions have **24 hours (1 day)** to update to **v1.0.0-beta.33**. After the deadline expires, older versions will stop working until updated.
+> Earlier beta builds have 24 hours to update to **v1.0.0-beta.34** before they lock until updated.
 
-### Highlights
-- **Vivo / iQOO (OriginOS & FuntouchOS) Fixes:** Added native Vivo RMS refresh-rate voting (with automatic release on exit), expanded iQOO/OriginOS detection & float refresh keys, excluded Vivo Ultra Game Mode / floating-ball helpers, and eliminated OriginOS 7 screen dimming when opening or closing the Control Dock.
-- **Dimensity & 5–7 Year Old Flagship Fixes:** Capped Economy Mode synthesis resolution on high-DPI displays (Dimensity 7200 / 7300+ / Mali-G610 / G615), enforced strict 1-in-flight pacing at 144 Hz, fixed bright-bleed glow artifacts during driving/motion, and upgraded hardware classification for Snapdragon 855 / 865 / 870 / 888 (Adreno 640 / 650 / 660), Exynos 2100 (Mali-G78 MP14), and Dimensity 1200 (Mali-G77 MC9).
-- **Adreno 618, OxygenOS 17 & HyperOS 4.0 Fixes:** Scaled 60 Hz swapchain acquire timeouts with automatic swapchain recovery on transform stalls, added low-latency presentation pacing (`sfLead` 2→1 relaxation) and trusted overlay routing for crisp native swipe response, and hardened stale background daemon force-upgrades (`kill -9`).
-- **Compatible Badge, Instant Blocker Explainer & Motion Graphics Rework:** Added clear **`COMPATIBLE`** status badges (Engine & Settings), a live Frame Gen Guard card explaining active blockers (screen recording/sharing, notification popups, 60 Hz panel lock, gaming overlays, outdated daemon) with 1-tap fixes, and completely redesigned the boot splash and 4-step Field Guide with fluid studio-grade motion graphics.
+- **Fixed ~10-second drop to native FPS (`#183`, `#186`, `#192`):** The governor no longer drops Flow Scale or caps frame generation on sparse skips or SurfaceFlinger slips when GPU load is low. VSync-lead probing (`2 -> 1`) now locks back to `2` on the first miss without poisoning the governor window, and `overload_auto_bypass` only detaches when output FPS actually drops below native.
+- **Fixed hitch resets & capture downgrades (`#188`, `#191`):** Transient 100–350 ms frame hitches (like Minecraft chunk loads) no longer wipe the cadence lock back to warmup. Native `AImageReader` capture stays active once frames arrive instead of downgrading to the Java path mid-startup, and overlay exclusion retries during initial attach.
+- **Fixed Adreno 740 probe misclassification (`#192`):** `hw_probe` now uses 6 warmup frames and a median of 7 timed samples (schema `v8`), and keeps flagship GPUs on Vulkan 1.3 instead of demoting them to Vulkan 1.1 / Upper-Mid on a cold clock.
+- **Faster Sharpness & HDR shader (`#183`, `#185`, `#190`):** Replaced `texelFetch` + redundant `isnan`/`isinf` checks with normalized clamped texture taps and a 1-tap HDR-only branch.
+- **Respects manual Screen Sharing stop (`#184`):** Stopping Screen Sharing from the notification bar after steady capture now stops and disarms cleanly instead of silently restarting capture.
+- **Cleaner UI & honest in-game notices (`#187`, `#191`):** Removed the large default Engine tip wall in favor of a single-row hardware status strip (with collapsible troubleshooting notes inside Details), shrank the Control Dock live notice to one line, removed false Game Booster / Game Turbo warnings, added a max-refresh status line when a game already hits panel Hz, and tightened modal and prompt copy.
 
 ### Release File
-- `GameZ-v1.0.0-beta.33.apk` (SHA-256: `1c07229e0becd49b13193fc6af7609c73fbbf806eb7337348dc329c9f0cb0756`)
+- `GameZ-v1.0.0-beta.34.apk` (SHA-256: `58205c8e01daeba3b92466a03dcedf6610acf808c61a1c64a678ac65d8d8d8ae`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.33 (Open Beta) — 2026-12-21
+- Native Vivo / iQOO (OriginOS & FuntouchOS) RMS refresh-rate locking and anti-dimming protection, Dimensity 7200 / 7300+ stability and anti-glow fixes, older flagship tier upgrades (Snapdragon 855/865/870/888, Exynos 2100, Dimensity 1200), Adreno 618 acquire-timeout recovery, OxygenOS 17 touch-swipe fix, HyperOS 4.0 stale-daemon upgrade fix, and reworked boot splash and Field Guide animations.
 
 ### v1.0.0-beta.32 (Open Beta) — 2026-12-21
 - Economy Mode motion-tracking & Adreno 618 / Android 12 overlay visibility fixes, Adreno 610 / Snapdragon 685 FPS-drop & sync-stall fixes, Infinix Hot 60 Pro (Helio G200 / XOS 15 144 Hz) & Dimensity 6080 / 6100+ / 6300 / Adreno 702 support, and live update countdown timer.
