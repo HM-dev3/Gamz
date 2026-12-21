@@ -1,16 +1,16 @@
 {
-  "versionName": "1.0.0-beta.35",
-  "versionCode": 36,
-  "tag": "v1.0.0-beta.35",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.35",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.35/GameZ-v1.0.0-beta.35.apk",
+  "versionName": "1.0.0-beta.36",
+  "versionCode": 37,
+  "tag": "v1.0.0-beta.36",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.36",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.36/GameZ-v1.0.0-beta.36.apk",
   "changelog": [
-    "Fixed screen recorder collisions on HyperOS 4.0 and ColorOS by detecting active virtual-display recorders, hiding the overlay immediately, keeping the Edge Beacon available, and auto-resuming once recording stops.",
-    "Fixed HyperOS 60 Hz clamping in games like PUBG Mobile by adding per-game PowerKeeper refresh overrides, keep-alive, and secure user refresh-rate keys.",
-    "Fixed repeated overlay blinking and premature disappearance on 60 Hz ColorOS 12.1 devices (Adreno 618) by skipping unnecessary refresh-lock churn, fixing the settling alpha flash, ignoring collapsed status-bar strips, and resetting stuck consent-capture flags.",
-    "Restored the previous minimalist white concentric-ring boot splash animation."
+    "Fixed jitter and dropped generated frames on 120 Hz and 144 Hz screens by routing non-integer ratios (43->120, 45->120, 60->144, 66->120) through fractional pacing and allowing two in-flight generated frames on Vulkan 1.3.",
+    "Fixed Arm Mali acquire-semaphore sync ordering on captured frames so async compute and fragment stages wait until each incoming game frame finishes rendering.",
+    "Fixed upper-mid GPUs (including Adreno 735) getting stuck in lightweight fallback mode with bot ghosting by clearing stale fallback markers, preventing future lock-in, and removing double-exposure ghost blending from the fallback shader.",
+    "Fixed overlay drawer opening failures (Recents game-switch lock, failed window adds, Android Back-gesture theft, and Mistouch Guard rejecting inward swipes), extended HyperOS PowerKeeper refresh overrides to the overlay package, and removed false 60 Hz warnings during LTPO idle and loading screens."
   ],
   "prerelease": false,
-  "policy": "v1|seq=8|enabled=1|leaseH=24|minCode=30|latestCode=36|deadline=1797950911|issued=1797864511|msg=Update to GameZ v1.0.0-beta.35 within 24 hours. Older versions stop working after the deadline.",
-  "policySig": "7f7d89240c3ecca74ba96f4f9eb0957e53cb1d5ff11895327897a4f9eeae9a4fa8960b6793d99641dca4d61c5a5744b5eb07a24b650a6ebe61d3a694bdaa3802"
+  "policy": "v1|seq=9|enabled=1|leaseH=24|minCode=30|latestCode=37|deadline=1797954700|issued=1797868302|msg=Update to GameZ v1.0.0-beta.36 within 24 hours. Older versions stop working after the deadline.",
+  "policySig": "10fbb0189c8448e1700f91de167ba5bb8f14c22d0df80a3d55adfa9125cf56d515f53af20499bf1c4cfe0d789b95d810bbffb7299064ee5a5fd986ff0627a80b"
 }

@@ -2,23 +2,26 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.35 (Open Beta) — 2026-12-21
+## v1.0.0-beta.36 (Open Beta) — 2026-12-21
 
-Fixes for HyperOS screen-recorder layering and 60 Hz game clamps, ColorOS 12.1 / Adreno 618 overlay blinking, and restored boot splash animation.
+Fixes for 120/144 Hz frame pacing and jitter, Arm Mali capture sync ordering, upper-mid GPU fallback lock-in and ghosting, overlay drawer opening, HyperOS refresh overrides, and false 60 Hz warnings.
 
-> Earlier beta builds have 24 hours to update to **v1.0.0-beta.35** before they lock until updated.
+> Earlier beta builds have 24 hours to update to **v1.0.0-beta.36** before they lock until updated.
 
-- **Screen recorder collision & auto-resume (`#193`, `#194`):** Added active virtual-display recorder detection (`com.miui.screenrecorder`, `com.oplus.screenrecorder`, and standard mirroring recorders) alongside Android 15–17 `Media Projection:` parsing. GameZ now hides the compositor surface synchronously and releases capture while recording runs, keeps the Edge Beacon alive, displays a clean `Paused for Screen Recorder` notice, and resumes automatically when recording stops.
-- **HyperOS 60 Hz game clamp fix (`#193`, `#194`):** Added `secure/user_refresh_rate` and periodic `com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE` broadcasts to PowerKeeper while in-game on HyperOS so games like PUBG Mobile stay at 120 Hz instead of clamping to 60 Hz.
-- **60 Hz ColorOS 12.1 blink & HUD disappearance fix (`#195`):** Skipped unnecessary refresh-rate teardown/re-apply churn on 60 Hz-only panels, fixed the settling exclusion retry that briefly forced alpha `1.0`, ignored collapsed top status-bar `NotificationShade` strips (`<= 130 px`, `NOT_FOCUSABLE`), and reset stuck consent-capture preferences once back to silent daemon capture.
-- **Boot splash animation:** Restored the previous minimalist black-and-white concentric-ring and orbital-arc launch animation.
+- **120 Hz / 144 Hz pacing & Mali sync (`#197`, `#198`, `#199`):** Routed non-integer panel ratios (`43->120`, `45->120`, `60->144`, `66->120`) through fractional pacing instead of over-scheduling integer `k`, allowed two in-flight generated frames on Vulkan 1.3 at 120 Hz and above, and tightened Vulkan AHB acquire-semaphore sync ordering for Arm Mali GPUs (plus spec-compliant acquire barrier stages on Adreno 7xx/8xx).
+- **Upper-mid GPU fallback & ghosting (`#198`):** Stopped runtime overload from pinning `upper-mid` GPUs (including Adreno 735) to lightweight fallback mode, cleared stale fallback markers automatically on launch, and replaced double-exposure blending on moving pixels with crisp nearest-frame fallback output.
+- **Overlay drawer & Recents game switching (`#198`):** Allowed switching directly between games from Recents, guarded `addView` failures so the drawer never jams open, excluded the Edge Beacon strip from system back gestures, and kept inward swipes working immediately with Mistouch Guard on.
+- **HyperOS refresh overrides & false 60 Hz notices (`#196`, `#197`):** Sent PowerKeeper `OVERRIDE_GAME_FRESHRATE` for both the game and GameZ overlay package, requested peak same-resolution refresh on `MainActivity`, and stopped showing `Display at 60 Hz` during LTPO idle or low-FPS loading screens.
 
 ### Release File
-- `GameZ-v1.0.0-beta.35.apk` (SHA-256: `c7e5cb5615512f2545da936405b21c592f828566da6739955cbb9ef3e9aa4080`)
+- `GameZ-v1.0.0-beta.36.apk` (SHA-256: `0ff7a6ffaa1f4b212e66b8b96c2fe7c97f9f0e72b19f5992ec5aafb0b9f2fe73`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.35 (Open Beta) — 2026-12-21
+- Fixed HyperOS and ColorOS screen-recorder collisions with virtual-display detection and auto-resume, added HyperOS `secure/user_refresh_rate` and PowerKeeper overrides, fixed 60 Hz ColorOS 12.1 overlay blinking and collapsed status-bar false pauses, reset stuck consent-capture flags, and restored the previous minimalist white boot splash animation.
 
 ### v1.0.0-beta.34 (Open Beta) — 2026-12-21
 - Fixed the ~10-second drop back to native FPS on Mali-G68, Adreno 618, and Snapdragon 8 Gen 2, kept cadence locked across 100–350 ms game hitches (Minecraft), kept healthy native capture active without startup downgrades, fixed Adreno 740 cold-clock probe misclassification, sped up Sharpness/HDR shaders, respected manual Screen Sharing stops, and simplified Engine and Control Dock notices.

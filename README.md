@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.35-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.36-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.35 update</b> — Fixed HyperOS screen-recorder layering and double-image collisions by detecting active virtual-display recorders with instant hide and auto-resume, added HyperOS per-game PowerKeeper refresh overrides to stop PUBG 60 Hz clamping, fixed 60 Hz ColorOS 12.1 / Adreno 618 overlay blinking and collapsed status-bar false pauses, reset stuck consent-capture flags, and restored the previous minimalist white boot splash animation (SHA-256: <code>c7e5cb5615512f2545da936405b21c592f828566da6739955cbb9ef3e9aa4080</code>). Earlier beta builds have 24 hours to update.</sub><br />
+  <sub><b>v1.0.0-beta.36 update</b> — Fixed 120/144 Hz frame pacing and dropped generated frames with fractional cadence and two in-flight generated frames on Vulkan 1.3, tightened Arm Mali capture acquire-semaphore sync ordering, cleared stale lightweight fallback markers and removed double-exposure ghost blending on upper-mid GPUs, fixed overlay drawer opening and Recents game switching, extended HyperOS PowerKeeper overrides to the overlay package, and silenced false 60 Hz warnings during LTPO idle and loading screens (SHA-256: <code>0ff7a6ffaa1f4b212e66b8b96c2fe7c97f9f0e72b19f5992ec5aafb0b9f2fe73</code>). Earlier beta builds have 24 hours to update.</sub><br />
   <sub><b>DAILY ONLINE CHECK-IN REQUIRED:</b> GameZ verifies access and checks for updates against GitHub every 24 hours (and after a phone reboot). An active internet connection and an official unmodified APK from this repo are required.</sub><br />
   <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Moto Gametime</b>, <b>Game Genie</b>, <b>XArena / Game Mode</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />
