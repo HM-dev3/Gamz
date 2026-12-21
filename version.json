@@ -1,16 +1,16 @@
 {
-  "versionName": "1.0.0-beta.32",
-  "versionCode": 33,
-  "tag": "v1.0.0-beta.32",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.32",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.32/GameZ-v1.0.0-beta.32.apk",
+  "versionName": "1.0.0-beta.33",
+  "versionCode": 34,
+  "tag": "v1.0.0-beta.33",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.33",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.33/GameZ-v1.0.0-beta.33.apk",
   "changelog": [
-    "Fixed Economy Mode motion tracking and Adreno 618 / Android 12 overlay visibility so frame generation stays active and smooth during camera movement.",
-    "Fixed Adreno 610 / Snapdragon 685 frame-sync stalls and heavy FPS drops, resetting stuck 100% Flow Scale to AUTO (20% Economy Mode) with fast native-FPS protection.",
-    "Expanded compatibility to Infinix Hot 60 Pro (Helio G200 / XOS 15 144 Hz), Helio G100 / G200, Dimensity 6080 / 6100+ / 6300, and Snapdragon 4s Gen 2 (Adreno 702).",
-    "Added a live ticking countdown timer inside the update banner, dialog, settings, and notifications, plus a clear expired deadline screen once the 24-hour window ends."
+    "Added native Vivo / iQOO (OriginOS & FuntouchOS) refresh-rate locking, Ultra Game Mode helper coexistence, and OriginOS 7 anti-dimming protection.",
+    "Fixed Dimensity 7200 / 7300+ (Mali-G610 / G615) frame spikes, bright-bleed glow artifacts, 144 Hz queueing, and upgraded 5-7 year old flagships (Snapdragon 855/865/870/888, Exynos 2100, Dimensity 1200).",
+    "Fixed Adreno 618 / Android 12 swapchain acquire timeouts, OxygenOS 17 / Android 17 touch-swipe responsiveness, and stale background daemon force-upgrades for HyperOS 4.0.",
+    "Added clear Compatible device status badges, an instant live Blocker Explainer & Guard (detecting screen recording, notification popups, 60 Hz locks, and gaming overlays), and completely reworked intro & guide motion graphics."
   ],
   "prerelease": false,
-  "policy": "v1|seq=5|enabled=1|leaseH=24|minCode=30|latestCode=33|deadline=1797898035|issued=1797811639|msg=Update to GameZ v1.0.0-beta.32 within 24 hours. Older versions will stop working after the deadline.",
-  "policySig": "d59b64d4ee4c24c03b268a99c2ff2fbf5e9cc69637529bc1a5b827df7b3c6c26faf81d3e568be0a854472b3a0e241aecdc575b8de85ccb08b47ecf3637fb9606"
+  "policy": "v1|seq=6|enabled=1|leaseH=24|minCode=30|latestCode=34|deadline=1797934742|issued=1797848346|msg=Update to GameZ v1.0.0-beta.33 within 24 hours. Older versions will stop working after the deadline.",
+  "policySig": "6d4b2caf7ffe08549ba32848c38d794a56cc77498a22de099d3b2a28359a7414771bd63ba0189ee6f62dc4e13ebba358ae26402a898690a1b736787fbcc25002"
 }

@@ -2,24 +2,27 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.32 (Open Beta) — 2026-12-21
+## v1.0.0-beta.33 (Open Beta) — 2026-12-21
 
-Targeted Economy Mode, Adreno 6xx, Android 12 overlay, Infinix / Dimensity compatibility, and live update-countdown release.
+Major Vivo / iQOO (OriginOS & FuntouchOS), Dimensity, older flagship, OxygenOS 17 touch responsiveness, live Blocker Explainer, Compatible status, and reworked intro motion-graphics update.
 
-> **Important:** All earlier beta versions have **24 hours (1 day)** to update to **v1.0.0-beta.32**. After the deadline expires, older versions will stop working until updated.
+> **Important:** All earlier beta versions have **24 hours (1 day)** to update to **v1.0.0-beta.33**. After the deadline expires, older versions will stop working until updated.
 
 ### Highlights
-- **Economy Mode Motion & Adreno 618 / Android 12 Fix:** Restored crisp, visible frame generation in Economy Mode during camera movement, smoothed Adreno 6xx frame synchronization, and fixed an Android 12 / ColorOS overlay visibility issue.
-- **Adreno 610 / Snapdragon 685 FPS-Drop Fix:** Eliminated sync stalls and heavy GPU contention that dragged FPS below native, resets stuck `100%` Flow Scale back to `AUTO` (`20%` Economy Mode) on constrained GPUs, and adds fast native-FPS protection.
-- **Expanded Device & Chipset Support:** Added support for **Infinix Hot 60 Pro** (**Helio G200 / XOS 15 144 Hz**), **Helio G100 / G200**, **Dimensity 6080 / 6100+ / 6300**, and **Snapdragon 4s Gen 2 (Adreno 702)** with lighter scaling and XArena / Game Mode coexistence.
-- **Live Update Countdown & Deadline Screen:** Added a ticking countdown timer inside the update banner, dialog, settings, and notifications during mandatory update windows, plus a clear expired deadline screen once time runs out.
+- **Vivo / iQOO (OriginOS & FuntouchOS) Fixes:** Added native Vivo RMS refresh-rate voting (with automatic release on exit), expanded iQOO/OriginOS detection & float refresh keys, excluded Vivo Ultra Game Mode / floating-ball helpers, and eliminated OriginOS 7 screen dimming when opening or closing the Control Dock.
+- **Dimensity & 5–7 Year Old Flagship Fixes:** Capped Economy Mode synthesis resolution on high-DPI displays (Dimensity 7200 / 7300+ / Mali-G610 / G615), enforced strict 1-in-flight pacing at 144 Hz, fixed bright-bleed glow artifacts during driving/motion, and upgraded hardware classification for Snapdragon 855 / 865 / 870 / 888 (Adreno 640 / 650 / 660), Exynos 2100 (Mali-G78 MP14), and Dimensity 1200 (Mali-G77 MC9).
+- **Adreno 618, OxygenOS 17 & HyperOS 4.0 Fixes:** Scaled 60 Hz swapchain acquire timeouts with automatic swapchain recovery on transform stalls, added low-latency presentation pacing (`sfLead` 2→1 relaxation) and trusted overlay routing for crisp native swipe response, and hardened stale background daemon force-upgrades (`kill -9`).
+- **Compatible Badge, Instant Blocker Explainer & Motion Graphics Rework:** Added clear **`COMPATIBLE`** status badges (Engine & Settings), a live Frame Gen Guard card explaining active blockers (screen recording/sharing, notification popups, 60 Hz panel lock, gaming overlays, outdated daemon) with 1-tap fixes, and completely redesigned the boot splash and 4-step Field Guide with fluid studio-grade motion graphics.
 
 ### Release File
-- `GameZ-v1.0.0-beta.32.apk` (SHA-256: `880a3e67e3ea604729c8bf0198760695770be9d281e5ec011709cfbcf805a944`)
+- `GameZ-v1.0.0-beta.33.apk` (SHA-256: `1c07229e0becd49b13193fc6af7609c73fbbf806eb7337348dc329c9f0cb0756`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.32 (Open Beta) — 2026-12-21
+- Economy Mode motion-tracking & Adreno 618 / Android 12 overlay visibility fixes, Adreno 610 / Snapdragon 685 FPS-drop & sync-stall fixes, Infinix Hot 60 Pro (Helio G200 / XOS 15 144 Hz) & Dimensity 6080 / 6100+ / 6300 / Adreno 702 support, and live update countdown timer.
 
 ### v1.0.0-beta.31 (Open Beta) — 2026-12-21
 - Flagship stability & pacing fixes (incl. POCO F7), OnePlus 9R & Adreno 6xx / OxygenOS black-screen fixes with 4-stage capture fallback, Motorola (Hello UI / Moto Gametime), Helio G99 Ultra & Redmi Note 13 / Note 12 (Adreno 610) Economy Mode support, faster/cooler engine, and redesigned checklist dialogs.
