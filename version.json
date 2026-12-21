@@ -1,16 +1,16 @@
 {
-  "versionName": "1.0.0-beta.38",
-  "versionCode": 39,
-  "tag": "v1.0.0-beta.38",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.38",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.38/GameZ-v1.0.0-beta.38.apk",
+  "versionName": "1.0.0-beta.39",
+  "versionCode": 40,
+  "tag": "v1.0.0-beta.39",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.39",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.39/GameZ-v1.0.0-beta.39.apk",
   "changelog": [
-    "Rewrote the Vulkan 1.1 compatibility motion engine (branchless shaders with explicit image barriers and single in-flight generated draw pacing), cutting GPU cost by over 5x and eliminating scope FPS spikes and stutter on Snapdragon 6 Gen 3 (Adreno 710), Snapdragon 685 (Adreno 610), Snapdragon 778G (Adreno 642L), and Exynos 1280 (Mali-G68).",
-    "Fixed Exynos / Samsung One UI 8 Adaptive 120 Hz lock preservation, added legacy OxygenOS 11 OnePlus 90 Hz support (OnePlus 7T), and fixed Motorola 90/120/144 Hz float refresh keys plus live in-game Refresh Lock controls.",
-    "Fixed overload protection so GPU-bound mid-low devices automatically bypass Sharpness under overload and detach the compositor quickly when stuck in passthrough or crushed below 28 FPS, restoring full native FPS instead of stalling at 20 FPS.",
-    "Eliminated the 5-10 second UI freeze when launching games from GameZ, improved native SurfaceFlinger timestats FPS accuracy during heavy gunfights, and clarified in-game GPU limit and 60 Hz panel notices."
+    "Fixed the beta.37/38 regression on Vulkan 1.1+KHR upper-mid Mali GPUs (including OnePlus Nord 3 / Dimensity 9000 Mali-G710) where benchmarked compatibility markers were cleared at runtime — restoring full 120 FPS output instead of dropping to 90-98 FPS.",
+    "Fixed 144 Hz / HyperOS screen jitter and flicker (including Xiaomi 14T Pro / Dimensity 9300+ Mali-G720-Immortalis and Redmi Note 14 series) by harmonizing fallback refresh keys, stabilizing fractional cadence drift handling, classifying Mali-G720-Immortalis as flagship, and resetting warmup cleanly after static-frame sleep and scene cuts.",
+    "Eliminated overlay flicker, surface recreation races, SurfaceControl handle leaks, and background synchronization glitches across Android 10-17 while preserving exact pure-highp sharpness and motion accuracy.",
+    "Reduced background CPU, binder, and shell polling overhead (merged privilege queries and HyperOS broadcasts, adaptive HUD-hidden telemetry polling, and calmer refresh watchdogs) for lower heat and battery draw without sacrificing responsiveness."
   ],
   "prerelease": false,
-  "policy": "v1|seq=11|enabled=1|leaseH=24|minCode=30|latestCode=39|deadline=1797965660|issued=1797879263|msg=Update to GameZ v1.0.0-beta.38 within 24 hours. Older versions stop working after the deadline.",
-  "policySig": "3f7c392504c09f7672f96770d443568e2e936201c45678e92a00ac1a45ae1c1555e6541624c6178600a6f56231254ffedae497665c9730b1dbdc46239c536a0f"
+  "policy": "v1|seq=12|enabled=1|leaseH=24|minCode=30|latestCode=40|deadline=1797976557|issued=1797890159|msg=Update to GameZ v1.0.0-beta.39 within 24 hours. Older versions stop working after the deadline.",
+  "policySig": "940f5c677927499a376c18e80978292b31ed074b11fd776e20a61b8b0546b6a2ce24d56a598cf1b4602b4f29bd989a5655e70c0f049d46b9e6201a809f98a102"
 }

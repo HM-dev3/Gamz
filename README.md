@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.38-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.39-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.38 update</b> — Rewrote the Vulkan 1.1 compatibility motion engine with branchless shaders and explicit per-pass barriers (eliminating scope FPS spikes and stutter on Adreno 710, Adreno 610, Adreno 642L, and Exynos Mali-G68), fixed Samsung One UI 8 Adaptive 120 Hz, legacy OxygenOS 11 90 Hz (OnePlus 7T), and Motorola 90/120/144 Hz refresh locking, strengthened overload protection (bypassing Sharpness and detaching quickly when stuck in passthrough or crushed below 28 FPS), eliminated the 5–10 s game launch UI freeze, and improved combat FPS reporting (SHA-256: <code>d9268c491e6d3b42a33e9bd71a0d50eadf3d058b5797b3793dd2b46472e6d9d6</code>). Earlier beta builds have 24 hours to update.</sub><br />
+  <sub><b>v1.0.0-beta.39 update</b> — Fixed the beta.37/38 regression on Vulkan 1.1+KHR upper-mid Mali GPUs (restoring full 120 FPS on OnePlus Nord 3 / Mali-G710 instead of dropping to 90–98 FPS), eliminated 144 Hz / HyperOS screen jitter and flicker (including Xiaomi 14T Pro / Mali-G720-Immortalis and Redmi Note 14 series) with harmonized fallback refresh keys, flagship classification, fractional drift stability, and static-sleep/scene-cut warmup resets, hardened overlay surface lifecycle and privileged handle cleanup while keeping pure-highp sharpness and motion accuracy, and cut background CPU, binder, and polling overhead for lower heat and battery drain (SHA-256: <code>1c50c606b2be76d5ca6fa347f2e6cdc7f3632be13cadf5cc430c40aab0a03332</code>). Earlier beta builds have 24 hours to update.</sub><br />
   <sub><b>DAILY ONLINE CHECK-IN REQUIRED:</b> GameZ verifies access and checks for updates against GitHub every 24 hours (and after a phone reboot). An active internet connection and an official unmodified APK from this repo are required.</sub><br />
   <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Moto Gametime</b>, <b>Game Genie</b>, <b>XArena / Game Mode</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />

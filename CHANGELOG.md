@@ -2,23 +2,26 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.38 (Open Beta) — 2026-12-21
+## v1.0.0-beta.39 (Open Beta) — 2026-12-22
 
-Major Vulkan 1.1 compatibility engine rewrite, Exynos One UI 8 & OxygenOS 11 & Motorola refresh-rate fixes, sustained overload native-FPS protection, and faster game launch.
+Major stability, anti-flicker, and Vulkan 1.1+KHR regression fix release covering Xiaomi 14T Pro (144 Hz HyperOS 3), Redmi Note 14 series, OnePlus Nord 3 (Mali-G710), and cross-device efficiency.
 
-> Earlier beta builds have 24 hours to update to **v1.0.0-beta.38** before they lock until updated.
+> Earlier beta builds have 24 hours to update to **v1.0.0-beta.39** before they lock until updated.
 
-- **Rewritten Vulkan 1.1 compatibility motion engine:** Replaced branch-heavy shaders with branchless Vulkan 1.0 SPIR-V, added explicit per-pass `ImageMemoryBarrier` synchronization, and capped in-flight generated draws to 1 on the compatibility engine — dramatically reducing GPU time and eliminating scope FPS spikes and stutter on Adreno 710 (Snapdragon 6 Gen 3), Adreno 610 (Snapdragon 685 / 665), Adreno 642L (Snapdragon 778G), and Mali-G68 (Exynos 1280).
-- **Exynos One UI 8, OxygenOS 11 & Motorola refresh-rate fixes:** Preserved Samsung One UI Adaptive 120 Hz mode (`refresh_rate_mode = 1`), added legacy OxygenOS 11 `global/oneplus_screen_refresh_rate` support (unlocking 90 Hz on OnePlus 7T), fixed Motorola float refresh keys (`min_refresh_rate` / `peak_refresh_rate`), and exposed live Refresh Lock controls in-game.
-- **Overload native-FPS protection:** Bypassed Spatial Sharpness automatically under `k=1` overload and detached the compositor quickly when stuck in passthrough or crushed at `<= 28 FPS`, restoring full native FPS instead of trapping low-end GPUs at 20 FPS.
-- **Launch & telemetry polish:** Eliminated the 5–10 s UI freeze when launching games, switched SurfaceFlinger `timestats` averaging to frame-weighted harmonic mean for accurate combat FPS dips, added 60 Hz-only panel near-native passthrough, and updated in-game GPU-limit notices when Flow Scale is already on Auto.
+- **Vulkan 1.1+KHR upper-mid Mali regression fix:** Preserved benchmarked compatibility markers at runtime, allowed upper-mid Vulkan 1.1+KHR runtime fallback, upgraded the compatibility benchmark to a 7-sample median, and bumped the automatic hardware probe schema (`v12`) — fixing the beta.37/38 drop from 120 FPS to 90–98 FPS on OnePlus Nord 3 (Dimensity 9000 / Mali-G710 MC10) and similar devices.
+- **144 Hz / HyperOS anti-jitter & refresh harmonization:** Harmonized fallback refresh-rate keys when 144 Hz panels settle near 120 Hz (preventing conflicting `min=144` vs `peak/miui=120` settings), classified `Mali-G720-Immortalis` GPUs as flagship (Xiaomi 14T Pro / Dimensity 9300+), stabilized fractional cadence drift and immediate-present handling on 144 Hz / LTPO displays, and reset warmup cleanly after static-frame sleep and scene cuts.
+- **Overlay stability, leak fixes & pure-`highp` shader accuracy:** Deduplicated overlay surface layout/resume transitions, fixed `SurfaceControl` and `Transaction` handle leaks in the privileged daemon, hardened `linkToDeath` and root-daemon startup timeouts, synchronized telemetry snapshot reads, and kept Spatial Sharpness and compatibility motion estimation in pure `highp` to eliminate Adreno precision artifacts and black/dimmed frames.
+- **Lower CPU, binder & thermal overhead:** Merged privileged shell queries and HyperOS refresh broadcasts, added adaptive lightweight telemetry polling (`500 ms` when the HUD and drawer are hidden), and calmed refresh watchdog intervals to reduce heat and battery drain without losing responsiveness.
 
 ### Release File
-- `GameZ-v1.0.0-beta.38.apk` (SHA-256: `d9268c491e6d3b42a33e9bd71a0d50eadf3d058b5797b3793dd2b46472e6d9d6`)
+- `GameZ-v1.0.0-beta.39.apk` (SHA-256: `1c50c606b2be76d5ca6fa347f2e6cdc7f3632be13cadf5cc430c40aab0a03332`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.38 (Open Beta) — 2026-12-21
+- Rewrote the Vulkan 1.1 compatibility motion engine (branchless shaders with explicit image barriers and single in-flight generated draw pacing) eliminating scope FPS spikes and stutter on Adreno 710, Adreno 610, Adreno 642L, and Exynos Mali-G68, fixed Samsung One UI 8 Adaptive 120 Hz, legacy OxygenOS 11 90 Hz (OnePlus 7T), and Motorola 90/120/144 Hz refresh keys, strengthened overload native-FPS protection, eliminated the 5–10 s game launch UI freeze, and improved combat FPS accuracy.
 
 ### v1.0.0-beta.37 (Open Beta) — 2026-12-21
 - Enabled the full Z Frame Generator backend on Vulkan 1.1 + KHR drivers (including Android 17 HyperOS 4.0 ports on Adreno 7xx) via in-memory SPIR-V 1.4 compatibility patching, fixed Vulkan 1.1 motion synthesis, fixed Spatial Sharpness brightness/contrast shifting (`highp` float and corrected anti-ringing), and fixed Android 17 HyperOS 4.0 overlay dimming.
