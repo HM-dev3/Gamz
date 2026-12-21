@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.31-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.32-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,12 +28,12 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.31 update</b> — Flagship stability &amp; pacing fixes (incl. POCO F7), OnePlus 9R &amp; Adreno 6xx / OxygenOS black-screen fixes with 4-stage capture fallback, Motorola (Hello UI / Moto Gametime), Helio G99 Ultra &amp; Redmi Note 13 / Note 12 (Adreno 610) Economy Mode support, faster/cooler engine, and redesigned checklist dialogs (SHA-256: <code>5bb209b6a622fb67ff2402f68c152f48a7637752ce44bdddd7d9698804b0470f</code>). <b>Mandatory update within 24 hours:</b> older beta builds stop working after the 1-day grace period.</sub><br />
+  <sub><b>v1.0.0-beta.32 update</b> — Economy Mode motion-tracking &amp; Adreno 618 / Android 12 overlay visibility fixes, Adreno 610 / Snapdragon 685 FPS-drop &amp; sync-stall fixes with automatic <code>AUTO</code> Flow Scale reset and native-FPS protection, expanded support for Infinix Hot 60 Pro (Helio G200 / XOS 15 144 Hz), Helio G100 / G200, Dimensity 6080 / 6100+ / 6300 &amp; Snapdragon 4s Gen 2 (Adreno 702), and live visible update countdown timer + expired deadline screen (SHA-256: <code>880a3e67e3ea604729c8bf0198760695770be9d281e5ec011709cfbcf805a944</code>). <b>Mandatory update within 24 hours:</b> older beta builds stop working after the 1-day grace period.</sub><br />
   <sub><b>DAILY ONLINE CHECK-IN REQUIRED:</b> GameZ verifies access and checks for updates against GitHub every 24 hours (and after a phone reboot). An active internet connection and an official unmodified APK from this repo are required.</sub><br />
   <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Moto Gametime</b>, <b>Game Genie</b>, <b>XArena / Game Mode</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />
   <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
-  <b>ECONOMY 20%–35% MODE</b> — Adreno 710 / 619 / 610 · Mali-G57 / G68 / G77 / G78 / G610 / G615 · Snapdragon 680 / 685 / 695 / 720G / 778G / 865 / 870 / 888 · Exynos 1280 · Dimensity 700 / 7050 / 7200 / 7300 · Helio G85 / G99 / G99 Ultra · Google Tensor<br />
+  <b>ECONOMY 20%–35% MODE</b> — Adreno 710 / 702 / 619 / 610 · Mali-G57 / G68 / G77 / G78 / G610 / G615 · Snapdragon 4s Gen 2 / 680 / 685 / 695 / 720G / 778G / 865 / 870 / 888 · Exynos 1280 · Dimensity 700 / 6080 / 6100+ / 6300 / 7050 / 7200 / 7300 · Helio G85 / G99 / G99 Ultra / G100 / G200 (incl. Infinix Hot 60 Pro / XOS 15) · Google Tensor<br />
   <b>LIGHTWEIGHT PERFORMANCE MODE</b> — Unlocks Deep Booster, Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Vault on ultra-low-end devices · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
 </p>
 
@@ -163,7 +163,7 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 | Tier | Devices | Notes |
 | :--- | :--- | :--- |
 | **Fully Supported & Recommended Now** | **Snapdragon (Adreno 7xx / 8xx):** e.g., Snapdragon 7+ Gen 2 / 7 Gen 3 / 7+ Gen 3, 8 Gen 1 / 2 / 3, 8s Gen 3 / 4, 8 Elite series<br>**MediaTek Dimensity (8000 & 9000 Series):** modern Mali / Immortalis GPUs (e.g., Dimensity 8100, 8200, 8300, 8400, 9000, 9200, 9300, 9400)<br>**Samsung Exynos (Xclipse GPU):** newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+) | Full high-performance mode, `2×` / `3×` / Custom multipliers, `50%–100%` Flow Scale headroom |
-| **Economy 20%–35% Mode (Mid & Budget GPUs)** | Adreno 710 / 619 / 610, Mali-G57 / G68 / G77 / G78 / G610 / G615, Snapdragon 680 / 695 / 720G / 778G / 865 / 870 / 888, Exynos 1280, Dimensity 700 / 7050 / 7200 / 7300, Helio G85 / G99, and Google Tensor | Automatic lightweight mode; start at `2×` (`30 → 60`) with `AUTO` or `20%–35%` Flow Scale and `0%` Sharpness |
+| **Economy 20%–35% Mode (Mid & Budget GPUs)** | Adreno 710 / 702 / 619 / 610, Mali-G57 / G68 / G77 / G78 / G610 / G615, Snapdragon 4s Gen 2 / 680 / 685 / 695 / 720G / 778G / 865 / 870 / 888, Exynos 1280, Dimensity 700 / 6080 / 6100+ / 6300 / 7050 / 7200 / 7300, Helio G85 / G99 / G99 Ultra / G100 / G200 (incl. Infinix Hot 60 Pro / XOS 15), and Google Tensor | Automatic lightweight mode; start at `2×` (`30 → 60`) with `AUTO` or `20%–35%` Flow Scale and `0%` Sharpness |
 | **Lightweight Performance Mode (Ultra-Low-End)** | Older or ultra-low-end GPUs unable to run frame generation smoothly | Honest hardware notice + unlocks Deep Booster, Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Private Vault |
 
 If your phone is in the **Recommended** list, you're good to install right away. If you're on an older chip, sit tight — wider optimization is coming in upcoming updates!

@@ -2,24 +2,27 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.31 (Open Beta) — 2026-12-21
+## v1.0.0-beta.32 (Open Beta) — 2026-12-21
 
-Major stability, compatibility, visual-quality, and black-screen fix release across flagship, mid-range, and budget Android 10–17 devices.
+Targeted Economy Mode, Adreno 6xx, Android 12 overlay, Infinix / Dimensity compatibility, and live update-countdown release.
 
-> **Important:** All earlier beta versions have **24 hours (1 day)** to update to **v1.0.0-beta.31**. After the deadline, older versions will stop working until updated.
+> **Important:** All earlier beta versions have **24 hours (1 day)** to update to **v1.0.0-beta.32**. After the deadline expires, older versions will stop working until updated.
 
 ### Highlights
-- **Flagship Stability & Smoothness (incl. POCO F7):** Fixed unnecessary mid-match quality rebuilds and thermal hitching on high-refresh devices so `2×` and `3×` pacing stays locked and cool.
-- **OnePlus 9R & Adreno 6xx / OxygenOS Black-Screen Fixes:** Added safer synchronization on Adreno 6xx and Vulkan 1.1 devices, improved translucent overlay handling on OxygenOS / ColorOS, and added automatic 4-stage capture fallback for zero-frame or dark-frame recovery.
-- **Motorola, Helio G99 Ultra & Redmi Note 13 / Note 12 Support:** Added Motorola (`Hello UI` / `MyUX` / `Moto Gametime`) refresh-rate and overlay coexistence support, unlocked lighter Economy Mode for Helio G99 Ultra and Adreno 610 (Redmi Note 13 4G / Note 12), and improved passthrough recovery on mid-range 120 Hz phones.
-- **Faster Engine & Refreshed Dialogs:** Faster, cooler frame generation with sharper edges, lower power draw, and redesigned minimalist Obsidian/Pearl/Burgundy checklist and notice dialogs with a pinned bottom confirmation button.
+- **Economy Mode Motion & Adreno 618 / Android 12 Fix:** Restored crisp, visible frame generation in Economy Mode during camera movement, smoothed Adreno 6xx frame synchronization, and fixed an Android 12 / ColorOS overlay visibility issue.
+- **Adreno 610 / Snapdragon 685 FPS-Drop Fix:** Eliminated sync stalls and heavy GPU contention that dragged FPS below native, resets stuck `100%` Flow Scale back to `AUTO` (`20%` Economy Mode) on constrained GPUs, and adds fast native-FPS protection.
+- **Expanded Device & Chipset Support:** Added support for **Infinix Hot 60 Pro** (**Helio G200 / XOS 15 144 Hz**), **Helio G100 / G200**, **Dimensity 6080 / 6100+ / 6300**, and **Snapdragon 4s Gen 2 (Adreno 702)** with lighter scaling and XArena / Game Mode coexistence.
+- **Live Update Countdown & Deadline Screen:** Added a ticking countdown timer inside the update banner, dialog, settings, and notifications during mandatory update windows, plus a clear expired deadline screen once time runs out.
 
 ### Release File
-- `GameZ-v1.0.0-beta.31.apk` (SHA-256: `5bb209b6a622fb67ff2402f68c152f48a7637752ce44bdddd7d9698804b0470f`)
+- `GameZ-v1.0.0-beta.32.apk` (SHA-256: `880a3e67e3ea604729c8bf0198760695770be9d281e5ec011709cfbcf805a944`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.31 (Open Beta) — 2026-12-21
+- Flagship stability & pacing fixes (incl. POCO F7), OnePlus 9R & Adreno 6xx / OxygenOS black-screen fixes with 4-stage capture fallback, Motorola (Hello UI / Moto Gametime), Helio G99 Ultra & Redmi Note 13 / Note 12 (Adreno 610) Economy Mode support, faster/cooler engine, and redesigned checklist dialogs.
 
 ### v1.0.0-beta.30 (Open Beta) — 2026-12-21
 - Lighter Vulkan 1.1 Economy Mode for budget and mid-range Adreno, Mali, Exynos, and Dimensity chips, Adreno 618/619/640 anti-blink & Mali-G610 fixes, improved Android 16/17 capture fallback, and Infinix / Tecno (XOS / HiOS) stability & XArena coexistence fixes.

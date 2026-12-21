@@ -28,7 +28,7 @@ On first launch, GameZ checks your device's real-world graphics performance and 
 
 ## Mid-Range & Economy Mode
 
-- Supported mid-range and budget GPUs — including **Adreno 710, Adreno 619, Adreno 610, Mali-G57 / G68 / G77 / G78 / G610 / G615**, and chips such as **Snapdragon 680 / 685 / 695 / 720G / 778G / 865 / 870 / 888**, **Exynos 1280**, **Dimensity 700 / 7050 / 7200 / 7300**, **Helio G85 / G99 / G99 Ultra**, and **Google Tensor** — automatically switch into GameZ's lighter Economy Mode when needed.
+- Supported mid-range and budget GPUs — including **Adreno 710, Adreno 702, Adreno 619, Adreno 610, Mali-G57 / G68 / G77 / G78 / G610 / G615**, and chips such as **Snapdragon 4s Gen 2 / 680 / 685 / 695 / 720G / 778G / 865 / 870 / 888**, **Exynos 1280**, **Dimensity 700 / 6080 / 6100+ / 6300 / 7050 / 7200 / 7300**, **Helio G85 / G99 / G99 Ultra / G100 / G200** (including **Infinix Hot 60 Pro / XOS 15 144 Hz**), and **Google Tensor** — automatically switch into GameZ's lighter Economy Mode when needed.
 - **Recommended settings:** leave **Flow Scale on `AUTO`** (or `20%–35%` Economy Mode), `2×` multiplier (`30 → 60` on 60 Hz panels), and `0%` Sharpness.
 
 ## Recommended Setup for Best Thermals & Smoothness

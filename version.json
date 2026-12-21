@@ -1,16 +1,16 @@
 {
-  "versionName": "1.0.0-beta.31",
-  "versionCode": 32,
-  "tag": "v1.0.0-beta.31",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.31",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.31/GameZ-v1.0.0-beta.31.apk",
+  "versionName": "1.0.0-beta.32",
+  "versionCode": 33,
+  "tag": "v1.0.0-beta.32",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.32",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.32/GameZ-v1.0.0-beta.32.apk",
   "changelog": [
-    "Improved flagship stability and frame pacing across high-refresh devices including POCO F7 (Adreno 825), eliminating unnecessary mid-match quality rebuilds and holding steady 120+ FPS.",
-    "Fixed black screens and blinking on OnePlus 9R (Adreno 650), OxygenOS / ColorOS, and older Adreno 6xx / Vulkan 1.1 phones with safer frame sync, translucent overlay handling, and automatic 4-stage capture fallback.",
-    "Expanded compatibility to Motorola phones (Hello UI / Moto Gametime), Helio G99 Ultra, and Redmi Note 13 / Note 12 (Adreno 610) with lighter, faster Economy Mode and smoother passthrough recovery.",
-    "Redesigned the Thermal & Overlay Checklist and compatibility notices with a cleaner premium look and a pinned bottom confirmation button."
+    "Fixed Economy Mode motion tracking and Adreno 618 / Android 12 overlay visibility so frame generation stays active and smooth during camera movement.",
+    "Fixed Adreno 610 / Snapdragon 685 frame-sync stalls and heavy FPS drops, resetting stuck 100% Flow Scale to AUTO (20% Economy Mode) with fast native-FPS protection.",
+    "Expanded compatibility to Infinix Hot 60 Pro (Helio G200 / XOS 15 144 Hz), Helio G100 / G200, Dimensity 6080 / 6100+ / 6300, and Snapdragon 4s Gen 2 (Adreno 702).",
+    "Added a live ticking countdown timer inside the update banner, dialog, settings, and notifications, plus a clear expired deadline screen once the 24-hour window ends."
   ],
   "prerelease": false,
-  "policy": "v1|seq=4|enabled=1|leaseH=24|minCode=30|latestCode=32|deadline=1797894796|issued=1797808400|msg=Update to GameZ v1.0.0-beta.31 within 24 hours. Older versions will stop working after the deadline.",
-  "policySig": "1576538ffd8c01bd27db36d6f4a7771a0280e32d36b62dfd98af5aadbf9000e4c0df7807b9c54b6ddd51ad86985412ed1ab19ce153ce2cc923f6e0b65573330d"
+  "policy": "v1|seq=5|enabled=1|leaseH=24|minCode=30|latestCode=33|deadline=1797898035|issued=1797811639|msg=Update to GameZ v1.0.0-beta.32 within 24 hours. Older versions will stop working after the deadline.",
+  "policySig": "d59b64d4ee4c24c03b268a99c2ff2fbf5e9cc69637529bc1a5b827df7b3c6c26faf81d3e568be0a854472b3a0e241aecdc575b8de85ccb08b47ecf3637fb9606"
 }
