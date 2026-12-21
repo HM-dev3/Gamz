@@ -2,25 +2,26 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.34 (Open Beta) — 2026-12-21
+## v1.0.0-beta.35 (Open Beta) — 2026-12-21
 
-Stability fixes for the 10-second fallback bug, sharper shader performance, cleaner status UI, and proper screen-sharing stop handling.
+Fixes for HyperOS screen-recorder layering and 60 Hz game clamps, ColorOS 12.1 / Adreno 618 overlay blinking, and restored boot splash animation.
 
-> Earlier beta builds have 24 hours to update to **v1.0.0-beta.34** before they lock until updated.
+> Earlier beta builds have 24 hours to update to **v1.0.0-beta.35** before they lock until updated.
 
-- **Fixed ~10-second drop to native FPS (`#183`, `#186`, `#192`):** The governor no longer drops Flow Scale or caps frame generation on sparse skips or SurfaceFlinger slips when GPU load is low. VSync-lead probing (`2 -> 1`) now locks back to `2` on the first miss without poisoning the governor window, and `overload_auto_bypass` only detaches when output FPS actually drops below native.
-- **Fixed hitch resets & capture downgrades (`#188`, `#191`):** Transient 100–350 ms frame hitches (like Minecraft chunk loads) no longer wipe the cadence lock back to warmup. Native `AImageReader` capture stays active once frames arrive instead of downgrading to the Java path mid-startup, and overlay exclusion retries during initial attach.
-- **Fixed Adreno 740 probe misclassification (`#192`):** `hw_probe` now uses 6 warmup frames and a median of 7 timed samples (schema `v8`), and keeps flagship GPUs on Vulkan 1.3 instead of demoting them to Vulkan 1.1 / Upper-Mid on a cold clock.
-- **Faster Sharpness & HDR shader (`#183`, `#185`, `#190`):** Replaced `texelFetch` + redundant `isnan`/`isinf` checks with normalized clamped texture taps and a 1-tap HDR-only branch.
-- **Respects manual Screen Sharing stop (`#184`):** Stopping Screen Sharing from the notification bar after steady capture now stops and disarms cleanly instead of silently restarting capture.
-- **Cleaner UI & honest in-game notices (`#187`, `#191`):** Removed the large default Engine tip wall in favor of a single-row hardware status strip (with collapsible troubleshooting notes inside Details), shrank the Control Dock live notice to one line, removed false Game Booster / Game Turbo warnings, added a max-refresh status line when a game already hits panel Hz, and tightened modal and prompt copy.
+- **Screen recorder collision & auto-resume (`#193`, `#194`):** Added active virtual-display recorder detection (`com.miui.screenrecorder`, `com.oplus.screenrecorder`, and standard mirroring recorders) alongside Android 15–17 `Media Projection:` parsing. GameZ now hides the compositor surface synchronously and releases capture while recording runs, keeps the Edge Beacon alive, displays a clean `Paused for Screen Recorder` notice, and resumes automatically when recording stops.
+- **HyperOS 60 Hz game clamp fix (`#193`, `#194`):** Added `secure/user_refresh_rate` and periodic `com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE` broadcasts to PowerKeeper while in-game on HyperOS so games like PUBG Mobile stay at 120 Hz instead of clamping to 60 Hz.
+- **60 Hz ColorOS 12.1 blink & HUD disappearance fix (`#195`):** Skipped unnecessary refresh-rate teardown/re-apply churn on 60 Hz-only panels, fixed the settling exclusion retry that briefly forced alpha `1.0`, ignored collapsed top status-bar `NotificationShade` strips (`<= 130 px`, `NOT_FOCUSABLE`), and reset stuck consent-capture preferences once back to silent daemon capture.
+- **Boot splash animation:** Restored the previous minimalist black-and-white concentric-ring and orbital-arc launch animation.
 
 ### Release File
-- `GameZ-v1.0.0-beta.34.apk` (SHA-256: `58205c8e01daeba3b92466a03dcedf6610acf808c61a1c64a678ac65d8d8d8ae`)
+- `GameZ-v1.0.0-beta.35.apk` (SHA-256: `c7e5cb5615512f2545da936405b21c592f828566da6739955cbb9ef3e9aa4080`)
 
 ---
 
 ## Previous Beta Highlights
+
+### v1.0.0-beta.34 (Open Beta) — 2026-12-21
+- Fixed the ~10-second drop back to native FPS on Mali-G68, Adreno 618, and Snapdragon 8 Gen 2, kept cadence locked across 100–350 ms game hitches (Minecraft), kept healthy native capture active without startup downgrades, fixed Adreno 740 cold-clock probe misclassification, sped up Sharpness/HDR shaders, respected manual Screen Sharing stops, and simplified Engine and Control Dock notices.
 
 ### v1.0.0-beta.33 (Open Beta) — 2026-12-21
 - Native Vivo / iQOO (OriginOS & FuntouchOS) RMS refresh-rate locking and anti-dimming protection, Dimensity 7200 / 7300+ stability and anti-glow fixes, older flagship tier upgrades (Snapdragon 855/865/870/888, Exynos 2100, Dimensity 1200), Adreno 618 acquire-timeout recovery, OxygenOS 17 touch-swipe fix, HyperOS 4.0 stale-daemon upgrade fix, and reworked boot splash and Field Guide animations.

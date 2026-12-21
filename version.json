@@ -1,16 +1,16 @@
 {
-  "versionName": "1.0.0-beta.34",
-  "versionCode": 35,
-  "tag": "v1.0.0-beta.34",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.34",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.34/GameZ-v1.0.0-beta.34.apk",
+  "versionName": "1.0.0-beta.35",
+  "versionCode": 36,
+  "tag": "v1.0.0-beta.35",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.35",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.35/GameZ-v1.0.0-beta.35.apk",
   "changelog": [
-    "Fixed the ~10-second drop back to native FPS on Mali-G68, Adreno 618, and Snapdragon 8 Gen 2 devices caused by overly sensitive overload and VSync-lead probing.",
-    "Fixed frame hitch resets in games like Minecraft where a 100 ms chunk load dropped the scheduler into warmup, and stopped healthy native AImageReader capture from downgrading mid-startup.",
-    "Fixed screen sharing turning itself back on after stopping it from the notification bar, and fixed Snapdragon 8 Gen 2 (Adreno 740) being misclassified as Vulkan 1.1 / Upper-Mid on cold first-run probes.",
-    "Cut Sharpness and HDR shader cost on mid-range Adreno and Mali GPUs, removed false 60 Hz / Game Booster alarms, and cleaned up the Engine status bar, Control Dock notice, and dialogs."
+    "Fixed screen recorder collisions on HyperOS 4.0 and ColorOS by detecting active virtual-display recorders, hiding the overlay immediately, keeping the Edge Beacon available, and auto-resuming once recording stops.",
+    "Fixed HyperOS 60 Hz clamping in games like PUBG Mobile by adding per-game PowerKeeper refresh overrides, keep-alive, and secure user refresh-rate keys.",
+    "Fixed repeated overlay blinking and premature disappearance on 60 Hz ColorOS 12.1 devices (Adreno 618) by skipping unnecessary refresh-lock churn, fixing the settling alpha flash, ignoring collapsed status-bar strips, and resetting stuck consent-capture flags.",
+    "Restored the previous minimalist white concentric-ring boot splash animation."
   ],
   "prerelease": false,
-  "policy": "v1|seq=7|enabled=1|leaseH=24|minCode=30|latestCode=35|deadline=1797947373|issued=1797860975|msg=Update to GameZ v1.0.0-beta.34 within 24 hours. Older versions stop working after the deadline.",
-  "policySig": "61a65b61c5c908be1f12c4a4c1638d0e7663cceb5c6bda68c46f01e89b088c3e008dad7aaccfca97338ffbe1926e5c2ea4a0f62d12688407eb44d716543f8c02"
+  "policy": "v1|seq=8|enabled=1|leaseH=24|minCode=30|latestCode=36|deadline=1797950911|issued=1797864511|msg=Update to GameZ v1.0.0-beta.35 within 24 hours. Older versions stop working after the deadline.",
+  "policySig": "7f7d89240c3ecca74ba96f4f9eb0957e53cb1d5ff11895327897a4f9eeae9a4fa8960b6793d99641dca4d61c5a5744b5eb07a24b650a6ebe61d3a694bdaa3802"
 }
