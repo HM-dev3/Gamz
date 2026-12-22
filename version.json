@@ -1,16 +1,16 @@
 {
-  "versionName": "1.0.0-beta.39",
-  "versionCode": 40,
-  "tag": "v1.0.0-beta.39",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.39",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.39/GameZ-v1.0.0-beta.39.apk",
+  "versionName": "1.0.0-beta.40",
+  "versionCode": 41,
+  "tag": "v1.0.0-beta.40",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.40",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.40/GameZ-v1.0.0-beta.40.apk",
   "changelog": [
-    "Fixed the beta.37/38 regression on Vulkan 1.1+KHR upper-mid Mali GPUs (including OnePlus Nord 3 / Dimensity 9000 Mali-G710) where benchmarked compatibility markers were cleared at runtime — restoring full 120 FPS output instead of dropping to 90-98 FPS.",
-    "Fixed 144 Hz / HyperOS screen jitter and flicker (including Xiaomi 14T Pro / Dimensity 9300+ Mali-G720-Immortalis and Redmi Note 14 series) by harmonizing fallback refresh keys, stabilizing fractional cadence drift handling, classifying Mali-G720-Immortalis as flagship, and resetting warmup cleanly after static-frame sleep and scene cuts.",
-    "Eliminated overlay flicker, surface recreation races, SurfaceControl handle leaks, and background synchronization glitches across Android 10-17 while preserving exact pure-highp sharpness and motion accuracy.",
-    "Reduced background CPU, binder, and shell polling overhead (merged privilege queries and HyperOS broadcasts, adaptive HUD-hidden telemetry polling, and calmer refresh watchdogs) for lower heat and battery draw without sacrificing responsiveness."
+    "Complete pure monochrome Obsidian Black & White Liquid Glass UI overhaul across the app and in-game Floating Command Dock, with Aperture Boot Splash, monochrome Deep Booster reactors, once-per-launch advisory dialog, and a crystal-clear 3-tier Compatibility Verdict.",
+    "Fixed the cross-device Android 12-17 80%-opacity ghosting / bleed-through bug across HyperOS, One UI, ColorOS/OxygenOS, OriginOS/FuntouchOS, Motorola, Transsion, and Pixel by applying maximum_obscuring_opacity_for_touch=1.0 first with cmd settings fallback, two-step alpha relayout, and retries, plus restored Adreno UBWC compression.",
+    "Fixed Mali Vulkan 1.1 probe starvation (vk11Ms=-1.0) and the 50% full-native saturation cliff that made FPS drop lower than native on iQOO Neo 7 (Mali-G610 MC6), Realme 9 SE, Nothing Phone 1, iQOO Z5, POCO X6 Pro (1.5K 1220x2712), Vivo Y28s, Redmi 13C, Galaxy M33/A03, Tecno Spark 20 Pro+, and OPPO A5x.",
+    "Fixed Android 17 refresh-switch silent reacquisition (S24 Ultra), ColorOS 1->0 refresh unlock (Realme 12 Pro+), HyperOS Focus Shield & mistouch drag (Redmi Turbo 3), command dock z-order (Redmi 13C), sub-20 FPS passthrough floor (Infinix GT 30), tablet probe dimensions (Xiaomi Pad 7), upgraded Copy Device Report diagnostics, and hardened Ed25519 daily check-in."
   ],
   "prerelease": false,
-  "policy": "v1|seq=12|enabled=1|leaseH=24|minCode=30|latestCode=40|deadline=1797976557|issued=1797890159|msg=Update to GameZ v1.0.0-beta.39 within 24 hours. Older versions stop working after the deadline.",
-  "policySig": "940f5c677927499a376c18e80978292b31ed074b11fd776e20a61b8b0546b6a2ce24d56a598cf1b4602b4f29bd989a5655e70c0f049d46b9e6201a809f98a102"
+  "policy": "v1|seq=13|enabled=1|leaseH=24|minCode=30|latestCode=41|deadline=1798064228|issued=1797977835|msg=Update to GameZ v1.0.0-beta.40 within 24 hours. Older versions stop working after the deadline.",
+  "policySig": "9853d0eec5c4e15277588e2ea9190296e01af45c1f1dee6b808463340202e40202e9b59918457bbc1f0b655d55c5cfc7e0768ea3a9ff74e2f5bf23a4ad950302"
 }

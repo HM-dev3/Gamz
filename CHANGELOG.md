@@ -2,6 +2,22 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.40 (Open Beta) — 2026-12-23
+
+Final pre-release polish, **pure monochrome Obsidian Black & White Liquid Glass UI overhaul**, cross-device 80%-opacity ghosting fix, Mali / Vulkan 1.1 probe & FPS-drop fixes (including **iQOO Neo 7**, **POCO X6 Pro**, **Realme 9 SE**, **Nothing Phone 1**), hardened daily check-in, and crystal-clear 3-tier Compatibility Verdict.
+
+> Earlier beta builds have **24 hours** to update to **v1.0.0-beta.40** before they lock until updated.
+
+- **Pure monochrome Obsidian Black & White Liquid Glass UI:** Redesigned the entire app and in-game Floating Command Dock with Aperture Boot Splash, multiplier-reactive 3D hero, monochrome Boost Reactors, streamlined Edge Beacon, updated 4-scene Field Guide, once-per-fresh-launch `2×` / `3×` / cooler advisory, and upfront **3-tier Compatibility Verdict** (`Guaranteed · Verified Working`, `May Not Work · Beta`, or `Not Working · Unsupported`).
+- **Cross-device 80%-opacity ghosting / bleed-through fix:** Applied `maximum_obscuring_opacity_for_touch = 1.0` first in the privileged daemon with `cmd settings` fallback, forced two-step alpha relayout, re-applied when Sharpness/HDR toggles on mid-game, and added `350 ms / 900 ms / 2000 ms` retries for slow OEM observers. Scoped `TRANSFER_SRC` strictly to generated outputs to restore Adreno UBWC compression.
+- **Mali / Vulkan 1.1 probe starvation & FPS-drop fixes:** Fixed `vk11Ms=-1.0` false-unsupported detection across **iQOO Neo 7** (`Mali-G610 MC6`), **Vivo Y28s**, **Redmi 13C**, **Tecno Spark 20 Pro+**, **Galaxy M33**, **Galaxy A03**, and **OPPO A5x** (`PROBE_SCHEMA_VERSION = 14`). Capped Vulkan 1.1 `AUTO` Flow Scale at `35%` (including `Mali-G610` and `Adreno 642`) to stop full-native saturation that lowered FPS below native on **iQOO Neo 7**, **Realme 9 SE**, **Nothing Phone 1**, and **iQOO Z5**. Lowered upper-mid `1.5K` fallback threshold to `3.1M` px (**POCO X6 Pro**, **Redmi Turbo 3**), included `passthrough_direct` in below-native bypass (`14` / `10` ticks), and shipped pure `highp` Vulkan 1.1 shaders.
+- **Cross-OEM stability, diagnostics & security:** Fixed Android 17 refresh-change silent reacquisition (**Galaxy S24 Ultra**), ColorOS `1 -> 0` refresh unlock (**Realme 12 Pro+**), HyperOS Focus Shield & mistouch drag (**Redmi Turbo 3**), dock z-order (**Redmi 13C**), sub-20 FPS passthrough floor (**Infinix GT 30**), Adreno 610 clarity (**Redmi Note 12 4G**), tablet probe dimensions (**Xiaomi Pad 7**), and manual-mode thermal safety (**Galaxy S23+**). Upgraded **Copy Device Report** diagnostics and hardened Ed25519 daily online check-in + APK certificate pinning + anti-rollback.
+
+### Release File
+- `GameZ-v1.0.0-beta.40.apk` (SHA-256: `8b75892000936ab1a933b0e0d34ad6253de22cf95d166b6887c627dd7b95f71f`)
+
+---
+
 ## v1.0.0-beta.39 (Open Beta) — 2026-12-22
 
 Major stability, anti-flicker, and Vulkan 1.1+KHR regression fix release covering Xiaomi 14T Pro (144 Hz HyperOS 3), Redmi Note 14 series, OnePlus Nord 3 (Mali-G710), and cross-device efficiency.

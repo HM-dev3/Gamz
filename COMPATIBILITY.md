@@ -6,14 +6,20 @@
 - **Android 11–17 activation:** Built-in Wireless Debugging, Shizuku, or PC ADB.
 - **Android 10 activation:** One-tap Shizuku detection, copyable 1-line PC USB ADB command, or optional Root if present.
 
-## Automatic Hardware Optimization
+## Automatic Hardware Optimization & 3-Tier Verdict
 
-On first launch, GameZ checks your device's real-world graphics performance and automatically chooses the best mode for smooth, cool gameplay:
+On first launch, GameZ checks your device's real-world graphics performance (`PROBE_SCHEMA_VERSION = 14`) and displays an upfront **3-tier Compatibility Verdict**:
+
+- **Guaranteed · Verified Working** — Proven hardware path with full frame-generation support.
+- **May Not Work · Beta** — Experimental / variable driver path (e.g., PowerVR or emerging GPUs); start in Economy Mode (`2×`, `20%–35%` Flow Scale) or wait for future optimization updates.
+- **Not Working · Unsupported** — Hardware compute cannot finish frames inside the real-time budget (or 32-bit / Android 9-); unlocks **Lightweight Performance Mode** instead.
+
+Behind the scenes, GameZ automatically picks the fastest safe engine tier:
 
 1. **Flagship** — Full performance mode with `2×`, `3×`, and Custom multipliers, plus `50%–100%` Flow Scale headroom.
-2. **Upper-Mid** — Balanced mode with automatic `AUTO` Flow Scale tuning that adapts smoothly under load and heat.
-3. **Economy Mode (`20%–35%` Flow Scale)** — Lightweight frame generation tuned for mid-range and budget GPUs targeting smooth `30 → 60` (`2×`) gameplay.
-4. **Lightweight Performance Mode** — Clean fallback for ultra-low-end GPUs with an honest notice and no crashes or added lag; unlocks **Deep Booster, Spatial Sharpness + HDR Vibrance, Refresh-Rate Lock, Metrics HUD, Tactical Crosshair, Focus Shield, and Private Game Vault**.
+2. **Upper-Mid** — Balanced mode with automatic `AUTO` Flow Scale tuning (and `35%` cap on Vulkan 1.1 compatibility paths plus `1.5K` `3.1M` px fallback on **POCO X6 Pro** / **Redmi Turbo 3**).
+3. **Economy Mode (`20%–35%` Flow Scale)** — Lightweight Vulkan 1.1 frame generation tuned for mid-range and budget GPUs targeting smooth `30 → 60` (`2×`) gameplay — now directly probed on **iQOO Neo 7 (Mali-G610 MC6)**, **Vivo Y28s**, **Redmi 13C**, **Tecno Spark 20 Pro+**, **Galaxy M33**, **Galaxy A03**, **OPPO A5x**, **OnePlus Nord**, **Realme 9 SE**, **Nothing Phone 1**, and **Xiaomi Pad 7**.
+4. **Lightweight Performance Mode** — Clean fallback for ultra-low-end GPUs (such as PowerVR GE8320) with an honest notice and zero added lag; unlocks **Deep Booster, Spatial Sharpness + HDR Vibrance, Refresh-Rate Lock, Metrics HUD, Tactical Crosshair, Focus Shield, and Private Game Vault**.
 
 ## Fully Supported & Recommended Now
 

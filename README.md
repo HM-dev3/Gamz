@@ -14,13 +14,13 @@
   <img src="https://img.shields.io/badge/Core-Rust%20%2B%20Vulkan-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Rust + Vulkan" />
   <img src="https://img.shields.io/badge/Root-Not%20Required-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Zero Root" />
   <img src="https://img.shields.io/badge/Access-Free%20Open%20Beta-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Free Open Beta" />
-  <img src="https://img.shields.io/badge/Channel-Beta%20Release-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Beta Release" />
+  <img src="https://img.shields.io/badge/Channel-Beta%20Release-161616?style=for-the-badge&labelColor=0b0b0b" alt="Beta Release" />
   <img src="https://img.shields.io/badge/Processors-Snapdragon%20%C2%B7%20Dimensity%20%C2%B7%20Exynos-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Processors: Snapdragon · Dimensity · Exynos" />
 </p>
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.39-9E1B3B?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.40-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.39 update</b> — Fixed the beta.37/38 regression on Vulkan 1.1+KHR upper-mid Mali GPUs (restoring full 120 FPS on OnePlus Nord 3 / Mali-G710 instead of dropping to 90–98 FPS), eliminated 144 Hz / HyperOS screen jitter and flicker (including Xiaomi 14T Pro / Mali-G720-Immortalis and Redmi Note 14 series) with harmonized fallback refresh keys, flagship classification, fractional drift stability, and static-sleep/scene-cut warmup resets, hardened overlay surface lifecycle and privileged handle cleanup while keeping pure-highp sharpness and motion accuracy, and cut background CPU, binder, and polling overhead for lower heat and battery drain (SHA-256: <code>1c50c606b2be76d5ca6fa347f2e6cdc7f3632be13cadf5cc430c40aab0a03332</code>). Earlier beta builds have 24 hours to update.</sub><br />
+  <sub><b>v1.0.0-beta.40 update</b> — Complete pure monochrome Obsidian Black &amp; White Liquid Glass UI overhaul across the app and Floating Command Dock, crystal-clear 3-tier Compatibility Verdict (<b>Guaranteed · Verified Working</b> / <b>May Not Work · Beta</b> / <b>Not Working · Unsupported</b>), once-per-launch advisory dialog, cross-device Android 12–17 80%-opacity ghosting fix (verified HWC <code>alpha: 255</code>), Mali Vulkan 1.1 probe starvation &amp; <code>50%</code> full-native saturation fixes (fixing FPS drops below native on <b>iQOO Neo 7</b>, <b>POCO X6 Pro</b>, <b>Realme 9 SE</b>, <b>Nothing Phone 1</b>, <b>iQOO Z5</b>, <b>Vivo Y28s</b>, <b>Redmi 13C</b>, <b>Galaxy M33/A03</b>, and <b>OPPO A5x</b>), Android 17 refresh-switch recovery, ColorOS <code>1 → 0</code> unlock, Focus Shield preservation, upgraded Copy Device Report diagnostics, and hardened Ed25519 daily check-in (SHA-256: <code>8b75892000936ab1a933b0e0d34ad6253de22cf95d166b6887c627dd7b95f71f</code>). <b>Earlier beta builds have 24 hours to update before they stop working until updated.</b></sub><br />
   <sub><b>DAILY ONLINE CHECK-IN REQUIRED:</b> GameZ verifies access and checks for updates against GitHub every 24 hours (and after a phone reboot). An active internet connection and an official unmodified APK from this repo are required.</sub><br />
   <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Moto Gametime</b>, <b>Game Genie</b>, <b>XArena / Game Mode</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />
@@ -63,32 +63,32 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
   <tr>
     <td align="center" width="33%">
       <img src="assets/media/01-engine.png" alt="GameZ Engine screen" width="250" /><br />
-      <sub><b>Engine</b> — Engine Active, Z Frame Generator ready, 3× selected</sub>
+      <sub><b>Engine</b> — Active bridge, 3.0× Optical Synthesis ready, Guaranteed · Verified Working</sub>
     </td>
     <td align="center" width="33%">
       <img src="assets/media/02-booster.png" alt="GameZ Deep Booster" width="250" /><br />
-      <sub><b>Deep Booster</b> — stopped 9 apps, +1.23 GB RAM reclaimed</sub>
+      <sub><b>Deep Booster</b> — stopped 5 apps, +365 MB RAM reclaimed in 1.1 s</sub>
     </td>
     <td align="center" width="33%">
       <img src="assets/media/03-metrics-games.png" alt="GameZ Metrics HUD studio" width="250" /><br />
-      <sub><b>Metrics Studio</b> — live HUD preview with frame-time sparkline</sub>
+      <sub><b>Metrics Studio</b> — Pearl White HUD preview with live frame-time sparkline</sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="assets/media/04-ingame-overlay.png" alt="In-game Floating Command Dock over PUBG MOBILE" width="920" /><br />
-  <sub><b>Floating Command Dock</b> over live PUBG MOBILE — 31 → 97 FPS at 3×, Z-FG / Metrics / Boost / Aim tabs</sub>
+  <img src="assets/media/04-ingame-overlay.png" alt="In-game Liquid Glass Floating Command Dock over PUBG MOBILE" width="920" /><br />
+  <sub><b>Liquid Glass Floating Command Dock</b> over live PUBG MOBILE — 99 FPS at 3.0× GEN, 120 Hz, GPU 6%, CPU 35%, Z-FG / Metrics / Boost / Aim tabs</sub>
 </p>
 
 <p align="center">
-  <img src="assets/media/05-hud-crosshair.png" alt="Live Metrics HUD, sparkline and Tactical Crosshair over PUBG MOBILE" width="920" /><br />
-  <sub><b>Live Metrics HUD + Frame-Time Sparkline + Tactical Crosshair + Edge Beacon</b> running at 90+ FPS over PUBG MOBILE</sub>
+  <img src="assets/media/05-hud-crosshair.png" alt="In-game Metrics and Tactical Crosshair controls over PUBG MOBILE" width="920" /><br />
+  <sub><b>Metrics HUD &amp; Controls</b> over live PUBG MOBILE at 107 FPS (3.0× GEN) — HUD, sparkline, and Crosshair stay hardware-excluded from screen capture so they never pollute frame generation</sub>
 </p>
 
 <p align="center">
-  <img src="assets/media/06-settings-community.png" alt="GameZ Settings, links and update card" width="330" /><br />
-  <sub><b>Settings</b> — GitHub, bug reports with Copy Device Report, author links, Buy Me a Coffee and Check for Updates</sub>
+  <img src="assets/media/06-settings-community.png" alt="GameZ Settings, Compatibility Verdict and update card" width="330" /><br />
+  <sub><b>Settings (v1.0.0-beta.40)</b> — 3-tier Compatibility Verdict, diagnostic Copy Device Report, Report Issue, and author links</sub>
 </p>
 
 ---
@@ -98,12 +98,12 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="assets/media/demo-overlay.gif" alt="Live in-game Command Dock demo" width="520" /><br />
-      <sub><b>Live overlay demo</b> — opening the dock, scrubbing Sharpness, toggling HDR Vibrance live over PUBG MOBILE</sub>
+      <img src="assets/media/demo-overlay.gif" alt="Live in-game Liquid Glass Command Dock demo" width="520" /><br />
+      <sub><b>Live overlay demo</b> — switching tabs, toggling Tactical Crosshair, and closing the monochrome Liquid Glass dock live over PUBG MOBILE</sub>
     </td>
     <td align="center" width="50%">
-      <img src="assets/media/demo-booster.gif" alt="Deep Booster demo" width="300" /><br />
-      <sub><b>Deep Booster demo</b> — real background app force-stop and RAM reclamation</sub>
+      <img src="assets/media/demo-booster.gif" alt="Deep Booster monochrome reactor demo" width="300" /><br />
+      <sub><b>Deep Booster demo</b> — monochrome boost reactor sweep, background app force-stop, and real RAM reclamation</sub>
     </td>
   </tr>
 </table>
@@ -114,10 +114,10 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 
 <p align="center">
   <a href="assets/media/gamez-how-to-use.mp4">
-    <img src="assets/media/gamez-how-to-use-poster.png" alt="Watch the GameZ How-To video walkthrough" width="300" />
+    <img src="assets/media/gamez-how-to-use-poster.png" alt="Watch the GameZ UI walkthrough" width="300" />
   </a>
   <br />
-  <sub><b>Watch the 59-second video walkthrough</b> — 1080 × 1920 · 60 fps · MP4<br />Open GameZ &amp; finish setup → activate the engine → tune 3.0× → arm and play → auto-pause / auto-resume.</sub>
+  <sub><b>Watch the 15-second UI walkthrough</b> — 720 × 1600 · MP4<br />Explore the new monochrome Obsidian UI: Engine → Deep Booster → Metrics Studio → Games → Settings &amp; Compatibility Verdict.</sub>
 </p>
 
 ---
@@ -134,7 +134,7 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 - **Spatial Sharpness and HDR Color Vibrance** tunable live from the in-game Command Dock, even with Frame Generation turned off.
 
 ### In-Game Command Dock & Edge Beacon
-- **Movable edge trigger** with a matte Obsidian + Burgundy Floating Command Dock and **4 live tabs**: Z-FG, Metrics, Boost, Aim.
+- **Movable edge trigger** with a pure monochrome Obsidian Black &amp; White Liquid Glass Floating Command Dock and **4 live tabs**: Z-FG, Metrics, Boost, Aim.
 - **Draggable Metrics HUD** with FPS, AVG, 1% LOW, live Frame-Time Sparkline, CPU, RAM, GPU, TEMP, and POWER readouts.
 - **Tactical Crosshair** with selectable shape, color, size, gap, thickness, opacity, outline, and offset — excluded from screen capture and frame generation.
 
