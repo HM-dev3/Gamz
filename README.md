@@ -62,32 +62,40 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="assets/media/01-engine.png" alt="GameZ Engine screen" width="250" /><br />
+      <img src="assets/media/v40-01-engine.png" alt="GameZ Engine screen" width="250" /><br />
       <sub><b>Engine</b> — Active bridge, 3.0× Optical Synthesis ready, Guaranteed · Verified Working</sub>
     </td>
     <td align="center" width="33%">
-      <img src="assets/media/02-booster.png" alt="GameZ Deep Booster" width="250" /><br />
+      <img src="assets/media/v40-02-booster.png" alt="GameZ Deep Booster" width="250" /><br />
       <sub><b>Deep Booster</b> — stopped 5 apps, +365 MB RAM reclaimed in 1.1 s</sub>
     </td>
     <td align="center" width="33%">
-      <img src="assets/media/03-metrics-games.png" alt="GameZ Metrics HUD studio" width="250" /><br />
+      <img src="assets/media/v40-03-metrics.png" alt="GameZ Metrics HUD studio" width="250" /><br />
       <sub><b>Metrics Studio</b> — Pearl White HUD preview with live frame-time sparkline</sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="assets/media/04-ingame-overlay.png" alt="In-game Liquid Glass Floating Command Dock over PUBG MOBILE" width="920" /><br />
+  <img src="assets/media/v40-04-ingame-dock.png" alt="In-game Liquid Glass Floating Command Dock over PUBG MOBILE" width="920" /><br />
   <sub><b>Liquid Glass Floating Command Dock</b> over live PUBG MOBILE — 99 FPS at 3.0× GEN, 120 Hz, GPU 6%, CPU 35%, Z-FG / Metrics / Boost / Aim tabs</sub>
 </p>
 
-<p align="center">
-  <img src="assets/media/05-hud-crosshair.png" alt="In-game Metrics and Tactical Crosshair controls over PUBG MOBILE" width="920" /><br />
-  <sub><b>Metrics HUD &amp; Controls</b> over live PUBG MOBILE at 107 FPS (3.0× GEN) — HUD, sparkline, and Crosshair stay hardware-excluded from screen capture so they never pollute frame generation</sub>
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/media/v40-05-metrics-dock.png" alt="In-game Metrics HUD controls over PUBG MOBILE" width="460" /><br />
+      <sub><b>Metrics tab (107 FPS)</b> — HUD, sparkline &amp; layout toggles (hardware-excluded from capture so frame generation stays clean)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/media/v40-05b-aim-dock.png" alt="In-game Tactical Crosshair Aim tab over PUBG MOBILE" width="460" /><br />
+      <sub><b>Aim tab (108 FPS)</b> — Tactical Crosshair shapes, Pearl White &amp; accent colors, live size &amp; gap controls</sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
-  <img src="assets/media/06-settings-community.png" alt="GameZ Settings, Compatibility Verdict and update card" width="330" /><br />
+  <img src="assets/media/v40-06-settings.png" alt="GameZ Settings, Compatibility Verdict and update card" width="330" /><br />
   <sub><b>Settings (v1.0.0-beta.40)</b> — 3-tier Compatibility Verdict, diagnostic Copy Device Report, Report Issue, and author links</sub>
 </p>
 
@@ -98,11 +106,11 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="assets/media/demo-overlay.gif" alt="Live in-game Liquid Glass Command Dock demo" width="520" /><br />
+      <img src="assets/media/v40-demo-overlay.gif" alt="Live in-game Liquid Glass Command Dock demo" width="520" /><br />
       <sub><b>Live overlay demo</b> — switching tabs, toggling Tactical Crosshair, and closing the monochrome Liquid Glass dock live over PUBG MOBILE</sub>
     </td>
     <td align="center" width="50%">
-      <img src="assets/media/demo-booster.gif" alt="Deep Booster monochrome reactor demo" width="300" /><br />
+      <img src="assets/media/v40-demo-booster.gif" alt="Deep Booster monochrome reactor demo" width="300" /><br />
       <sub><b>Deep Booster demo</b> — monochrome boost reactor sweep, background app force-stop, and real RAM reclamation</sub>
     </td>
   </tr>
@@ -113,8 +121,8 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 ## How to Use — Video Walkthrough
 
 <p align="center">
-  <a href="assets/media/gamez-how-to-use.mp4">
-    <img src="assets/media/gamez-how-to-use-poster.png" alt="Watch the GameZ UI walkthrough" width="300" />
+  <a href="assets/media/v40-walkthrough.mp4">
+    <img src="assets/media/v40-walkthrough-poster.png" alt="Watch the GameZ UI walkthrough" width="300" />
   </a>
   <br />
   <sub><b>Watch the 15-second UI walkthrough</b> — 720 × 1600 · MP4<br />Explore the new monochrome Obsidian UI: Engine → Deep Booster → Metrics Studio → Games → Settings &amp; Compatibility Verdict.</sub>
