@@ -2,6 +2,21 @@
 
 All notable changes to GameZ are documented in this file.
 
+## v1.0.0-beta.41 (Open Beta) — 2026-12-23
+
+**One-time support gate.** After installing this update, GameZ asks you once to follow GameZ on YouTube, Instagram, and TikTok — the only support we ask for — and unlocks once all three are opened. The gate is shown only once and never again; everything else is unchanged from v1.0.0-beta.40.
+
+> Earlier beta builds have **24 hours** to update to **v1.0.0-beta.41** before they lock until updated.
+
+- **One-time Follow Gate on first launch:** A new first-launch screen asks you to **Subscribe on YouTube** (`@Hasib_on`), **Follow on Instagram** (`@hasib_on_`), and **Follow on TikTok** (`@hasib_on`). Each card opens the profile and marks itself done when you return; **Continue** unlocks only after all three are opened. The screen states: *"This is the only support we want."*
+- **Asked once, never again:** The gate is stored locally after completion (`support_gate_done`) and never reappears on later launches or updates. A fresh install shows the same one-time gate before the permission setup.
+- **Unchanged from v1.0.0-beta.40:** Pure monochrome Obsidian Black & White Liquid Glass UI, 3-tier Compatibility Verdict, cross-device ghosting fix, Mali / Vulkan 1.1 fixes, and the signed 24-hour daily online check-in.
+
+### Release File
+- `GameZ-v1.0.0-beta.41.apk` (SHA-256: `957600541c1c515b56c6dcb7810707bd5652d9c56e2b21df5a721f62e4202157`)
+
+---
+
 ## v1.0.0-beta.40 (Open Beta) — 2026-12-23
 
 Final pre-release polish, **pure monochrome Obsidian Black & White Liquid Glass UI overhaul**, cross-device 80%-opacity ghosting fix, Mali / Vulkan 1.1 probe & FPS-drop fixes (including **iQOO Neo 7**, **POCO X6 Pro**, **Realme 9 SE**, **Nothing Phone 1**), hardened daily check-in, and crystal-clear 3-tier Compatibility Verdict.

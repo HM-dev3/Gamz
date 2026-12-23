@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.40-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.41-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.40 update</b> — Complete pure monochrome Obsidian Black &amp; White Liquid Glass UI overhaul across the app and Floating Command Dock, crystal-clear 3-tier Compatibility Verdict (<b>Guaranteed · Verified Working</b> / <b>May Not Work · Beta</b> / <b>Not Working · Unsupported</b>), once-per-launch advisory dialog, cross-device Android 12–17 80%-opacity ghosting fix (verified HWC <code>alpha: 255</code>), Mali Vulkan 1.1 probe starvation &amp; <code>50%</code> full-native saturation fixes (fixing FPS drops below native on <b>iQOO Neo 7</b>, <b>POCO X6 Pro</b>, <b>Realme 9 SE</b>, <b>Nothing Phone 1</b>, <b>iQOO Z5</b>, <b>Vivo Y28s</b>, <b>Redmi 13C</b>, <b>Galaxy M33/A03</b>, and <b>OPPO A5x</b>), Android 17 refresh-switch recovery, ColorOS <code>1 → 0</code> unlock, Focus Shield preservation, upgraded Copy Device Report diagnostics, and hardened Ed25519 daily check-in (SHA-256: <code>8b75892000936ab1a933b0e0d34ad6253de22cf95d166b6887c627dd7b95f71f</code>). <b>Earlier beta builds have 24 hours to update before they stop working until updated.</b></sub><br />
+  <sub><b>v1.0.0-beta.41 update</b> — One-time support gate on first launch after install: subscribe on <b>YouTube</b> (<code>@Hasib_on</code>) and follow on <b>Instagram</b> (<code>@hasib_on_</code>) and <b>TikTok</b> (<code>@hasib_on</code>) to unlock GameZ — this is the only support we want. The gate is shown once and never again; everything else is unchanged from v1.0.0-beta.40 (pure monochrome Obsidian Black &amp; White Liquid Glass UI, 3-tier Compatibility Verdict, cross-device Android 12–17 ghosting fix, Mali Vulkan 1.1 probe &amp; FPS fixes, and hardened Ed25519 daily check-in) (SHA-256: <code>957600541c1c515b56c6dcb7810707bd5652d9c56e2b21df5a721f62e4202157</code>). <b>Earlier beta builds have 24 hours to update before they stop working until updated.</b></sub><br />
   <sub><b>DAILY ONLINE CHECK-IN REQUIRED:</b> GameZ verifies access and checks for updates against GitHub every 24 hours (and after a phone reboot). An active internet connection and an official unmodified APK from this repo are required.</sub><br />
   <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Moto Gametime</b>, <b>Game Genie</b>, <b>XArena / Game Mode</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />
