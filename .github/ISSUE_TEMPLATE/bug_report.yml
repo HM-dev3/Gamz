@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing GameZ Beta. Please fill every field so the issue can be reproduced quickly.
+        Thanks for testing GameZ Beta. Please make sure you are on the latest release from [Releases](https://github.com/HM-dev3/Gamz/releases) before reporting, then fill every field so the issue can be reproduced quickly.
   - type: input
     id: phone
     attributes:
@@ -28,6 +28,27 @@ body:
       placeholder: e.g. Android 17 / EvolutionX
     validations:
       required: true
+  - type: input
+    id: gamez_version
+    attributes:
+      label: GameZ Version
+      description: Shown in GameZ → Settings (for example, v1.0.0-beta.44).
+      placeholder: e.g. v1.0.0-beta.44
+    validations:
+      required: true
+  - type: dropdown
+    id: activation
+    attributes:
+      label: Activation Method
+      description: How did you activate the GameZ engine?
+      options:
+        - Wireless Debugging (Android 11+)
+        - Shizuku
+        - PC ADB
+        - Root
+        - Not activated / activation failed
+    validations:
+      required: false
   - type: input
     id: game
     attributes:
