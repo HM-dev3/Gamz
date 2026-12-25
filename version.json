@@ -1,15 +1,15 @@
 {
-  "versionName": "1.0.0-beta.41",
-  "versionCode": 42,
-  "tag": "v1.0.0-beta.41",
-  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.41",
-  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.41/GameZ-v1.0.0-beta.41.apk",
+  "versionName": "1.0.0-beta.44",
+  "versionCode": 45,
+  "tag": "v1.0.0-beta.44",
+  "releaseUrl": "https://github.com/HM-dev3/Gamz/releases/tag/v1.0.0-beta.44",
+  "apkUrl": "https://github.com/HM-dev3/Gamz/releases/download/v1.0.0-beta.44/GameZ-v1.0.0-beta.44.apk",
   "changelog": [
-    "One-time follow gate",
-    "Subscribe on YouTube (@Hasib_on) and follow on Instagram (@hasib_on_) and TikTok (@hasib_on) to unlock GameZ — this is the only support we want.",
-    "Shown once right after this update and never again — everything else is unchanged from v1.0.0-beta.40."
+    "Android 9+ (API 28-37) compatibility with dedicated Android 9/10 activation",
+    "Universal Dimensity, Helio Mali & Unisoc engine + Zero-FG Gaming Suite unlock",
+    "Built-in Screen Recorder (Z-FG FPS / Original), 7 Vulkan filters, HYPER lock & Seasonal Frost & Snow Dust"
   ],
-  "prerelease": false,
-  "policy": "v1|seq=14|enabled=1|leaseH=24|minCode=30|latestCode=42|deadline=1798112632|issued=1798026275|msg=Update to GameZ v1.0.0-beta.41 within 24 hours. Older versions stop working after the deadline.",
-  "policySig": "8ec3dd692b8cea621a1a178a1cb056aec08fe9415c03157eb0f2b6c4cdef4452c28da832e841f931694d1e95aa4e31ccdc77a44bae89a60da691c02b12a3e809"
+  "prerelease": true,
+  "policy": "v1|seq=15|enabled=1|leaseH=24|minCode=30|latestCode=45|deadline=1798284133|issued=1798197737|msg=Update to GameZ v1.0.0-beta.44 within 24 hours. Older versions stop working after the deadline.",
+  "policySig": "8fec4ddccd3d7dc0aa0dd5685d3031b13f487adde0e54bf191a42cb334670fccc900999a6360aade04b5d0b1cd2c4076451d164927b2f2cec66efce161820003"
 }

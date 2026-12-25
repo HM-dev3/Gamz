@@ -9,18 +9,18 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Android-10%2B-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Android 10+" />
+  <img src="https://img.shields.io/badge/Android-9%2B-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Android 9+" />
   <img src="https://img.shields.io/badge/ABI-arm64--v8a-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="arm64-v8a" />
   <img src="https://img.shields.io/badge/Core-Rust%20%2B%20Vulkan-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Rust + Vulkan" />
   <img src="https://img.shields.io/badge/Root-Not%20Required-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Zero Root" />
   <img src="https://img.shields.io/badge/Access-Free%20Open%20Beta-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Free Open Beta" />
   <img src="https://img.shields.io/badge/Channel-Beta%20Release-161616?style=for-the-badge&labelColor=0b0b0b" alt="Beta Release" />
-  <img src="https://img.shields.io/badge/Processors-Snapdragon%20%C2%B7%20Dimensity%20%C2%B7%20Exynos-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Processors: Snapdragon · Dimensity · Exynos" />
+  <img src="https://img.shields.io/badge/Processors-Snapdragon%20%C2%B7%20Dimensity%20%C2%B7%20Helio%20%C2%B7%20Unisoc%20%C2%B7%20Exynos-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Processors: Snapdragon · Dimensity · Helio · Unisoc · Exynos" />
 </p>
 
 <p align="center">
   <a href="https://github.com/HM-dev3/Gamz/releases">
-    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.41-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
+    <img src="https://img.shields.io/badge/Download%20Latest%20Beta%20APK-v1.0.0--beta.44-f5f5f7?style=for-the-badge&labelColor=0b0b0b" alt="Download Latest Beta APK" />
   </a>
   <a href="https://github.com/HM-dev3/Gamz/issues/new/choose">
     <img src="https://img.shields.io/badge/Report%20a%20Bug-GitHub%20Issues-161616?style=for-the-badge&labelColor=0b0b0b" alt="Report a Bug" />
@@ -28,13 +28,13 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.0.0-beta.41 update</b> — One-time support gate on first launch after install: subscribe on <b>YouTube</b> (<code>@Hasib_on</code>) and follow on <b>Instagram</b> (<code>@hasib_on_</code>) and <b>TikTok</b> (<code>@hasib_on</code>) to unlock GameZ — this is the only support we want. The gate is shown once and never again; everything else is unchanged from v1.0.0-beta.40 (pure monochrome Obsidian Black &amp; White Liquid Glass UI, 3-tier Compatibility Verdict, cross-device Android 12–17 ghosting fix, Mali Vulkan 1.1 probe &amp; FPS fixes, and hardened Ed25519 daily check-in) (SHA-256: <code>957600541c1c515b56c6dcb7810707bd5652d9c56e2b21df5a721f62e4202157</code>). <b>Earlier beta builds have 24 hours to update before they stop working until updated.</b></sub><br />
+  <sub><b>v1.0.0-beta.44 update</b> — True <b>Android 9+ (API 28–37, arm64-v8a)</b> compatibility across <b>MediaTek Dimensity (700/1000/6000/7000/8000/9000)</b>, <b>Helio Mali (G80–G100)</b>, <b>Unisoc (T606/T616/T760/T820)</b>, Snapdragon Adreno, and Exynos Xclipse — plus <b>Zero-FG Gaming Suite</b> unlock when hardware buffer extensions are absent, <b>built-in Generated-Frame / Original-FPS Screen Recorder</b>, <b>1-tap HUD-free Screenshot</b>, <b>7 Real-Time Vulkan Filters</b> (incl. circle-free Thermal Scope), <b>HYPER Lockdown Mode</b>, <b>Footstep EQ</b>, <b>Mistouch Lock</b>, <b>Live Ping HUD</b>, <b>accurate battery-temp 5s/60s overheat alerts</b>, and subtle <b>Seasonal Frost &amp; Snow Dust</b> (toggleable in Settings → Appearance) (SHA-256: <code>eb5e778980f7808ce3de263d206b46dfab030e28c4c5d469a65152ed00b576b6</code>). <b>Earlier beta builds have 24 hours to update before they stop working until updated.</b></sub><br />
   <sub><b>DAILY ONLINE CHECK-IN REQUIRED:</b> GameZ verifies access and checks for updates against GitHub every 24 hours (and after a phone reboot). An active internet connection and an official unmodified APK from this repo are required.</sub><br />
   <sub><b>IMPORTANT — Turn OFF Your Phone's Gaming Overlay:</b> Disable <b>Game Turbo</b>, <b>Game Booster</b>, <b>Games Toolkit</b>, <b>Ultra Game Mode</b>, <b>Moto Gametime</b>, <b>Game Genie</b>, <b>XArena / Game Mode</b>, FPS counters, and chat bubbles before using GameZ — competing overlays fight GameZ while it generates frames and cause stutter, flicker, or FPS drops.</sub><br />
   <sub><b>COOLER RECOMMENDED FOR FRAME GENERATION:</b> Generating higher FPS (<code>2×</code> / <code>3×</code>) increases GPU and display work, which naturally raises battery drain and heat. An active phone cooler keeps temps low, prevents thermal throttling, protects battery health, and holds boosted FPS steady.</sub><br />
-  <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx (7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite) · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
-  <b>ECONOMY 20%–35% MODE</b> — Adreno 710 / 702 / 619 / 610 · Mali-G57 / G68 / G77 / G78 / G610 / G615 · Snapdragon 4s Gen 2 / 680 / 685 / 695 / 720G / 778G / 865 / 870 / 888 · Exynos 1280 · Dimensity 700 / 6080 / 6100+ / 6300 / 7050 / 7200 / 7300 · Helio G85 / G99 / G99 Ultra / G100 / G200 (incl. Infinix Hot 60 Pro / XOS 15) · Google Tensor<br />
-  <b>LIGHTWEIGHT PERFORMANCE MODE</b> — Unlocks Deep Booster, Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Vault on ultra-low-end devices · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
+  <sub><b>FULLY SUPPORTED NOW</b> — Snapdragon Adreno 7xx / 8xx · MediaTek Dimensity 8000 / 9000 (8100–9400) · Samsung Exynos Xclipse (1480, 1580, 2200, 2400+)<br />
+  <b>ECONOMY 20%–35% MODE</b> — MediaTek Dimensity 700 / 1000 / 6000 / 7000 · Helio G80 / G85 / G88 / G95 / G96 / G99 / G100 / G200 · Unisoc T606 / T616 / T760 / T820 (Mali-G52 / G57) · Adreno 610 / 619 / 702 / 710 · Exynos 1280 · Google Tensor<br />
+  <b>ZERO-FG GAMING SUITE</b> — Unlocks Deep Booster, DND, Footstep EQ, Mistouch Lock, Brightness Lock, Live Ping, Metrics HUD, Crosshair &amp; Private Vault on Android 9 devices lacking AHB extensions, PowerVR Unisoc, or ultra-low-end GPUs · <a href="COMPATIBILITY.md">Full compatibility sheet</a></sub>
 </p>
 
 <p align="center">
@@ -166,13 +166,14 @@ Captured on a POCO F5 (Snapdragon 7+ Gen 2 / Adreno 725, 2400 × 1080, 120 Hz).
 
 ## Device & Processor Compatibility (v1)
 
-**Minimum Requirements:** Android 10 or higher (64-bit arm64-v8a) · Modern GPU with graphics acceleration · Zero Root needed
+**Minimum Requirements:** Android 9 or higher (API 28+, 64-bit arm64-v8a) · Vulkan graphics driver · Zero Root needed
 
-| Tier | Devices | Notes |
+| Tier | Devices &amp; GPUs | Default Mode |
 | :--- | :--- | :--- |
-| **Fully Supported & Recommended Now** | **Snapdragon (Adreno 7xx / 8xx):** e.g., Snapdragon 7+ Gen 2 / 7 Gen 3 / 7+ Gen 3, 8 Gen 1 / 2 / 3, 8s Gen 3 / 4, 8 Elite series<br>**MediaTek Dimensity (8000 & 9000 Series):** modern Mali / Immortalis GPUs (e.g., Dimensity 8100, 8200, 8300, 8400, 9000, 9200, 9300, 9400)<br>**Samsung Exynos (Xclipse GPU):** newer Exynos chips (e.g., Exynos 1480, 1580, 2200, 2400+) | Full high-performance mode, `2×` / `3×` / Custom multipliers, `50%–100%` Flow Scale headroom |
-| **Economy 20%–35% Mode (Mid & Budget GPUs)** | Adreno 710 / 702 / 619 / 610, Mali-G57 / G68 / G77 / G78 / G610 / G615, Snapdragon 4s Gen 2 / 680 / 685 / 695 / 720G / 778G / 865 / 870 / 888, Exynos 1280, Dimensity 700 / 6080 / 6100+ / 6300 / 7050 / 7200 / 7300, Helio G85 / G99 / G99 Ultra / G100 / G200 (incl. Infinix Hot 60 Pro / XOS 15), and Google Tensor | Automatic lightweight mode; start at `2×` (`30 → 60`) with `AUTO` or `20%–35%` Flow Scale and `0%` Sharpness |
-| **Lightweight Performance Mode (Ultra-Low-End)** | Older or ultra-low-end GPUs unable to run frame generation smoothly | Honest hardware notice + unlocks Deep Booster, Sharpness + HDR Vibrance, Refresh Lock, Metrics HUD, Crosshair, Focus Shield &amp; Private Vault |
+| **Flagship / High-Performance** | **Snapdragon (Adreno 7xx / 8xx):** 7+ Gen 2, 7 / 7+ Gen 3, 8 Gen 1–3, 8s Gen 3 / 4, 8 Elite<br>**MediaTek Dimensity 9000 / 9200 / 9300 / 9400:** Mali-G710, Immortalis-G715 / G720 / G925<br>**Samsung Exynos Xclipse:** 1480, 1580, 2200, 2400+ | `2×` / `3×` / Custom · `50%–75%` Flow Scale headroom |
+| **Upper-Mid (Dimensity 1000 / 7200 / 8000)** | **Dimensity 1000 / 1000+** (`Mali-G77 MC9`) · **Dimensity 7200** (`Mali-G610 MC4`) · **Dimensity 8000 / 8100 / 8200 / 8300** (`Mali-G610 MC6` / `G615 MC6`) · **Adreno 640–660 / 720–729 / 810** | `35%–50%` Flow Scale · `AUTO` governor |
+| **Economy 20%–35% (Dimensity 700 / 6000 / 7000, Helio, Unisoc)** | **Dimensity 700 / 6020 / 6080 / 6100+ / 6300 / 6400** (`Mali-G57 MC2`) · **Dimensity 7030 / 7050** (`Mali-G68 MC4`)<br>**Helio G80 / G85 / G88** (`Mali-G52 MC2`) · **Helio G95** (`Mali-G76 MC4`) · **Helio G96 / G99 / G100 / G200** (`Mali-G57 MC2`)<br>**Unisoc T606 / T616** (`Mali-G57 MC1/MP1`) · **Unisoc T760 / T820** (`Mali-G57 MC4`)<br>**Adreno 610 / 618 / 619 / 702 / 710** · **Exynos 1280** · **Google Tensor** | `20%–35%` Flow Scale · `2×` (`30 → 60`) cap · Vulkan 1.1 Flow |
+| **Zero-FG Gaming Suite** | Android 9 devices missing `VK_ANDROID_external_memory_android_hardware_buffer`, PowerVR Unisoc (`SC9863A` / `T310` / `GE8320–GE8322`), or GPUs outside real-time frame-gen budget | Unlocks Deep Booster, DND, Footstep EQ, Mistouch Lock, Brightness Lock, Live Ping, Metrics HUD, Crosshair &amp; Private Vault |
 
 If your phone is in the **Recommended** list, you're good to install right away. If you're on an older chip, sit tight — wider optimization is coming in upcoming updates!
 
@@ -186,7 +187,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the full compatibility sheet.
    - **Google Play Protect prompt?** Because GameZ is distributed directly outside the Play Store, Play Protect may show a first-time scan dialog — tap **More details → Install anyway**.
 2. **Activate the engine:**
    - **Android 11–17:** Enable *Wireless debugging* (`Settings → Developer options → Wireless debugging`). Use the built-in **Start Pairing Notification** flow with the 6-digit code from *Pair device with pairing code* (or Shizuku / PC ADB).
-   - **Android 10:** GameZ automatically detects Android 10 (which does not include Wireless Debugging) and shows a dedicated **Android 10 Activation Path**: one-tap **Shizuku**, a copyable 1-line **PC USB ADB** command, or optional **Root** if detected.
+   - **Android 9 &amp; 10:** GameZ automatically detects Android 9 &amp; 10 (which do not include Wireless Debugging) and shows a dedicated **Android 9 / 10 Activation Path**: one-tap **Shizuku**, copyable **`adb tcpip 5555`** and 1-line **PC USB ADB** commands, or optional **Root** if detected.
 3. **Complete activation** inside GameZ — no root, and no PC required after activation.
 4. **Grant the three standard setup permissions** in GameZ's wizard: Notifications, Unrestricted Battery, and Display over other apps. **No Accessibility Service is required.**
 5. **Pick a game, arm the engine, and play.** The Edge Beacon appears on the screen edge; tap it to open the Floating Command Dock.
