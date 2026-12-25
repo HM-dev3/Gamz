@@ -16,7 +16,7 @@ It is **100% free for everyone**. The open beta APK is available right now on [G
 
 ### 3. What are the device requirements — does it work on any phone?
 
-GameZ is built for **Android 10+ (64-bit)** phones with **zero root**. Mid-range and older devices automatically use **Economy Mode**, and ultra-low-end devices unlock **Lightweight Performance Mode** so you still get Deep Booster, Sharpness + HDR Vibrance, Refresh-Rate Lock, Crosshair, and Metrics HUD without extra lag. See [COMPATIBILITY.md](COMPATIBILITY.md) for the full device list.
+GameZ is built for **Android 9+ (64-bit, API 28–37)** phones with **zero root**. Mid-range and older devices automatically use **Economy Mode**, and ultra-low-end devices unlock **Lightweight Performance Mode** so you still get Deep Booster, Sharpness + HDR Vibrance, Refresh-Rate Lock, Crosshair, and Metrics HUD without extra lag. See [COMPATIBILITY.md](COMPATIBILITY.md) for the full device list.
 
 ### 4. I have a Snapdragon phone with a 120Hz display — can I get at least 90 FPS on games locked at 60?
 
@@ -56,11 +56,11 @@ GameZ is built to stay safe: it never modifies, patches, or injects code into ga
 
 ### 12. What permissions does it need?
 
-Only what is strictly required, and the app walks you through each one on first launch: **Wireless Debugging** (or Shizuku / PC ADB on Android 10 — one-time setup for non-root engine activation, Deep Booster, and Refresh-Rate Lock), **Display over other apps** (used solely for the external overlay and instant auto-pause — **no Accessibility Service required**), and **Notifications / Unrestricted Battery** so Android doesn't stop the engine mid-match.
+Only what is strictly required, and the app walks you through each one on first launch: **Wireless Debugging** (or Shizuku / PC ADB on Android 9 & 10 — one-time setup for non-root engine activation, Deep Booster, and Refresh-Rate Lock), **Display over other apps** (used solely for the external overlay and instant auto-pause — **no Accessibility Service required**), and **Notifications / Unrestricted Battery** so Android doesn't stop the engine mid-match.
 
 ### 13. What data does it collect — and is there any malware or hidden info-stealing code inside?
 
-Zero malware, zero spyware, and zero personal data collection. GameZ runs 100% locally on your device — it does not read messages, passwords, or private files, and never sends your personal information to any server. GameZ has no accounts, no activation keys, and no license locks: every feature is unlocked for everyone in the beta. Read the full [Privacy Policy](PRIVACY.md).
+Zero malware, zero spyware, and zero personal data collection. GameZ runs 100% locally on your device — it does not read messages, passwords, or private files, and never sends your personal information to any server. It checks GitHub once every 24 hours (and on reboot) solely to verify official app integrity and check for required updates. No accounts, no paid subscriptions, and no activation keys. Read the full [Privacy Policy](PRIVACY.md).
 
 ### 14. How does GameZ benefit flagship phones?
 
@@ -76,11 +76,11 @@ The open beta is live now — download the latest signed APK directly from [GitH
 
 ### 16. Do I need Root or a PC to use GameZ?
 
-No root and no PC required on Android 11+! Everything activates directly on your phone using Android's built-in Wireless Debugging with a step-by-step guide inside the app. On Android 10, you can use Shizuku, a quick one-line PC USB ADB command, or optional Root.
+No root and no PC required on Android 11+! Everything activates directly on your phone using Android's built-in Wireless Debugging with a step-by-step guide inside the app. On Android 9 & 10, you can use Shizuku, a quick one-line PC USB ADB command, or optional Root.
 
 ### 17. Do I have to set up Wireless Debugging every single time I play?
 
-No. Once you pair and activate the engine, it stays active automatically in the background unless you manually turn off Wireless Debugging or reboot your phone — and reconnecting takes just one tap.
+No. Once you pair and activate the engine, it stays active automatically in the background unless you manually turn off Wireless Debugging or reboot your phone — and reconnecting takes just one tap. GameZ still needs internet access for its required daily (every 24 hours) and post-reboot online check-in.
 
 ### 18. Does GameZ work on ALL games, or only PUBG / BGMI?
 
