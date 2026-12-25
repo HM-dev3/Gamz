@@ -2,22 +2,6 @@
 
 All notable changes to GameZ are documented in this file.
 
-## v1.0.0-beta.44 (Open Beta) — 2026-12-25
-
-**True Android 9+ (`minSdk = 28`) compatibility, universal MediaTek Dimensity / Helio Mali / Unisoc engine tuning, Zero-FG Gaming Suite unlock, Pro Gaming Utility Suite + Built-In Screen Recorder + 7 Vulkan Filters, and subtle Seasonal Frost &amp; Snow Dust.**
-
-> Earlier beta builds have **24 hours** to update to **v1.0.0-beta.44** before they lock until updated.
-
-- **Android 9+ (`minSdk = 28`, API 28–37, `arm64-v8a`):** Guarded every API 29–37 boundary with `0` Android Lint `NewApi` errors — legacy `Movies/GameZ` &amp; `Pictures/GameZ` saves + `MediaScannerConnection` on Android 9, API 28 `Mic`/`Mute` recorder audio fallback, reflected `SurfaceControl` handling, `WEBP` icon cache fallback, `values-v29` `forceDarkAllowed`, and dedicated **Android 9 / 10 Activation Path** (Shizuku, `adb tcpip 5555`, 1-line PC USB ADB, optional Root).
-- **Universal Dimensity, Helio Mali &amp; Unisoc Engine (`PROBE_SCHEMA_VERSION = 17`):** Explicit runtime `VK_ANDROID_external_memory_android_hardware_buffer` probing (`no_ahb_ext`), PowerVR Unisoc detection (`powervr_zero_fg`), tuned defaults for **Dimensity 700/1000/6000/7000/8000/9000**, **Helio G80–G100**, and **Unisoc T606/T616/T760/T820**, plus full **Zero-FG Gaming Suite** unlock (Deep Booster, DND, Footstep EQ, Mistouch Lock, Brightness Lock, Live Ping, Metrics HUD, Crosshair, Private Vault) instead of hard lockout.
-- **Seasonal Frost &amp; Snow Dust:** Ultra-light matte Obsidian &amp; Pearl White translucent snow dust and micro-frost hero rim in the main app (lifecycle-paused at `0%` background CPU/GPU) and restrained inside the expanded Command Dock only (never over gameplay, disposed at `0%` when collapsed, plus static glint on Edge Beacon). Clean toggle inside **Settings → Appearance → Seasonal Snow**.
-- **Pro Gaming Suite, Recorder &amp; Overlay Polish (since beta.41):** Built-in zero-copy hardware **Screen Recorder** with **Z-FG FPS** vs **Original FPS** mode, **1-tap HUD-free Screenshot**, **7 real-time fused Vulkan filters** (including circle-free **Thermal Scope**), filter ↔ HDR mutual exclusion, **HYPER** monochrome lockdown mode, **Footstep EQ**, **Mistouch Lock**, **Brightness Lock + Slider**, **Live Ping HUD**, frameless red overlay alerts with accurate battery-temp **5s / 60s** overheat cycle, widened right-edge beacon tap target, and removal of the `"Game at 120 Hz max"` warning.
-
-### Release File
-- `GameZ-v1.0.0-beta.44.apk` (SHA-256: `eb5e778980f7808ce3de263d206b46dfab030e28c4c5d469a65152ed00b576b6`)
-
----
-
 ## v1.0.0-beta.41 (Open Beta) — 2026-12-23
 
 **One-time support gate.** After installing this update, GameZ asks you once to follow GameZ on YouTube, Instagram, and TikTok — the only support we ask for — and unlocks once all three are opened. The gate is shown only once and never again; everything else is unchanged from v1.0.0-beta.40.
